@@ -96,6 +96,23 @@ Polished, cinematic, creative, confident, professional. The final voice comes fr
 
 **Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
 
+## Homepage (Step 3)
+
+`src/pages/index.astro`, sections in order:
+
+1. **Hero** (`Hero` component). Headline and supporting copy are **approved by the owner**; keep them word for word. The `media` slot is reserved for the background video (muted, looping, `playsinline`, poster image, visible pause control, still image under reduced motion). A scrim layer keeps text contrast over video.
+2. **Services overview** (`#services`): strategy (plan), content creation (create), management (manage).
+3. **Portfolio preview** (`#portfolio`): placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies.
+4. **Why Watershell Media** (`#why`): products, services, spaces, experiences, people.
+5. **About Brooke** (`#about`): placeholder until the owner supplies the approved founder story. It must stay in Brooke's first-person voice.
+6. **Final CTA** (`#book-a-call`).
+
+**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the services overview heading, intro and three descriptions; the Why Watershell Media heading, intro and five showcase lines; the final CTA heading and intro; the hero's secondary button label "Explore services".
+
+**Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` in `src/data/navigation.ts`. It is currently the **placeholder** `/#book-a-call`. Change that one constant when the questionnaire and booking flow exist.
+
+**Unfinished pages:** until the Services, About, Portfolio and Contact pages exist, navigation links point to the matching homepage sections (`/#services`, `/#about`, `/#portfolio`, and the CTA destination for Contact). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
+
 **Preview:** `/design-system/` is a **temporary** review page (`noindex`). Delete it, and `src/lib/contrast.ts` if nothing else uses it, before launch.
 
 ## Accessibility requirements (WCAG 2.2 AA)
@@ -153,5 +170,7 @@ npm test         # check + build; run before every push
 6. Questionnaire questions and conditional logic.
 7. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 8. Privacy policy and any legal pages.
-9. Provisional labels to confirm: the "Book a discovery call" CTA label and the footer column headings ("Explore", "Connect").
+9. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.
 10. Remove the temporary `/design-system/` preview page before launch.
+11. Approved founder story for the About Brooke section, plus a photo of Brooke.
+12. Owner review of the homepage draft copy (see Homepage above).

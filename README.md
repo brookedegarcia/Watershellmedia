@@ -45,6 +45,10 @@ Run all commands from the project root.
 └── .env.example         Documents environment variables (none needed yet)
 ```
 
+## Homepage
+
+Run `npm run dev` and open http://localhost:4321/. Until the other pages are built, the navigation links jump to sections of the homepage. Every "Book a Discovery Call" button goes to the final call-to-action section, which is a placeholder for the booking flow (see `CLAUDE.md`).
+
 ## Design system preview
 
 Run `npm run dev` and open http://localhost:4321/design-system/ to see the palette, typography, buttons and components. You can also run `npm run build` then `npm run preview` and open http://localhost:4321/design-system/. This page is temporary and is removed before launch.

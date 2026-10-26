@@ -1,0 +1,116 @@
+---
+import Placeholder from './Placeholder.astro';
+
+/**
+ * Full-width cinematic hero.
+ *
+ * Layers, back to front:
+ * 1. Media: a navy backdrop now; the background video goes in the "media"
+ *    slot later (muted, looping, playsinline, poster image, with a visible
+ *    pause control and a still image under prefers-reduced-motion).
+ * 2. Scrim: darkens the left side so text keeps its contrast over video.
+ * 3. Content: the default slot.
+ */
+interface Props {
+  id?: string;
+  labelledby?: string;
+  /** Show the labelled placeholder for the missing background video. */
+  videoPlaceholder?: boolean;
+}
+
+const { id, labelledby, videoPlaceholder = true } = Astro.props;
+---
+
+<section id={id} aria-labelledby={labelledby} class="hero" data-tone="navy">
+  <div class="hero__media" aria-hidden="true">
+    <slot name="media" />
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="hero__inner">
+    <slot />
+  </div>
+
+  {
+    videoPlaceholder && (
+      <p class="hero__note">
+        <Placeholder label="cinematic background video" />
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: min(calc(100svh - var(--header-height)), 56rem);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  /* Bottom edge in metallic copper */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: 1px;
+    background: var(--gradient-copper-metallic-line);
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    /* Backdrop until the video arrives: lit navy with warm copper light */
+    background:
+      radial-gradient(55% 75% at 88% 22%, rgb(189 148 104 / 0.18), transparent 62%),
+      radial-gradient(45% 60% at 70% 110%, rgb(110 42 18 / 0.35), transparent 70%),
+      linear-gradient(160deg, var(--color-navy-raised) 0%, var(--color-navy) 55%);
+  }
+
+  .hero__media :global(video),
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgb(17 29 43 / 0.92) 0%,
+      rgb(17 29 43 / 0.7) 45%,
+      rgb(17 29 43 / 0.25) 100%
+    );
+  }
+
+  .hero__inner {
+    width: 100%;
+    max-width: calc(var(--width-wide) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--section-space) var(--gutter);
+  }
+
+  .hero__note {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-md);
+    margin: 0;
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 40rem) {
+    .hero__note {
+      position: static;
+      padding: 0 var(--gutter) var(--space-lg);
+    }
+  }
+</style>
