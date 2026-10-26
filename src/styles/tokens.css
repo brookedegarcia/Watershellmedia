@@ -1,0 +1,33 @@
+/*
+ * Watershell Media brand tokens.
+ * Single source of truth for brand values. The full design system
+ * (type scale, spacing, components) is built in Step 2.
+ */
+:root {
+  /* Brand colors */
+  --color-navy: #111d2b;
+  --color-cream: #fbf3da;
+  --color-copper: #bd9468;
+
+  /*
+   * Metallic copper accent: decorative use only (rules, borders, icons,
+   * large display treatments). Final gradient to be refined in Step 2.
+   */
+  --gradient-copper-metallic: linear-gradient(
+    135deg,
+    #8a6440 0%,
+    #bd9468 35%,
+    #e6c9a4 50%,
+    #bd9468 65%,
+    #8a6440 100%
+  );
+
+  /*
+   * Typography
+   * Titles: condensed serif similar to Perandory. Licence unresolved,
+   * so a system fallback stack is used until a licensed webfont is added.
+   * Body/subheadings: Didact Gothic (SIL OFL), to be self-hosted in Step 2.
+   */
+  --font-display: 'Perandory', 'Didot', 'Bodoni 72', 'Georgia', serif;
+  --font-body: 'Didact Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

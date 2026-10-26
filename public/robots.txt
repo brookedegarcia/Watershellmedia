@@ -1,0 +1,6 @@
+# Pre-launch: block all crawlers. Replace at launch with:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://watershellmedia.co/sitemap-index.xml
+User-agent: *
+Disallow: /
