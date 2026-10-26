@@ -102,11 +102,11 @@ const tones = [
         ))
       }
       <li class="swatch">
-        <span class="swatch__chip swatch__chip--metallic"></span>
+        <span class="swatch__chip copper-surface"></span>
         <span class="swatch__name">Metallic copper</span>
-        <code>gradient</code>
+        <code>layered gradient</code>
         <code class="muted">--gradient-copper-metallic</code>
-        <span class="swatch__use muted">Decorative only: rules, card edges, current-page marker. Never for text.</span>
+        <span class="swatch__use muted">Decorative only. See the metallic copper section below. Never for text.</span>
       </li>
     </ul>
 
@@ -146,6 +146,71 @@ const tones = [
           }
         </tbody>
       </table>
+    </div>
+  </Section>
+
+  <!-- Metallic copper -->
+  <Section tone="navy" id="metallic" labelledby="metal-title">
+    <SectionHeading eyebrow="Accent" title="Metallic copper" id="metal-title" rule>
+      <p>
+        Polished, folded copper with burnt-orange highlights and deep reddish-brown reflections. It is decorative only.
+        Text and buttons keep the solid copper colors so they stay readable.
+      </p>
+    </SectionHeading>
+
+    <h3>Surfaces</h3>
+    <p class="muted">For decorative areas at least about 3rem wide. Includes a fine grain. Never place text on it.</p>
+    <div class="metal-pair">
+      {
+        (['navy', 'cream'] as const).map((tone) => (
+          <figure class="metal-demo" data-tone={tone}>
+            <div class="metal-panel copper-surface" />
+            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>.copper-surface</code></figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <h3>Lines and edges, as used on the site</h3>
+    <p class="muted">A single-layer version keeps 1–3px lines continuous on navy.</p>
+    <div class="metal-pair">
+      {
+        (['navy', 'cream'] as const).map((tone) => (
+          <figure class="metal-demo metal-demo--lines" data-tone={tone}>
+            <div class="metal-sample">
+              <span class="metal-label">Section rule (2px)</span>
+              <span class="copper-rule" aria-hidden="true" />
+            </div>
+            <div class="metal-sample">
+              <span class="metal-label">Current page in navigation (2px)</span>
+              <span class="metal-nav" aria-hidden="true">Services</span>
+            </div>
+            <div class="metal-sample">
+              <span class="metal-label">Featured card edge (3px)</span>
+              <span class="metal-card" aria-hidden="true" />
+            </div>
+            <div class="metal-sample">
+              <span class="metal-label">Footer edge (1px, full width)</span>
+              <span class="metal-hairline" aria-hidden="true" />
+            </div>
+            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>--gradient-copper-metallic-line</code></figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <h3>Before and after</h3>
+    <div class="metal-pair">
+      <figure class="metal-demo" data-tone="navy">
+        <div class="metal-panel metal-panel--short metal-previous" />
+        <span class="metal-line metal-previous" aria-hidden="true" />
+        <figcaption>Previous: even linear gradient</figcaption>
+      </figure>
+      <figure class="metal-demo" data-tone="navy">
+        <div class="metal-panel metal-panel--short copper-surface" />
+        <span class="metal-line metal-line--revised" aria-hidden="true" />
+        <figcaption>Revised: layered, reflective copper</figcaption>
+      </figure>
     </div>
   </Section>
 
@@ -356,10 +421,6 @@ const tones = [
     border-radius: var(--radius-md);
   }
 
-  .swatch__chip--metallic {
-    background: var(--gradient-copper-metallic);
-  }
-
   .swatch__name {
     font-size: var(--text-base);
   }
@@ -421,6 +482,112 @@ const tones = [
 
   .rating--fail {
     color: #9b1c1c; /* 7.35:1 on cream; used only to flag failures */
+  }
+
+  /* Metallic copper comparison */
+  .metal-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+  }
+
+  .metal-demo {
+    display: grid;
+    gap: var(--space-md);
+    margin: 0;
+    padding: var(--space-md);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .metal-demo figcaption {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .metal-panel {
+    height: 10rem;
+    border-radius: var(--radius-md);
+  }
+
+  .metal-panel--short {
+    height: 6rem;
+  }
+
+  .metal-demo--lines {
+    gap: var(--space-lg);
+  }
+
+  .metal-sample {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .metal-sample .copper-rule {
+    margin: 0;
+  }
+
+  .metal-label {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .metal-nav {
+    position: relative;
+    justify-self: start;
+    padding-block: var(--space-2xs);
+    color: var(--accent);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .metal-nav::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--gradient-copper-metallic-line);
+  }
+
+  .metal-card {
+    position: relative;
+    height: 4rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .metal-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--gradient-copper-metallic-line);
+  }
+
+  .metal-hairline {
+    height: 1px;
+    background: var(--gradient-copper-metallic-line);
+  }
+
+  .metal-line {
+    height: 2px;
+  }
+
+  .metal-line--revised {
+    background: var(--gradient-copper-metallic-line);
+  }
+
+  /* The previous token, kept here only for comparison */
+  .metal-previous {
+    background: linear-gradient(115deg, #8a6440 0%, #bd9468 28%, #ecd3ae 50%, #bd9468 72%, #8a6440 100%);
   }
 
   /* Typography */

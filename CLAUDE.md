@@ -41,7 +41,8 @@ Guidance for Claude Code (and any developer) working in this repository.
 | `--color-navy` | `#111D2B` | Primary (deep navy) |
 | `--color-cream` | `#FBF3DA` | Warm cream |
 | `--color-copper` | `#BD9468` | Copper |
-| `--gradient-copper-metallic` | gradient | Metallic copper accent (decorative only) |
+| `--gradient-copper-metallic` | layered gradient | Metallic copper surfaces (decorative only; use via `.copper-surface`) |
+| `--gradient-copper-metallic-line` | gradient | Metallic copper for 1–3px rules and edges (decorative only) |
 
 Supporting colors (added in Step 2, all contrast-checked): `--color-navy-raised` #1A2A3D, `--color-navy-line` #2C3E55, `--color-paper` #FFFBEF, `--color-cream-line` #E6D8B3, `--color-cream-muted` #C8C0AA (secondary text on navy, 9.38:1), `--color-slate` #3C4A5C (secondary text on cream, 8.14:1), `--color-copper-light` #D4B089 (hover/focus on navy, 8.40:1), `--color-copper-deep` #7E5A38 (**copper-colored text on cream**, 5.56:1).
 
@@ -50,7 +51,16 @@ Contrast (WCAG 2.2):
 - Navy on cream / cream on navy: about **15:1**. Passes for all text.
 - Copper on navy: about **6.2:1**. Passes for all text.
 - Copper on cream: about **2.5:1**. **Fails, even for large text.** Never use copper for text, form borders or meaningful icons on cream. On cream it is decorative only.
-- Metallic gradient text must keep at least 4.5:1 (or 3:1 for large text) against its background across the whole gradient. Prefer it for rules, borders and ornaments.
+- **Metallic copper is decorative only.** Never use it for text or behind text. Its near-black reflections and bright highlights cannot meet contrast across the whole surface. Text and buttons use the solid copper tokens.
+
+### Metallic copper
+
+Modelled on polished, folded copper: burnt-orange highlights, deep reddish-brown and near-black reflections, irregularly spaced folds. Restrained use only.
+
+- Raw metal colors: `--metal-black`, `--metal-umber`, `--metal-oxblood`, `--metal-copper`, `--metal-burnt`, `--metal-glow`, `--metal-spec`. They are for building metallic effects, not for text or UI colors.
+- `--gradient-copper-metallic`: three layers (light pool, cross-fold shading, folds). Apply it with the `.copper-surface` class, which adds a fine soft-light grain (`--texture-copper-grain`) and a subtle bevel. Use it on decorative areas at least about 3rem wide; on smaller elements the folds compress into stripes.
+- `--gradient-copper-metallic-line`: a single layer for 1–3px rules and edges (`.copper-rule`, featured card edge, current nav item, footer edge). Its darkest tone stays reddish-brown, so thin lines stay visible on navy.
+- No animated shine. The metal is static.
 
 ### Typography
 
@@ -61,7 +71,7 @@ Contrast (WCAG 2.2):
 
 Polished, cinematic, creative, confident, professional. The final voice comes from the owner's copy.
 
-**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Keep metallic copper to thin rules and edges, avoid heavy gradients, and use motion only where it adds meaning.
+**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Keep metallic copper mostly to thin rules and edges, with occasional small decorative surfaces; avoid heavy gradients, and use motion only where it adds meaning.
 
 ## Design system (Step 2)
 
