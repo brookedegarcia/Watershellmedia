@@ -58,9 +58,7 @@ const tones = [
       </p>
       <ul>
         <li>Anything shown as <Placeholder label="…" /> is waiting on content from the owner.</li>
-        <li>
-          Titles use a <strong>placeholder serif</strong> until the Perandory webfont licence is confirmed.
-        </li>
+        <li>Titles use Noto Serif ExtraCondensed, in uppercase.</li>
         <li>The logo is a placeholder typeset wordmark.</li>
         <li>Navigation links point to pages that are built in a later step, so they do not work yet.</li>
       </ul>
@@ -104,8 +102,8 @@ const tones = [
       <li class="swatch">
         <span class="swatch__chip copper-surface"></span>
         <span class="swatch__name">Metallic copper</span>
-        <code>layered gradient</code>
-        <code class="muted">--gradient-copper-metallic</code>
+        <code>crinkled foil texture</code>
+        <code class="muted">--copper-foil</code>
         <span class="swatch__use muted">Decorative only. See the metallic copper section below. Never for text.</span>
       </li>
     </ul>
@@ -153,13 +151,13 @@ const tones = [
   <Section tone="navy" id="metallic" labelledby="metal-title">
     <SectionHeading eyebrow="Accent" title="Metallic copper" id="metal-title" rule>
       <p>
-        Polished, folded copper with burnt-orange highlights and deep reddish-brown reflections. It is decorative only.
+        Fine, irregular, crinkled copper foil: small varied highlights, burnt-orange midtones and deep reddish-brown shadows. It is decorative only.
         Text and buttons keep the solid copper colors so they stay readable.
       </p>
     </SectionHeading>
 
     <h3>Surfaces</h3>
-    <p class="muted">For decorative areas at least about 3rem wide. Includes a fine grain. Never place text on it.</p>
+    <p class="muted">For small decorative areas and frames, such as the portrait frame. Never place text on it.</p>
     <div class="metal-pair">
       {
         (['navy', 'cream'] as const).map((tone) => (
@@ -172,7 +170,7 @@ const tones = [
     </div>
 
     <h3>Lines and edges, as used on the site</h3>
-    <p class="muted">A single-layer version keeps 1–3px lines continuous on navy.</p>
+    <p class="muted">A line version with lifted shadows keeps 1–3px lines continuous on navy.</p>
     <div class="metal-pair">
       {
         (['navy', 'cream'] as const).map((tone) => (
@@ -193,37 +191,25 @@ const tones = [
               <span class="metal-label">Footer edge (1px, full width)</span>
               <span class="metal-hairline" aria-hidden="true" />
             </div>
-            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>--gradient-copper-metallic-line</code></figcaption>
+            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>--copper-foil-line</code></figcaption>
           </figure>
         ))
       }
     </div>
 
-    <h3>Before and after</h3>
-    <div class="metal-pair">
-      <figure class="metal-demo" data-tone="navy">
-        <div class="metal-panel metal-panel--short metal-previous" />
-        <span class="metal-line metal-previous" aria-hidden="true" />
-        <figcaption>Previous: even linear gradient</figcaption>
-      </figure>
-      <figure class="metal-demo" data-tone="navy">
-        <div class="metal-panel metal-panel--short copper-surface" />
-        <span class="metal-line metal-line--revised" aria-hidden="true" />
-        <figcaption>Revised: layered, reflective copper</figcaption>
-      </figure>
-    </div>
   </Section>
 
   <!-- Typography -->
   <Section tone="paper" id="typography" labelledby="type-title">
     <SectionHeading eyebrow="02" title="Typography" id="type-title" rule>
-      <p>Titles use a condensed serif. Body text and subheadings use Didact Gothic.</p>
+      <p>Titles use Noto Serif ExtraCondensed in uppercase. Body text, navigation, buttons and captions use Didact Gothic.</p>
     </SectionHeading>
 
     <div class="type-note">
       <p>
-        <strong>Placeholder font:</strong> titles below use the system serif fallback (<code>--font-display</code>). The
-        final condensed serif, Perandory or a licensed alternative, will replace it once webfont licensing is confirmed.
+        <strong>Display font:</strong> Noto Serif ExtraCondensed (the Noto Serif variable font at
+        <code>font-stretch: 62.5%</code>), SIL Open Font License, self-hosted. Titles are uppercase; large titles use
+        weight 300 and smaller titles weight 400.
       </p>
     </div>
 
@@ -552,7 +538,7 @@ const tones = [
     position: absolute;
     inset: auto 0 0;
     height: 2px;
-    background: var(--gradient-copper-metallic-line);
+    background: var(--copper-foil-line);
   }
 
   .metal-card {
@@ -569,26 +555,16 @@ const tones = [
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: var(--gradient-copper-metallic-line);
+    background: var(--copper-foil-line);
   }
 
   .metal-hairline {
     height: 1px;
-    background: var(--gradient-copper-metallic-line);
+    background: var(--copper-foil-line);
   }
 
-  .metal-line {
-    height: 2px;
-  }
 
-  .metal-line--revised {
-    background: var(--gradient-copper-metallic-line);
-  }
 
-  /* The previous token, kept here only for comparison */
-  .metal-previous {
-    background: linear-gradient(115deg, #8a6440 0%, #bd9468 28%, #ecd3ae 50%, #bd9468 72%, #8a6440 100%);
-  }
 
   /* Typography */
   .type-note {

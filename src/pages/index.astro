@@ -1,13 +1,11 @@
 ---
-// Homepage.
+// Homepage — "Still Water" art direction.
 // Hero headline and supporting copy are approved by the owner.
 // Copy marked DRAFT below was written for review and needs owner approval.
 import Button from '../components/Button.astro';
-import Card from '../components/Card.astro';
 import Hero from '../components/Hero.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Section from '../components/Section.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import { primaryCta } from '../data/navigation';
 import PageLayout from '../layouts/PageLayout.astro';
 
@@ -44,38 +42,43 @@ const showcases = [
 ---
 
 <PageLayout title="Watershell Media | Social Media Management and Content Creation" description={heroSupport}>
-  <!-- 1. Hero (approved copy) -->
-  <Hero labelledby="hero-title">
+  <!-- 1. Hero (approved copy). Media: placeholders until the hero video and still exist. -->
+  <Hero labelledby="hero-title" scrollTarget="#services">
     <div class="hero-copy">
-      <span class="eyebrow">Watershell Media</span>
+      <p class="caption">Watershell Media</p>
       <h1 id="hero-title" class="hero-title">
         Social Media Management and Content Creation that brings your business to life.
       </h1>
-      <span class="copper-rule" aria-hidden="true"></span>
-      <p class="lead hero-lead">{heroSupport}</p>
+      <p class="hero-lead">{heroSupport}</p>
       <div class="cluster hero-actions">
         <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
-        <Button href="/#services" variant="secondary" size="lg">Explore services</Button>
+        <Button href="/#services" variant="text">Explore services</Button>
       </div>
     </div>
   </Hero>
 
   <!-- 2. Services overview (DRAFT copy) -->
-  <Section tone="cream" id="services" labelledby="services-title">
-    <SectionHeading eyebrow="Services" title="Plan it, create it, share it" id="services-title" rule>
-      <p>
+  <Section id="services" labelledby="services-title" atmosphere="top-left">
+    <div class="split-head">
+      <div>
+        <p class="caption">Services</p>
+        <h2 id="services-title" class="section-title">Plan it, create it, share it</h2>
+      </div>
+      <p class="split-head__intro">
         Strategy, content creation and management are three different jobs. Here is what each one covers, so you can
         see where your business needs support.
       </p>
-    </SectionHeading>
+    </div>
 
-    <ol class="services grid" role="list">
+    <ol class="services" role="list">
       {
         services.map((service, i) => (
-          <li>
-            <Card title={service.title} eyebrow={`0${i + 1} · ${service.step}`}>
-              <p>{service.text}</p>
-            </Card>
+          <li class="services__item">
+            <p class="caption">
+              0{i + 1} — {service.step}
+            </p>
+            <h3>{service.title}</h3>
+            <p class="muted">{service.text}</p>
           </li>
         ))
       }
@@ -86,79 +89,90 @@ const showcases = [
     </p>
   </Section>
 
-  <!-- 3. Portfolio preview (placeholders until real work is ready) -->
-  <Section tone="navy" id="portfolio" labelledby="portfolio-title">
-    <SectionHeading eyebrow="Portfolio" title="Selected work" id="portfolio-title" rule>
-      <p><Placeholder label="short portfolio introduction" /></p>
-    </SectionHeading>
+  <!-- 3. Portfolio preview (placeholders only; never invented work) -->
+  <Section id="portfolio" labelledby="portfolio-title" atmosphere="center" width="wide">
+    <div class="split-head">
+      <div>
+        <p class="caption">Portfolio</p>
+        <h2 id="portfolio-title" class="section-title">Selected work</h2>
+      </div>
+      <p class="split-head__intro"><Placeholder label="short portfolio introduction" /></p>
+    </div>
 
-    <ul class="work grid" role="list">
-      {
-        [1, 2, 3].map((n) => (
-          <li class="work__item">
-            <Placeholder block ratio="4 / 5" label={`portfolio piece ${n}: photo or video`} />
-            <p class="work__caption">
-              <Placeholder label="project title and description" />
-            </p>
-          </li>
-        ))
-      }
-    </ul>
-  </Section>
+    <figure class="work-feature">
+      <Placeholder block ratio="16 / 9" label="featured piece: wide video or photograph, 16:9" />
+      <figcaption class="work-caption">
+        <Placeholder label="featured project title and type of content" />
+      </figcaption>
+    </figure>
 
-  <!-- 4. Why Watershell Media (DRAFT copy) -->
-  <Section tone="paper" id="why" labelledby="why-title">
-    <div class="why">
-      <SectionHeading eyebrow="Why Watershell Media" title="Content with a reason behind it" id="why-title" rule>
-        <p>
-          Every post starts with a plan: what you want people to notice, and who you want to reach. Then it is created
-          to show that clearly, whether it is a product on the shelf or the team behind the counter.
-        </p>
-      </SectionHeading>
-
-      <dl class="showcase">
+    <div class="work-row" role="region" aria-label="More selected work" tabindex="0">
+      <ul class="work-row__list" role="list">
         {
-          showcases.map((item) => (
-            <div class="showcase__row">
-              <dt>{item.term}</dt>
-              <dd>{item.text}</dd>
-            </div>
+          [1, 2, 3].map((n) => (
+            <li>
+              <figure class="work-item">
+                <Placeholder block ratio="9 / 16" label={`piece ${n}: vertical video, 9:16`} />
+                <figcaption class="work-caption">
+                  <Placeholder label="project title" />
+                </figcaption>
+              </figure>
+            </li>
           ))
         }
-      </dl>
+      </ul>
     </div>
   </Section>
 
-  <!-- 5. About Brooke (awaiting the approved founder story) -->
-  <Section tone="cream" id="about" labelledby="about-title">
+  <!-- 4. Why Watershell Media (DRAFT copy) -->
+  <Section id="why" labelledby="why-title" atmosphere="top-right">
+    <div class="why-head">
+      <p class="caption">Why Watershell Media</p>
+      <h2 id="why-title" class="section-title">Content with a reason behind it</h2>
+      <p class="muted why-head__intro">
+        Every post starts with a plan: what you want people to notice, and who you want to reach. Then it is created to
+        show that clearly, whether it is a product on the shelf or the team behind the counter.
+      </p>
+    </div>
+
+    <dl class="showcase">
+      {
+        showcases.map((item) => (
+          <div class="showcase__row">
+            <dt class="display">{item.term}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Section>
+
+  <!-- 5. About Brooke (awaiting the approved founder story and portrait) -->
+  <Section id="about" labelledby="about-title" atmosphere="bottom">
     <div class="about">
       <div class="about__portrait copper-surface">
-        <Placeholder block ratio="4 / 5" label="photo of Brooke" />
+        <Placeholder block ratio="4 / 5" label="portrait of Brooke, 4:5" />
       </div>
       <div class="about__text">
-        <SectionHeading eyebrow="About" title="Meet Brooke" id="about-title" rule />
+        <p class="caption">About</p>
+        <h2 id="about-title" class="section-title">Meet Brooke</h2>
         <p><Placeholder label="approved founder story, in Brooke's first-person voice" /></p>
       </div>
     </div>
   </Section>
 
-  <!-- 6. Final call to action (DRAFT copy). This section is also the placeholder destination for every CTA. -->
-  <Section tone="navy" id="book-a-call" labelledby="cta-title" width="narrow">
-    <SectionHeading
-      eyebrow="Discovery call"
-      title="Let's talk about your business"
-      id="cta-title"
-      align="center"
-      rule
-    >
-      <p>
+  <!-- 6. Final call to action (DRAFT copy). Also the placeholder destination for every CTA. -->
+  <Section id="book-a-call" labelledby="cta-title" atmosphere="center" width="narrow">
+    <div class="cta">
+      <p class="caption">Discovery call</p>
+      <h2 id="cta-title" class="section-title cta__title">Let's talk about your business</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+      <p class="muted cta__intro">
         A discovery call is a conversation about your business, your goals and where social media fits in. It is the
         first step to working together.
       </p>
-    </SectionHeading>
-    <div class="cta-actions">
       <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
-      <p class="cta-note">
+      <p class="cta__note">
         <Placeholder label="inquiry questionnaire and booking flow: this button will open it" />
       </p>
     </div>
@@ -166,152 +180,274 @@ const showcases = [
 </PageLayout>
 
 <style>
-  /* Hero */
-  .hero-copy {
-    max-width: 52rem;
-  }
-
-  .hero-title {
-    max-width: 18ch;
+  /* ---------- Shared ---------- */
+  .section-title {
+    margin-bottom: 0;
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
   }
 
-  .hero-lead {
-    max-width: 38rem;
+  .split-head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .split-head__intro {
+    margin: 0;
     color: var(--text-muted);
-  }
-
-  .hero-actions {
-    margin-top: var(--space-lg);
-  }
-
-  /* Services */
-  .services {
-    --grid-min: 17rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .services li + li {
-    margin-top: 0;
-  }
-
-  .section-note {
-    margin: var(--space-lg) 0 0;
-  }
-
-  /* Portfolio */
-  .work {
-    --grid-min: 16rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .work li + li {
-    margin-top: 0;
-  }
-
-  .work__item {
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .work__item :global(.placeholder--block) {
-    border-radius: var(--radius-md);
-    max-width: 100%;
-  }
-
-  .work__caption {
-    margin: 0;
-  }
-
-  /* Why */
-  .why {
-    display: grid;
-    gap: var(--space-xl);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
   }
 
   @media (min-width: 60rem) {
-    .why {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      align-items: start;
+    .split-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
       gap: var(--space-2xl);
     }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero-copy {
+    max-width: 46rem;
+  }
+
+  .hero-title {
+    max-width: 15em;
+    margin-bottom: var(--space-md);
+    font-size: clamp(2.875rem, 1.4rem + 5vw, 6.25rem);
+  }
+
+  .hero-lead {
+    max-width: 34rem;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .hero-actions {
+    gap: var(--space-md) var(--space-lg);
+    margin-top: var(--space-lg);
+  }
+
+  /* ---------- Services ---------- */
+  .services {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .services__item {
+    position: relative;
+    margin: 0;
+    padding-block: var(--space-lg);
+  }
+
+  /* Foil hairline between services (above each on phones) */
+  .services__item + .services__item::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--copper-foil-line);
+  }
+
+  .services__item h3 {
+    margin-bottom: var(--space-sm);
+  }
+
+  .services__item p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 52rem) {
+    .services {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .services__item {
+      padding: 0 var(--space-xl);
+    }
+
+    .services__item:first-child {
+      padding-inline-start: 0;
+    }
+
+    .services__item:last-child {
+      padding-inline-end: 0;
+    }
+
+    /* Vertical hairline between columns on wider screens */
+    .services__item + .services__item::before {
+      inset: 0 auto 0 0;
+      width: 1px;
+      height: auto;
+    }
+  }
+
+  .section-note {
+    margin: var(--space-2xl) 0 0;
+  }
+
+  /* ---------- Portfolio ---------- */
+  .work-feature,
+  .work-item {
+    margin: 0;
+  }
+
+  .work-feature :global(.placeholder--block),
+  .work-item :global(.placeholder--block) {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  .work-caption {
+    margin-top: var(--space-xs);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .work-row {
+    margin-top: var(--space-2xl);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  .work-row__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(68vw, 17rem);
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0 0 var(--space-xs);
+    list-style: none;
+  }
+
+  .work-row__list li {
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Wider screens: three verticals, offset to the right for an editorial rhythm */
+  @media (min-width: 52rem) {
+    .work-row {
+      max-width: 60rem;
+      margin-inline-start: auto;
+      overflow: visible;
+    }
+
+    .work-row__list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      gap: var(--space-lg);
+    }
+  }
+
+  /* ---------- Why ---------- */
+  .why-head {
+    max-width: 44rem;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .why-head .section-title {
+    margin-bottom: var(--space-md);
+  }
+
+  .why-head__intro {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
   }
 
   .showcase {
     margin: 0;
-    border-top: 1px solid var(--line);
   }
 
   .showcase__row {
     display: grid;
-    gap: var(--space-3xs) var(--space-md);
+    gap: var(--space-2xs) var(--space-xl);
     padding-block: var(--space-md);
+    border-top: 1px solid var(--line);
+  }
+
+  .showcase__row:last-child {
     border-bottom: 1px solid var(--line);
   }
 
-  @media (min-width: 40rem) {
-    .showcase__row {
-      grid-template-columns: 9rem minmax(0, 1fr);
-      align-items: baseline;
-    }
-  }
-
   .showcase dt {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    line-height: var(--leading-tight);
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
   }
 
   .showcase dd {
     margin: 0;
+    max-width: 30rem;
     color: var(--text-muted);
   }
 
-  /* About */
+  @media (min-width: 52rem) {
+    .showcase__row {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: center;
+    }
+  }
+
+  /* ---------- About ---------- */
   .about {
     display: grid;
     gap: var(--space-xl);
-    align-items: center;
+    align-items: end;
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 52rem) {
     .about {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
       gap: var(--space-2xl);
     }
   }
 
-  /* Metallic copper frame around the portrait */
+  /* Thin copper-foil frame around the portrait */
   .about__portrait {
-    max-width: 26rem;
-    padding: 6px;
-    border-radius: var(--radius-md);
+    max-width: 28rem;
+    padding: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .about__portrait :global(.placeholder--block) {
     max-width: 100%;
-    border-radius: var(--radius-sm);
-    background: var(--color-paper);
+    border-radius: 1px;
+    background: var(--color-navy-raised);
   }
 
-  .about__text :global(.section-heading) {
-    margin-bottom: var(--space-md);
+  .about__text .section-title {
+    margin-bottom: var(--space-lg);
   }
 
-  /* Final CTA */
-  .cta-actions {
+  /* ---------- Final CTA ---------- */
+  .cta {
     display: grid;
     justify-items: center;
-    gap: var(--space-md);
     text-align: center;
   }
 
-  .cta-note {
-    margin: 0;
+  .cta__title {
+    margin-bottom: var(--space-md);
+  }
+
+  .cta .copper-rule {
+    margin-inline: auto;
+  }
+
+  .cta__intro {
+    margin-bottom: var(--space-xl);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .cta__note {
+    margin: var(--space-md) 0 0;
     font-size: var(--text-sm);
   }
 </style>

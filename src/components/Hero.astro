@@ -2,28 +2,91 @@
 import Placeholder from './Placeholder.astro';
 
 /**
- * Full-width cinematic hero.
+ * Full-bleed cinematic hero ("Still Water").
  *
  * Layers, back to front:
- * 1. Media: a navy backdrop now; the background video goes in the "media"
- *    slot later (muted, looping, playsinline, poster image, with a visible
- *    pause control and a still image under prefers-reduced-motion).
- * 2. Scrim: darkens the left side so text keeps its contrast over video.
- * 3. Content: the default slot.
+ * 1. Media: a still image (loaded first, high priority) and an optional
+ *    muted, looping background video that is only requested after the page
+ *    has loaded. Without media, labelled placeholders mark where the
+ *    subject sits.
+ * 2. Scrim: darkens the text side so copy keeps its contrast over any video.
+ * 3. Content (default slot), anchored bottom-left.
+ * 4. Controls: scroll cue and a visible pause/play button for the video.
+ *
+ * Video is never loaded under prefers-reduced-motion or Save-Data; the still
+ * image is shown instead.
+ *
+ * Composition: keep the subject in the upper-right two-thirds of the frame
+ * on desktop (text sits bottom-left), and in the upper half of the phone crop.
  */
+interface VideoSources {
+  mp4: string;
+  webm?: string;
+}
+
+export interface HeroMedia {
+  /** Still image: shown first, as the video poster, and under reduced motion. */
+  poster: string;
+  /** Optional portrait still for phones. */
+  posterMobile?: string;
+  video?: VideoSources;
+  /** Optional portrait video for phones (e.g. a 9:16 crop). */
+  videoMobile?: VideoSources;
+  /** object-position for the subject, e.g. '60% 35%'. */
+  focus?: string;
+  focusMobile?: string;
+}
+
 interface Props {
   id?: string;
   labelledby?: string;
-  /** Show the labelled placeholder for the missing background video. */
-  videoPlaceholder?: boolean;
+  media?: HeroMedia;
+  /** In-page target for the scroll cue, e.g. '#services'. */
+  scrollTarget?: string;
 }
 
-const { id, labelledby, videoPlaceholder = true } = Astro.props;
+const { id, labelledby, media, scrollTarget } = Astro.props;
+const focusStyle = media
+  ? `--focus: ${media.focus ?? '50% 50%'}; --focus-mobile: ${media.focusMobile ?? media.focus ?? '50% 35%'};`
+  : undefined;
 ---
 
-<section id={id} aria-labelledby={labelledby} class="hero" data-tone="navy">
+<section id={id} aria-labelledby={labelledby} class="hero" data-tone="navy" data-hero style={focusStyle}>
   <div class="hero__media" aria-hidden="true">
-    <slot name="media" />
+    {
+      media ? (
+        <>
+          <picture>
+            {media.posterMobile && <source media="(max-width: 47.99rem)" srcset={media.posterMobile} />}
+            <img class="hero__poster" src={media.poster} alt="" fetchpriority="high" decoding="async" />
+          </picture>
+          {media.video && (
+            <video
+              class="hero__video"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={media.poster}
+              data-hero-video
+              data-mp4={media.video.mp4}
+              data-webm={media.video.webm}
+              data-mp4-mobile={media.videoMobile?.mp4}
+              data-webm-mobile={media.videoMobile?.webm}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <div class="hero__subject hero__subject--wide">
+            <Placeholder block ratio="16 / 9" label="hero video: one overhead subject, 16:9, with a still image" />
+          </div>
+          <div class="hero__subject hero__subject--tall">
+            <Placeholder block ratio="4 / 5" label="hero video: phone crop (9:16), with a still image" />
+          </div>
+        </>
+      )
+    }
   </div>
   <div class="hero__scrim" aria-hidden="true"></div>
 
@@ -31,86 +94,319 @@ const { id, labelledby, videoPlaceholder = true } = Astro.props;
     <slot />
   </div>
 
-  {
-    videoPlaceholder && (
-      <p class="hero__note">
-        <Placeholder label="cinematic background video" />
-      </p>
-    )
-  }
+  <div class="hero__controls">
+    {
+      media?.video && (
+        <button class="hero__toggle" type="button" data-hero-toggle hidden>
+          <span class="hero__toggle-icon" aria-hidden="true" />
+          <span data-hero-toggle-label>Pause</span>
+          <span class="visually-hidden"> background video</span>
+        </button>
+      )
+    }
+    {
+      scrollTarget && (
+        <a class="hero__scroll" href={scrollTarget}>
+          <span>Scroll</span>
+          <span class="hero__scroll-line" aria-hidden="true" />
+        </a>
+      )
+    }
+  </div>
 </section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const video = hero?.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const toggle = hero?.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  const label = toggle?.querySelector<HTMLElement>('[data-hero-toggle-label]');
+
+  if (hero && video && toggle && label) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const phone = window.matchMedia('(max-width: 47.99rem)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let userPaused = false;
+    let loaded = false;
+
+    const setPlaying = (playing: boolean) => {
+      hero.classList.toggle('is-playing', playing);
+      label.textContent = playing ? 'Pause' : 'Play';
+      toggle.dataset.state = playing ? 'playing' : 'paused';
+    };
+
+    const play = () => {
+      video
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => setPlaying(false)); // Autoplay refused: offer Play.
+      toggle.hidden = false;
+    };
+
+    const load = () => {
+      if (loaded || reducedMotion.matches || saveData) return;
+      loaded = true;
+      const usePhone = phone.matches && video.dataset.mp4Mobile;
+      const webm = usePhone ? video.dataset.webmMobile : video.dataset.webm;
+      const mp4 = usePhone ? video.dataset.mp4Mobile : video.dataset.mp4;
+      for (const [src, type] of [
+        [webm, 'video/webm'],
+        [mp4, 'video/mp4'],
+      ]) {
+        if (!src) continue;
+        const source = document.createElement('source');
+        source.src = src;
+        source.type = type as string;
+        video.append(source);
+      }
+      video.load();
+      play();
+    };
+
+    toggle.addEventListener('click', () => {
+      if (video.paused) {
+        userPaused = false;
+        play();
+      } else {
+        userPaused = true;
+        video.pause();
+        setPlaying(false);
+      }
+    });
+
+    reducedMotion.addEventListener('change', (event) => {
+      if (event.matches) {
+        video.pause();
+        setPlaying(false);
+        toggle.hidden = true;
+      } else if (!userPaused) {
+        load();
+        if (loaded) play();
+      }
+    });
+
+    // Defer the video until the page (and the still image) has loaded.
+    const whenIdle = (fn: () => void) =>
+      'requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300);
+    if (document.readyState === 'complete') whenIdle(load);
+    else window.addEventListener('load', () => whenIdle(load), { once: true });
+  }
+</script>
 
 <style>
   .hero {
     position: relative;
     display: grid;
-    align-items: center;
-    min-height: min(calc(100svh - var(--header-height)), 56rem);
+    grid-template-rows: 1fr auto;
+    min-height: max(40rem, calc(100svh - var(--header-height)));
     overflow: hidden;
     isolation: isolate;
     background: var(--surface);
     color: var(--text);
   }
 
-  /* Bottom edge in metallic copper */
+  /* Bottom edge in copper foil */
   .hero::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     z-index: 2;
     height: 1px;
-    background: var(--gradient-copper-metallic-line);
+    background: var(--copper-foil-line);
   }
 
+  /* ---------- Media ---------- */
   .hero__media {
     position: absolute;
     inset: 0;
     z-index: -2;
-    /* Backdrop until the video arrives: lit navy with warm copper light */
+    /* Backdrop: deep navy toward near-black, faint warm light, film grain */
     background:
-      radial-gradient(55% 75% at 88% 22%, rgb(189 148 104 / 0.18), transparent 62%),
-      radial-gradient(45% 60% at 70% 110%, rgb(110 42 18 / 0.35), transparent 70%),
-      linear-gradient(160deg, var(--color-navy-raised) 0%, var(--color-navy) 55%);
+      var(--texture-grain),
+      radial-gradient(45% 55% at 72% 30%, rgb(189 148 104 / 0.1), transparent 70%),
+      radial-gradient(130% 100% at 60% 35%, transparent 35%, rgb(0 0 0 / 0.5) 100%),
+      var(--color-navy);
+    background-blend-mode: soft-light, normal, normal, normal;
   }
 
-  .hero__media :global(video),
-  .hero__media :global(img) {
+  .hero__poster,
+  .hero__video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--focus-mobile);
   }
 
+  .hero__video {
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .hero.is-playing .hero__video {
+    opacity: 1;
+  }
+
+  /* Placeholder subject zones (shown only until real media is supplied) */
+  .hero__subject {
+    position: absolute;
+  }
+
+  .hero__subject :global(.placeholder--block) {
+    max-width: 100%;
+    background: rgb(26 42 61 / 0.45);
+  }
+
+  .hero__subject--wide {
+    display: none;
+  }
+
+  .hero__subject--tall {
+    top: var(--space-xl);
+    left: 50%;
+    width: min(52vw, 13rem);
+    transform: translateX(-50%);
+  }
+
+  /* ---------- Scrim ---------- */
   .hero__scrim {
     position: absolute;
     inset: 0;
     z-index: -1;
+    /* Phones: text sits in the lower half, so darken from the bottom */
     background: linear-gradient(
-      90deg,
-      rgb(17 29 43 / 0.92) 0%,
-      rgb(17 29 43 / 0.7) 45%,
-      rgb(17 29 43 / 0.25) 100%
+      0deg,
+      rgb(17 29 43 / 0.96) 0%,
+      rgb(17 29 43 / 0.88) 45%,
+      rgb(17 29 43 / 0.15) 75%,
+      rgb(17 29 43 / 0.35) 100%
     );
   }
 
+  /* ---------- Content ---------- */
   .hero__inner {
+    grid-row: 1;
+    align-self: end;
     width: 100%;
     max-width: calc(var(--width-wide) + 2 * var(--gutter));
     margin-inline: auto;
-    padding: var(--section-space) var(--gutter);
+    padding: 21rem var(--gutter) var(--space-lg); /* phones: upper area is the subject's */
   }
 
-  .hero__note {
-    position: absolute;
-    right: var(--gutter);
-    bottom: var(--space-md);
-    margin: 0;
+  /* ---------- Controls ---------- */
+  .hero__controls {
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: calc(var(--width-wide) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 0 var(--gutter) var(--space-md);
+  }
+
+  .hero__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    padding: 0 var(--space-sm);
+    background: rgb(17 29 43 / 0.6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--text);
     font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    cursor: pointer;
   }
 
-  @media (max-width: 40rem) {
-    .hero__note {
-      position: static;
-      padding: 0 var(--gutter) var(--space-lg);
+  .hero__toggle[hidden] {
+    display: none;
+  }
+
+  .hero__toggle:hover {
+    border-color: var(--accent);
+  }
+
+  /* Pause icon (two bars) / play icon (triangle) */
+  .hero__toggle-icon {
+    width: 0.625rem;
+    height: 0.75rem;
+    border-inline: 3px solid currentColor;
+  }
+
+  .hero__toggle[data-state='paused'] .hero__toggle-icon {
+    width: 0;
+    height: 0;
+    border-block: 0.4rem solid transparent;
+    border-inline: 0.65rem solid currentColor;
+    border-inline-end: 0;
+  }
+
+  .hero__scroll {
+    display: none;
+  }
+
+  /* ---------- Desktop composition ---------- */
+  @media (min-width: 64rem) {
+    .hero__poster,
+    .hero__video {
+      object-position: var(--focus);
+    }
+
+    .hero__subject--tall {
+      display: none;
+    }
+
+    .hero__subject--wide {
+      display: block;
+      top: 9%;
+      right: 5%;
+      width: min(34vw, 30rem);
+    }
+
+    /* Desktop: text sits bottom-left, so darken from the left and bottom */
+    .hero__scrim {
+      background:
+        linear-gradient(90deg, rgb(17 29 43 / 0.9) 0%, rgb(17 29 43 / 0.62) 38%, rgb(17 29 43 / 0.08) 72%),
+        linear-gradient(0deg, rgb(17 29 43 / 0.75) 0%, transparent 45%);
+    }
+
+    .hero__inner {
+      padding: var(--space-3xl) var(--gutter) var(--space-xl);
+    }
+
+    .hero__controls {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding-bottom: var(--space-lg);
+    }
+
+    .hero__scroll {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2xs);
+      color: var(--text-muted);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tracking-eyebrow);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .hero__scroll:hover {
+      color: var(--text);
+    }
+
+    .hero__scroll-line {
+      width: 1px;
+      height: 2.5rem;
+      background: var(--copper-foil-line);
     }
   }
 </style>

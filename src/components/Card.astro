@@ -66,7 +66,7 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: var(--gradient-copper-metallic-line);
+    background: var(--copper-foil-line);
   }
 
   .card__media :global(img),
@@ -86,9 +86,12 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
   .card__title {
     margin-bottom: var(--space-sm);
     font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight-small);
     font-size: var(--text-2xl);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
   }
 
   .card__link {

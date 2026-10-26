@@ -25,7 +25,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | JavaScript | None by default. Add it only where needed (e.g. the questionnaire), as a small island or inline script | — |
 | Hosting | Cloudflare Pages (free plan), builds from GitHub. Build: `npm run build`, output: `dist` | Planned; not connected |
 | Headers | `public/_headers` (security headers; long cache for `/_astro/*`). CSP to be added once embeds are known | Done (basic) |
-| Hero video | Self-hosted, muted, looping, `playsinline`, poster image, MP4 + WebM, target under ~5–8 MB (Cloudflare Pages caps files at 25 MB) | Planned |
+| Hero video | Self-hosted, muted, looping, `playsinline`, still image first, MP4 (+ optional WebM), optional phone crop, target under ~5 MB per file (Cloudflare Pages caps files at 25 MB). Built into `Hero` (`media` prop) | Player built; footage pending |
 | Portfolio video | YouTube/Vimeo with a click-to-load facade, or Bunny Stream | Planned; provider undecided |
 | Questionnaire | Custom multi-step form with conditional questions and a progress indicator, then a direct handoff to booking | Planned (Step 4) |
 | Form backend | Google Apps Script web app → Google Sheet + email notification | Planned; see Form security below |
@@ -41,8 +41,8 @@ Guidance for Claude Code (and any developer) working in this repository.
 | `--color-navy` | `#111D2B` | Primary (deep navy) |
 | `--color-cream` | `#FBF3DA` | Warm cream |
 | `--color-copper` | `#BD9468` | Copper |
-| `--gradient-copper-metallic` | layered gradient | Metallic copper surfaces (decorative only; use via `.copper-surface`) |
-| `--gradient-copper-metallic-line` | gradient | Metallic copper for 1–3px rules and edges (decorative only) |
+| `--copper-foil` | crinkled foil texture | Copper foil surfaces (decorative only; use via `.copper-surface`) |
+| `--copper-foil-line` | crinkled foil texture | Copper foil for 1–3px rules and edges (decorative only) |
 
 Supporting colors (added in Step 2, all contrast-checked): `--color-navy-raised` #1A2A3D, `--color-navy-line` #2C3E55, `--color-paper` #FFFBEF, `--color-cream-line` #E6D8B3, `--color-cream-muted` #C8C0AA (secondary text on navy, 9.38:1), `--color-slate` #3C4A5C (secondary text on cream, 8.14:1), `--color-copper-light` #D4B089 (hover/focus on navy, 8.40:1), `--color-copper-deep` #7E5A38 (**copper-colored text on cream**, 5.56:1).
 
@@ -53,33 +53,38 @@ Contrast (WCAG 2.2):
 - Copper on cream: about **2.5:1**. **Fails, even for large text.** Never use copper for text, form borders or meaningful icons on cream. On cream it is decorative only.
 - **Metallic copper is decorative only.** Never use it for text or behind text. Its near-black reflections and bright highlights cannot meet contrast across the whole surface. Text and buttons use the solid copper tokens.
 
-### Metallic copper
+### Metallic copper (foil)
 
-Modelled on polished, folded copper: burnt-orange highlights, deep reddish-brown and near-black reflections, irregularly spaced folds. Restrained use only.
+Modelled on fine, irregular, crinkled copper foil (the owner's reference): small varied highlights, burnt-orange midtones, deep reddish-brown shadows. Not broad folds, not a flat gradient. Restrained use only.
 
-- Raw metal colors: `--metal-black`, `--metal-umber`, `--metal-oxblood`, `--metal-copper`, `--metal-burnt`, `--metal-glow`, `--metal-spec`. They are for building metallic effects, not for text or UI colors.
-- `--gradient-copper-metallic`: three layers (light pool, cross-fold shading, folds). Apply it with the `.copper-surface` class, which adds a fine soft-light grain (`--texture-copper-grain`) and a subtle bevel. Use it on decorative areas at least about 3rem wide; on smaller elements the folds compress into stripes.
-- `--gradient-copper-metallic-line`: a single layer for 1–3px rules and edges (`.copper-rule`, featured card edge, current nav item, footer edge). Its darkest tone stays reddish-brown, so thin lines stay visible on navy.
+- The crinkle is real texture: an SVG lighting filter (fractal noise lit by a distant light, mapped to a copper colour ramp) stored as data URIs in `--texture-copper-foil` and `--texture-copper-foil-line`.
+- `--copper-foil`: broad light and shadow pools over the fine crinkle. Apply with `.copper-surface`. Use for small decorative areas and frames (the About portrait frame).
+- `--copper-foil-line`: for 1–3px rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, featured card edge, current nav item, footer edge). Shadows are lifted so thin lines stay continuous on navy.
+- Raw metal colours (`--metal-umber`, `--metal-copper`, `--metal-burnt`, `--metal-spec`) are for building the effect only, not for text or UI.
+- Warm materials and light in the **photography** should provide most of the copper on the page; foil is an accent.
 - No animated shine. The metal is static.
 
 ### Typography
 
-- **Titles:** a condensed serif similar to Perandory. **Unresolved:** the webfont licence for Perandory is not confirmed. Do not add Perandory font files until the owner supplies licensed webfont files. Until then, `--font-display` falls back to system serifs. If no licence is obtained, choose an openly licensed condensed serif alternative with the owner.
-- **Body and subheadings:** Didact Gothic (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold.
+- **Display (headlines and section titles): Noto Serif ExtraCondensed**, uppercase. This is the Noto Serif variable font at its narrowest width (`font-stretch: 62.5%`, Google's "ExtraCondensed" instance), self-hosted via `@fontsource-variable/noto-serif@5.3.0` (width + weight variable file, Latin and Latin Extended; Latin Extended only downloads when needed). Licence: SIL Open Font License 1.1, © The Noto Project Authors. Weight 300 for large headlines, 400 for smaller titles (`--display-weight`, `--display-weight-small`). Uppercase is applied with `text-transform`; keep the source text in normal case for screen readers and search engines. Do not substitute another display face.
+- **Body, navigation, buttons, captions and labels: Didact Gothic** (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold.
+- `.caption`: the quiet, muted, letter-spaced Didact Gothic label used above headings (like "Font:" in the reference).
 
 ### Tone
 
-Polished, cinematic, creative, confident, professional. The final voice comes from the owner's copy.
+Dark, cinematic, editorial, refined: a boutique creative studio, not a social media agency template. The final voice comes from the owner's copy.
 
-**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Keep metallic copper mostly to thin rules and edges, with occasional small decorative surfaces; avoid heavy gradients, and use motion only where it adds meaning.
+**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep copper foil to thin rules, small accents and the portrait frame, and use motion only where it adds meaning.
 
 ## Design system (Step 2)
+
+**Atmosphere.** `Section` takes `atmosphere="top-left" | "top-right" | "bottom" | "center"` for dark sections: navy deepening toward near-black at the left and right edges, a faint warm light pool, and fine film grain (`--texture-grain`). Overlays only; no new colours.
 
 **Surface tones.** Set `data-tone="navy" | "navy-raised" | "cream" | "paper"` on a wrapper (the `Section` component does this). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--line`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
 
 **Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
 
-**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
+**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
 
 **Components** (`src/components/`):
 
@@ -92,19 +97,22 @@ Polished, cinematic, creative, confident, professional. The final voice comes fr
 | `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 60rem; without JS the menu stays visible |
 | `SiteFooter` | Footer with navigation and placeholder contact details |
 | `Wordmark` | **Placeholder** typeset logo until logo files arrive |
+| `Hero` | Full-bleed cinematic hero: media (still first, deferred muted video, phone crop), scrim, bottom-left content, scroll cue, pause/play control. Placeholders mark the subject zone until media exists |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
 
 **Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
 
-## Homepage (Step 3)
+## Homepage: "Still Water" (approved art direction)
+
+Built from the owner's reference image: deep navy and near-black, generous negative space, one composed photographic or video subject (preferably overhead or high-angle) surrounded by dark space, large cream uppercase headlines anchored bottom-left, quiet Didact Gothic captions, and warm materials in the photography carrying most of the copper. Every section is dark; cream is used for type.
 
 `src/pages/index.astro`, sections in order:
 
-1. **Hero** (`Hero` component). Headline and supporting copy are **approved by the owner**; keep them word for word. The `media` slot is reserved for the background video (muted, looping, `playsinline`, poster image, visible pause control, still image under reduced motion). A scrim layer keeps text contrast over video.
-2. **Services overview** (`#services`): strategy (plan), content creation (create), management (manage).
-3. **Portfolio preview** (`#portfolio`): placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies.
-4. **Why Watershell Media** (`#why`): products, services, spaces, experiences, people.
-5. **About Brooke** (`#about`): placeholder until the owner supplies the approved founder story. It must stay in Brooke's first-person voice.
+1. **Hero** (`Hero` component, `scrollTarget="#services"`). Headline and supporting copy are **approved by the owner**; keep them word for word. Subject zone: upper-right two-thirds on desktop, upper half on phones; text bottom-left (stacked below the subject on phones). Placeholders mark the subject until the hero video and still image exist; pass them via the `media` prop.
+2. **Services overview** (`#services`): three spacious text columns (plan, create, manage) separated by foil hairlines.
+3. **Portfolio preview** (`#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies, or stock imagery that could be mistaken for the owner's work.
+4. **Why Watershell Media** (`#why`): PRODUCTS, SERVICES, SPACES, EXPERIENCES, PEOPLE as large display words, each with one short line.
+5. **About Brooke** (`#about`): 4:5 portrait in a thin copper-foil frame, plus the founder story. Placeholders until the owner supplies the approved story (first-person voice) and portrait.
 6. **Final CTA** (`#book-a-call`).
 
 **Draft copy awaiting owner approval** (marked `DRAFT` in the source): the services overview heading, intro and three descriptions; the Why Watershell Media heading, intro and five showcase lines; the final CTA heading and intro; the hero's secondary button label "Explore services".
@@ -162,15 +170,14 @@ npm test         # check + build; run before every push
 
 ## Open items / unresolved
 
-1. Perandory webfont licence, or choice of an alternative condensed serif.
-2. Final copy for all pages, the four service packages (names, deliverables, prices, add-on terms), About page and portfolio. All to come from the owner.
-3. Logo files (SVG preferred), favicon, social sharing image.
-4. Hero video file, and the portfolio video hosting provider.
-5. Google Workspace plan tier, which decides the available appointment-schedule features.
-6. Questionnaire questions and conditional logic.
-7. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
-8. Privacy policy and any legal pages.
-9. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.
-10. Remove the temporary `/design-system/` preview page before launch.
-11. Approved founder story for the About Brooke section, plus a photo of Brooke.
-12. Owner review of the homepage draft copy (see Homepage above).
+1. Final copy for all pages, the four service packages (names, deliverables, prices, add-on terms), About page and portfolio. All to come from the owner.
+2. Logo files (SVG preferred), favicon, social sharing image.
+3. Hero video and still image: one overhead or high-angle subject with dark surroundings, 10–20 s loop, 16:9 for desktop plus a 9:16 phone crop, under ~5 MB per file. Also the portfolio video hosting provider.
+4. Google Workspace plan tier, which decides the available appointment-schedule features.
+5. Questionnaire questions and conditional logic.
+6. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
+7. Privacy policy and any legal pages.
+8. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.
+9. Remove the temporary `/design-system/` preview page before launch.
+10. Approved founder story for the About Brooke section, plus a photo of Brooke.
+11. Owner review of the homepage draft copy (see Homepage above).
