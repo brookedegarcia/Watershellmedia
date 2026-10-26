@@ -21,7 +21,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Area | Decision | Status |
 | --- | --- | --- |
 | Framework | Astro, `output: 'static'` | Done |
-| Styling | Plain CSS with custom properties; Astro scoped `<style>` per component; global tokens in `src/styles/tokens.css` | Tokens added; design system is Step 2 |
+| Styling | Plain CSS with custom properties; Astro scoped `<style>` per component; tokens in `src/styles/tokens.css`, base styles in `src/styles/global.css` | Done (Step 2) |
 | JavaScript | None by default. Add it only where needed (e.g. the questionnaire), as a small island or inline script | — |
 | Hosting | Cloudflare Pages (free plan), builds from GitHub. Build: `npm run build`, output: `dist` | Planned; not connected |
 | Headers | `public/_headers` (security headers; long cache for `/_astro/*`). CSP to be added once embeds are known | Done (basic) |
@@ -43,6 +43,8 @@ Guidance for Claude Code (and any developer) working in this repository.
 | `--color-copper` | `#BD9468` | Copper |
 | `--gradient-copper-metallic` | gradient | Metallic copper accent (decorative only) |
 
+Supporting colors (added in Step 2, all contrast-checked): `--color-navy-raised` #1A2A3D, `--color-navy-line` #2C3E55, `--color-paper` #FFFBEF, `--color-cream-line` #E6D8B3, `--color-cream-muted` #C8C0AA (secondary text on navy, 9.38:1), `--color-slate` #3C4A5C (secondary text on cream, 8.14:1), `--color-copper-light` #D4B089 (hover/focus on navy, 8.40:1), `--color-copper-deep` #7E5A38 (**copper-colored text on cream**, 5.56:1).
+
 Contrast (WCAG 2.2):
 
 - Navy on cream / cream on navy: about **15:1**. Passes for all text.
@@ -53,11 +55,38 @@ Contrast (WCAG 2.2):
 ### Typography
 
 - **Titles:** a condensed serif similar to Perandory. **Unresolved:** the webfont licence for Perandory is not confirmed. Do not add Perandory font files until the owner supplies licensed webfont files. Until then, `--font-display` falls back to system serifs. If no licence is obtained, choose an openly licensed condensed serif alternative with the owner.
-- **Body and subheadings:** Didact Gothic (SIL Open Font License). Self-host the WOFF2 file (do not hotlink Google Fonts) with `font-display: swap`.
+- **Body and subheadings:** Didact Gothic (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold.
 
 ### Tone
 
-Polished, cinematic, professional. The final voice comes from the owner's copy.
+Polished, cinematic, creative, confident, professional. The final voice comes from the owner's copy.
+
+**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Keep metallic copper to thin rules and edges, avoid heavy gradients, and use motion only where it adds meaning.
+
+## Design system (Step 2)
+
+**Surface tones.** Set `data-tone="navy" | "navy-raised" | "cream" | "paper"` on a wrapper (the `Section` component does this). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--line`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
+
+**Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
+
+**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
+
+**Components** (`src/components/`):
+
+| Component | Purpose |
+| --- | --- |
+| `Section` | Full-width section with tone, width (`narrow`, `content`, `wide`) and spacing |
+| `SectionHeading` | Eyebrow, title, optional copper rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
+| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>` |
+| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable; `featured` adds a metallic edge (one card per group at most) |
+| `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 60rem; without JS the menu stays visible |
+| `SiteFooter` | Footer with navigation and placeholder contact details |
+| `Wordmark` | **Placeholder** typeset logo until logo files arrive |
+| `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
+
+**Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
+
+**Preview:** `/design-system/` is a **temporary** review page (`noindex`). Delete it, and `src/lib/contrast.ts` if nothing else uses it, before launch.
 
 ## Accessibility requirements (WCAG 2.2 AA)
 
@@ -114,3 +143,5 @@ npm test         # check + build; run before every push
 6. Questionnaire questions and conditional logic.
 7. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 8. Privacy policy and any legal pages.
+9. Provisional labels to confirm: the "Book a discovery call" CTA label and the footer column headings ("Explore", "Connect").
+10. Remove the temporary `/design-system/` preview page before launch.

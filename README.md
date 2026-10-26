@@ -32,14 +32,22 @@ Run all commands from the project root.
 │   ├── _headers         Cloudflare Pages security and cache headers
 │   └── robots.txt       Blocks crawlers until launch
 ├── src/
-│   ├── layouts/         Shared page layouts
+│   ├── components/      Reusable UI (Button, Card, Section, SiteHeader, …)
+│   ├── data/            Site data such as navigation
+│   ├── layouts/         BaseLayout (document shell), PageLayout (header/footer)
+│   ├── lib/             Small helpers
 │   ├── pages/           One file per route (index.astro → /)
 │   └── styles/
-│       └── tokens.css   Brand colors and font stacks
+│       ├── tokens.css   Design tokens: colors, type, spacing, layout, motion
+│       └── global.css   Fonts, reset, base typography, utilities
 ├── astro.config.mjs     Astro configuration (static output, site URL)
 ├── CLAUDE.md            Brand, architecture, accessibility and code conventions
 └── .env.example         Documents environment variables (none needed yet)
 ```
+
+## Design system preview
+
+Run `npm run dev` and open http://localhost:4321/design-system/ to see the palette, typography, buttons and components. You can also run `npm run build` then `npm run preview` and open http://localhost:4321/design-system/. This page is temporary and is removed before launch.
 
 ## Deployment (planned, not yet configured)
 

@@ -1,0 +1,122 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/**
+ * Button or button-styled link. Renders <a> when href is set,
+ * otherwise <button>. Colors come from the surrounding data-tone.
+ *
+ * - primary:   solid, for the single most important action in a view
+ * - secondary: outlined, for supporting actions
+ * - text:      understated link with an arrow, for "learn more" style links
+ */
+type Props = {
+  variant?: 'primary' | 'secondary' | 'text';
+  size?: 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+} & Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'type'>;
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const classes = ['button', `button--${variant}`, `button--${size}`, className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...attrs}>
+      <slot />
+      {variant === 'text' && <span class="button__arrow" aria-hidden="true">→</span>}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...attrs}>
+      <slot />
+      {variant === 'text' && <span class="button__arrow" aria-hidden="true">→</span>}
+    </button>
+  )
+}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 2.75rem; /* 44px touch target */
+    padding: 0.7em 1.5em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  .button--lg {
+    min-height: 3.25rem;
+    padding: 0.9em 2em;
+    font-size: var(--text-base);
+  }
+
+  .button--primary {
+    background: var(--button-bg);
+    color: var(--button-text);
+  }
+
+  .button--primary:hover {
+    background: var(--button-bg-hover);
+    color: var(--button-text);
+  }
+
+  .button--secondary {
+    background: transparent;
+    border-color: var(--button-outline);
+    color: var(--text);
+  }
+
+  .button--secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .button--text {
+    min-height: 2.75rem;
+    padding-inline: 0;
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .button--text:hover {
+    color: var(--accent-hover);
+  }
+
+  .button__arrow {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .button--text:hover .button__arrow {
+    transform: translateX(0.25em);
+  }
+
+  .button:disabled,
+  .button[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>

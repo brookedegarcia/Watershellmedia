@@ -1,0 +1,76 @@
+---
+/**
+ * Section heading block: optional eyebrow, title, optional copper rule and
+ * an intro paragraph passed in the default slot.
+ * `level` sets the semantic heading; `size` sets the visual size.
+ */
+interface Props {
+  title: string;
+  eyebrow?: string;
+  level?: 1 | 2 | 3;
+  size?: 1 | 2 | 3;
+  align?: 'start' | 'center';
+  rule?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  title,
+  eyebrow,
+  level = 2,
+  size = level,
+  align = 'start',
+  rule = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+---
+
+<header class:list={['section-heading', `section-heading--${align}`, className]}>
+  {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+  <Heading id={id} class={`title-${size}`}>{title}</Heading>
+  {rule && <span class="copper-rule" aria-hidden="true"></span>}
+  {
+    Astro.slots.has('default') && (
+      <div class="section-heading__intro">
+        <slot />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .section-heading {
+    max-width: var(--width-narrow);
+    margin-bottom: var(--space-xl);
+  }
+
+  .section-heading--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .section-heading--center .copper-rule,
+  .section-heading--center :global(p) {
+    margin-inline: auto;
+  }
+
+  .section-heading :global(h1),
+  .section-heading :global(h2),
+  .section-heading :global(h3) {
+    margin-bottom: var(--space-md);
+  }
+
+  .section-heading__intro {
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .section-heading__intro :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

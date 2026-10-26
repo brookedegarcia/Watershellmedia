@@ -1,0 +1,243 @@
+---
+import Button from './Button.astro';
+import Wordmark from './Wordmark.astro';
+import { primaryCta, primaryNav } from '../data/navigation';
+
+/*
+ * Site header with primary navigation.
+ * Without JavaScript the menu is always visible (stacked on small screens).
+ * With JavaScript, small screens get a Menu toggle.
+ */
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => current === href || current.startsWith(href);
+---
+
+<header class="site-header" data-tone="navy" data-site-header>
+  <div class="site-header__inner">
+    <Wordmark />
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-toggle
+      hidden
+    >
+      <span class="site-header__toggle-icon" aria-hidden="true"></span>
+      <span class="site-header__toggle-label">Menu</span>
+    </button>
+
+    <nav id="site-menu" class="site-header__menu" aria-label="Main">
+      <ul class="site-header__list" role="list">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="site-header__link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href={primaryCta.href} class="site-header__cta">{primaryCta.label}</Button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+
+  if (header && toggle) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.dataset.open = String(open);
+    };
+
+    header.dataset.enhanced = 'true';
+    toggle.hidden = false;
+    setOpen(false);
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.dataset.open === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    window.matchMedia('(min-width: 60rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    max-width: calc(var(--width-wide) + 2 * var(--gutter));
+    min-height: var(--header-height);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    padding: 0 var(--space-xs);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .site-header__toggle[hidden] {
+    display: none;
+  }
+
+  /* Two-line icon that becomes an X when open */
+  .site-header__toggle-icon {
+    position: relative;
+    width: 1.125rem;
+    height: 0.5rem;
+  }
+
+  .site-header__toggle-icon::before,
+  .site-header__toggle-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .site-header__toggle-icon::before {
+    top: 0;
+  }
+
+  .site-header__toggle-icon::after {
+    bottom: 0;
+  }
+
+  [aria-expanded='true'] .site-header__toggle-icon::before {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  [aria-expanded='true'] .site-header__toggle-icon::after {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  .site-header__menu {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+    width: 100%;
+    padding-block: var(--space-sm) var(--space-md);
+  }
+
+  .site-header[data-enhanced='true'][data-open='false'] .site-header__menu {
+    display: none;
+  }
+
+  .site-header__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__list li + li {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .site-header__link {
+    display: block;
+    padding-block: var(--space-xs);
+    color: var(--text);
+    font-size: var(--text-lg);
+    text-decoration: none;
+  }
+
+  .site-header__link:hover,
+  .site-header__link[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  @media (min-width: 60rem) {
+    .site-header__inner {
+      flex-wrap: nowrap;
+    }
+
+    .site-header__toggle,
+    .site-header__toggle:not([hidden]) {
+      display: none;
+    }
+
+    .site-header__menu,
+    .site-header[data-enhanced='true'][data-open='false'] .site-header__menu {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-lg);
+      width: auto;
+      padding: 0;
+    }
+
+    .site-header__list {
+      flex-direction: row;
+      gap: var(--space-lg);
+    }
+
+    .site-header__list li + li {
+      border-top: 0;
+    }
+
+    .site-header__link {
+      position: relative;
+      padding-block: var(--space-2xs);
+      font-size: var(--text-sm);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+    }
+
+    /* Metallic underline marks the current page */
+    .site-header__link[aria-current='page']::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--gradient-copper-metallic);
+    }
+  }
+</style>

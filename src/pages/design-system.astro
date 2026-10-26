@@ -1,0 +1,463 @@
+---
+// TEMPORARY design-system preview. Not part of the public site.
+// Delete this page (and src/lib/contrast.ts if unused) before launch.
+import Button from '../components/Button.astro';
+import Card from '../components/Card.astro';
+import Placeholder from '../components/Placeholder.astro';
+import Section from '../components/Section.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import { contrastRatio, textRating } from '../lib/contrast';
+
+const brandColors = [
+  { name: 'Deep navy', token: '--color-navy', hex: '#111D2B', use: 'Primary background and text on light surfaces' },
+  { name: 'Warm cream', token: '--color-cream', hex: '#FBF3DA', use: 'Light sections and text on navy' },
+  { name: 'Copper', token: '--color-copper', hex: '#BD9468', use: 'Accents, eyebrows and primary buttons on navy' },
+];
+
+const supportColors = [
+  { name: 'Navy raised', token: '--color-navy-raised', hex: '#1A2A3D', use: 'Cards and raised surfaces on navy' },
+  { name: 'Paper', token: '--color-paper', hex: '#FFFBEF', use: 'Cards and raised surfaces on cream' },
+  { name: 'Copper light', token: '--color-copper-light', hex: '#D4B089', use: 'Hover and focus on navy' },
+  { name: 'Copper deep', token: '--color-copper-deep', hex: '#7E5A38', use: 'Copper-coloured text on cream' },
+  { name: 'Cream muted', token: '--color-cream-muted', hex: '#C8C0AA', use: 'Secondary text on navy' },
+  { name: 'Slate', token: '--color-slate', hex: '#3C4A5C', use: 'Secondary text on cream' },
+];
+
+const contrastPairs = [
+  { fg: '#FBF3DA', bg: '#111D2B', label: 'Cream on navy' },
+  { fg: '#BD9468', bg: '#111D2B', label: 'Copper on navy' },
+  { fg: '#C8C0AA', bg: '#111D2B', label: 'Cream muted on navy' },
+  { fg: '#BD9468', bg: '#1A2A3D', label: 'Copper on navy raised' },
+  { fg: '#111D2B', bg: '#BD9468', label: 'Navy on copper (primary button)' },
+  { fg: '#111D2B', bg: '#FBF3DA', label: 'Navy on cream' },
+  { fg: '#3C4A5C', bg: '#FBF3DA', label: 'Slate on cream' },
+  { fg: '#7E5A38', bg: '#FBF3DA', label: 'Copper deep on cream' },
+  { fg: '#BD9468', bg: '#FBF3DA', label: 'Copper on cream (do not use for text)' },
+].map((pair) => {
+  const ratio = contrastRatio(pair.fg, pair.bg);
+  return { ...pair, ratio, rating: textRating(ratio) };
+});
+
+const tones = [
+  { tone: 'navy', label: 'Navy' },
+  { tone: 'navy-raised', label: 'Navy raised' },
+  { tone: 'cream', label: 'Cream' },
+  { tone: 'paper', label: 'Paper' },
+] as const;
+---
+
+<PageLayout title="Design system preview | Watershell Media" noindex>
+  <!-- Preview notice -->
+  <Section tone="paper" spacing="compact" width="content" as="aside" labelledby="preview-notice">
+    <div class="notice">
+      <h2 id="preview-notice" class="subheading">Temporary design-system preview</h2>
+      <p>
+        This page is for reviewing the visual foundation only. It is not part of the public site, is hidden from
+        search engines, and will be deleted before launch.
+      </p>
+      <ul>
+        <li>Anything shown as <Placeholder label="…" /> is waiting on content from the owner.</li>
+        <li>
+          Titles use a <strong>placeholder serif</strong> until the Perandory webfont licence is confirmed.
+        </li>
+        <li>The logo is a placeholder typeset wordmark.</li>
+        <li>Navigation links point to pages that are built in a later step, so they do not work yet.</li>
+      </ul>
+    </div>
+  </Section>
+
+  <!-- Opening specimen -->
+  <Section tone="navy" labelledby="ds-title">
+    <SectionHeading eyebrow="Design system · v0.1" title="Watershell Media" level={1} id="ds-title" rule>
+      <p>
+        Palette, typography, buttons and reusable components for the website. Use the Tab key to move through the page
+        and see the keyboard focus styles.
+      </p>
+    </SectionHeading>
+    <div class="cluster">
+      <Button href="#colors" size="lg">Primary action</Button>
+      <Button href="#typography" variant="secondary" size="lg">Secondary action</Button>
+      <Button href="#components" variant="text">Text link</Button>
+    </div>
+  </Section>
+
+  <!-- Colors -->
+  <Section tone="cream" id="colors" labelledby="colors-title">
+    <SectionHeading eyebrow="01" title="Color" id="colors-title" rule>
+      <p>Navy and cream do most of the work. Copper is the accent. Metallic copper is used sparingly, for thin rules and edges.</p>
+    </SectionHeading>
+
+    <h3>Brand colors</h3>
+    <ul class="swatches" role="list">
+      {
+        brandColors.map((c) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background:${c.hex}`} />
+            <span class="swatch__name">{c.name}</span>
+            <code>{c.hex}</code>
+            <code class="muted">{c.token}</code>
+            <span class="swatch__use muted">{c.use}</span>
+          </li>
+        ))
+      }
+      <li class="swatch">
+        <span class="swatch__chip swatch__chip--metallic"></span>
+        <span class="swatch__name">Metallic copper</span>
+        <code>gradient</code>
+        <code class="muted">--gradient-copper-metallic</code>
+        <span class="swatch__use muted">Decorative only: rules, card edges, current-page marker. Never for text.</span>
+      </li>
+    </ul>
+
+    <h3>Supporting colors</h3>
+    <ul class="swatches" role="list">
+      {
+        supportColors.map((c) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background:${c.hex}`} />
+            <span class="swatch__name">{c.name}</span>
+            <code>{c.hex}</code>
+            <code class="muted">{c.token}</code>
+            <span class="swatch__use muted">{c.use}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3>Contrast checks (WCAG 2.2)</h3>
+    <p class="muted">Normal text needs 4.5:1 (AA). Large text needs 3:1. Ratios are calculated when the site is built.</p>
+    <div class="table-wrap" role="region" aria-labelledby="contrast-caption" tabindex="0">
+      <table>
+        <caption id="contrast-caption" class="visually-hidden">Text contrast ratios for brand color pairs</caption>
+        <thead>
+          <tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Rating</th></tr>
+        </thead>
+        <tbody>
+          {
+            contrastPairs.map((p) => (
+              <tr>
+                <td><span class="contrast-sample" style={`--fg:${p.fg};background:${p.bg}`} aria-hidden="true" /></td>
+                <td>{p.label}</td>
+                <td>{p.ratio.toFixed(2)}:1</td>
+                <td class:list={['rating', { 'rating--fail': p.rating === 'Fail' }]}>{p.rating}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </Section>
+
+  <!-- Typography -->
+  <Section tone="paper" id="typography" labelledby="type-title">
+    <SectionHeading eyebrow="02" title="Typography" id="type-title" rule>
+      <p>Titles use a condensed serif. Body text and subheadings use Didact Gothic.</p>
+    </SectionHeading>
+
+    <div class="type-note">
+      <p>
+        <strong>Placeholder font:</strong> titles below use the system serif fallback (<code>--font-display</code>). The
+        final condensed serif, Perandory or a licensed alternative, will replace it once webfont licensing is confirmed.
+      </p>
+    </div>
+
+    <div class="type-specimens">
+      <div class="specimen">
+        <span class="specimen__label">Title 1 · display · <code>h1</code></span>
+        <p class="title-1">Title specimen</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Title 2 · display · <code>h2</code></span>
+        <p class="title-2">Title specimen</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Title 3 · display · cards</span>
+        <p class="title-3">Title specimen</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Subheading · Didact Gothic · <code>h3</code></span>
+        <p class="subheading">Subheading specimen in Didact Gothic</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Eyebrow</span>
+        <span class="eyebrow">Eyebrow label</span>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Lead paragraph</span>
+        <p class="lead">A lead paragraph introduces a section. It is slightly larger than body text and is kept short.</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">Body · Didact Gothic</span>
+        <p>
+          Body text is set in Didact Gothic with generous line height. Lines are limited to about 65 characters so
+          paragraphs stay easy to read on wide screens. This sentence contains an <a href="#typography">inline link</a>
+          for reference.
+        </p>
+        <p class="muted text-small">Small, muted text is used for captions and supporting notes.</p>
+      </div>
+      <div class="specimen">
+        <span class="specimen__label">List</span>
+        <ul>
+          <li>List items use copper markers</li>
+          <li>Spacing stays consistent with paragraphs</li>
+          <li>Ordered and unordered lists share styling</li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Buttons on every tone -->
+  <Section tone="navy" id="components" labelledby="buttons-title">
+    <SectionHeading eyebrow="03" title="Buttons and links" id="buttons-title" rule>
+      <p>
+        Use one primary button per view for the main action. Button colors adapt to each surface so they always pass
+        contrast checks.
+      </p>
+    </SectionHeading>
+  </Section>
+  {
+    tones.map((t) => (
+      <Section tone={t.tone} spacing="compact" labelledby={`buttons-${t.tone}`}>
+        <h3 id={`buttons-${t.tone}`} class="eyebrow">
+          On {t.label}
+        </h3>
+        <div class="cluster">
+          <Button href="#components">Primary</Button>
+          <Button href="#components" variant="secondary">
+            Secondary
+          </Button>
+          <Button href="#components" variant="text">
+            Text link
+          </Button>
+          <Button size="lg">Large button</Button>
+          <Button disabled>Disabled</Button>
+        </div>
+      </Section>
+    ))
+  }
+
+  <!-- Section headings -->
+  <Section tone="cream" labelledby="headings-title">
+    <SectionHeading eyebrow="04" title="Section headings" id="headings-title" rule>
+      <p>Section headings can include an eyebrow, a title, a metallic rule and an intro, aligned left or centred.</p>
+    </SectionHeading>
+    <hr />
+    <SectionHeading eyebrow="Centred variant" title="Centred heading" level={3} size={2} align="center" rule>
+      <p><Placeholder label="section introduction" /></p>
+    </SectionHeading>
+  </Section>
+
+  <!-- Cards -->
+  <Section tone="paper" labelledby="cards-title">
+    <SectionHeading eyebrow="05" title="Content cards" id="cards-title" rule>
+      <p>
+        These are shown in a layout suited to service packages. The featured edge is for highlighting one card only.
+        Content is placeholder.
+      </p>
+    </SectionHeading>
+    <div class="grid" style="--grid-min: 16rem">
+      {
+        [1, 2, 3, 4].map((n) => (
+          <Card title={`Package ${n}`} eyebrow="Placeholder" featured={n === 2}>
+            <p><Placeholder label={`package ${n} summary`} /></p>
+            <ul>
+              <li><Placeholder label="deliverable" /></li>
+              <li><Placeholder label="deliverable" /></li>
+            </ul>
+            <p><Placeholder label={`package ${n} price`} /></p>
+            <Fragment slot="footer">
+              <Button href="#cards-title" variant={n === 2 ? 'primary' : 'secondary'}>
+                Card action
+              </Button>
+            </Fragment>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section tone="navy" labelledby="linked-cards-title">
+    <SectionHeading eyebrow="06" title="Linked media cards" id="linked-cards-title" rule>
+      <p>
+        These are shown in a layout suited to portfolio items. The whole card is clickable, while screen readers announce
+        only the title as the link.
+      </p>
+    </SectionHeading>
+    <div class="grid">
+      {
+        [1, 2, 3].map((n) => (
+          <Card title={`Project ${n}`} eyebrow="Placeholder" href="#linked-cards-title">
+            <Placeholder slot="media" label="portfolio image or video" block ratio="16 / 9" />
+            <p><Placeholder label="project description" /></p>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Accessibility -->
+  <Section tone="cream" spacing="compact" labelledby="a11y-title">
+    <SectionHeading eyebrow="07" title="Accessibility built in" id="a11y-title" level={2} size={3}>
+      <p>Ways to test the page:</p>
+    </SectionHeading>
+    <ul>
+      <li>Press Tab from the top of the page. A "Skip to main content" link appears first.</li>
+      <li>Every link and button shows a visible focus ring, navy on light surfaces and copper on navy.</li>
+      <li>Narrow the window below about 960px to see the mobile menu. Escape closes it.</li>
+      <li>With your system's "reduce motion" setting on, hover and transition movement is switched off.</li>
+      <li>Each section is a labelled region with a logical heading order.</li>
+    </ul>
+  </Section>
+</PageLayout>
+
+<style>
+  .notice {
+    padding: var(--space-md) var(--space-lg);
+    border: 1px dashed var(--color-copper-deep);
+    border-radius: var(--radius-md);
+  }
+
+  .notice p,
+  .notice ul {
+    max-width: none;
+  }
+
+  .notice ul:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Swatches */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-md);
+    margin: 0 0 var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  .swatches li + li {
+    margin-top: 0;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    font-size: var(--text-sm);
+  }
+
+  .swatch__chip {
+    display: block;
+    height: 6rem;
+    margin-bottom: var(--space-2xs);
+    border: 1px solid rgb(17 29 43 / 0.15);
+    border-radius: var(--radius-md);
+  }
+
+  .swatch__chip--metallic {
+    background: var(--gradient-copper-metallic);
+  }
+
+  .swatch__name {
+    font-size: var(--text-base);
+  }
+
+  .swatch__use {
+    margin-top: var(--space-3xs);
+  }
+
+  code {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.875em;
+  }
+
+  /* Contrast table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  .contrast-sample {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 2.25rem;
+    border: 1px solid rgb(17 29 43 / 0.15);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Bars in the foreground color stand in for text, so the sample itself
+     never renders failing text. */
+  .contrast-sample::before {
+    content: '';
+    width: 1.75rem;
+    height: 0.75rem;
+    background: linear-gradient(var(--fg) 0 3px, transparent 3px 6px, var(--fg) 6px 9px, transparent 9px);
+  }
+
+  .rating--fail {
+    color: #9b1c1c; /* 7.35:1 on cream; used only to flag failures */
+  }
+
+  /* Typography */
+  .type-note {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-sm) var(--space-md);
+    border-inline-start: 2px solid var(--accent);
+    background: var(--color-cream);
+  }
+
+  .type-note p {
+    margin: 0;
+  }
+
+  .type-specimens {
+    display: grid;
+  }
+
+  .specimen {
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--line);
+  }
+
+  .specimen > :last-child {
+    margin-bottom: 0;
+  }
+
+  .specimen__label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .specimen__label code {
+    text-transform: none;
+  }
+</style>

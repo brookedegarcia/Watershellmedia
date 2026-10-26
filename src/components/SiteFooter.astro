@@ -1,0 +1,125 @@
+---
+import Placeholder from './Placeholder.astro';
+import Wordmark from './Wordmark.astro';
+import { primaryCta, primaryNav } from '../data/navigation';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-tone="navy">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <Wordmark />
+      <p class="site-footer__summary">
+        <Placeholder label="one-sentence summary of what Watershell Media does" />
+      </p>
+    </div>
+
+    <nav class="site-footer__col" aria-labelledby="footer-nav-heading">
+      <h2 id="footer-nav-heading" class="site-footer__heading">Explore</h2>
+      <ul role="list">
+        {primaryNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href={primaryCta.href}>{primaryCta.label}</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">Connect</h2>
+      <ul role="list">
+        <li><Placeholder label="business email" /></li>
+        <li><Placeholder label="social media links" /></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__legal">
+    <p>&copy; {year} Watershell Media. All rights reserved.</p>
+    <p><Placeholder label="privacy policy link" /></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    background: var(--surface);
+    color: var(--text);
+    padding-top: var(--space-2xl);
+  }
+
+  /* Metallic hairline across the top edge */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--gradient-copper-metallic);
+  }
+
+  .site-footer__inner,
+  .site-footer__legal {
+    max-width: calc(var(--width-wide) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer__inner {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .site-footer__summary {
+    margin-top: var(--space-md);
+    color: var(--text-muted);
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  .site-footer__col a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .site-footer__col a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-md);
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__legal p {
+    margin: 0;
+  }
+</style>

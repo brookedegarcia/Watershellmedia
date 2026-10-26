@@ -1,0 +1,60 @@
+---
+/**
+ * Visibly marks content that is waiting on the owner.
+ * Every placeholder must be replaced before launch:
+ *   grep -rn "Placeholder" src/
+ */
+interface Props {
+  /** What belongs here, e.g. "package 1 price". */
+  label: string;
+  /** Render as a block (e.g. image or video slot) instead of inline text. */
+  block?: boolean;
+  /** Aspect ratio for block placeholders, e.g. "16 / 9". */
+  ratio?: string;
+}
+
+const { label, block = false, ratio } = Astro.props;
+---
+
+{
+  block ? (
+    <div class="placeholder placeholder--block" style={ratio ? `aspect-ratio: ${ratio}` : undefined}>
+      <span>[PLACEHOLDER: {label}]</span>
+    </div>
+  ) : (
+    <span class="placeholder">[PLACEHOLDER: {label}]</span>
+  )
+}
+
+<style>
+  .placeholder {
+    padding: 0.1em 0.4em;
+    border: 1px dashed currentColor;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9em;
+    letter-spacing: 0;
+    text-transform: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .placeholder--block {
+    display: grid;
+    place-items: center;
+    min-height: 8rem;
+    padding: var(--space-md);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent 0 12px,
+        color-mix(in srgb, var(--accent) 10%, transparent) 12px 13px
+      ),
+      var(--surface-raised);
+  }
+</style>

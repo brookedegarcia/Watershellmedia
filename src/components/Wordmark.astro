@@ -1,0 +1,58 @@
+---
+/**
+ * PLACEHOLDER logo: a typeset wordmark until the owner supplies logo files
+ * (SVG preferred). Replace the inner markup with the real logo.
+ */
+interface Props {
+  /** Link to the homepage (default) or render as plain text. */
+  link?: boolean;
+  class?: string;
+}
+
+const { link = true, class: className } = Astro.props;
+---
+
+{
+  link ? (
+    <a href="/" class:list={['wordmark', className]}>
+      <span class="wordmark__name">Watershell</span>
+      <span class="wordmark__sub">Media</span>
+      <span class="visually-hidden"> home</span>
+    </a>
+  ) : (
+    <span class:list={['wordmark', className]}>
+      <span class="wordmark__name">Watershell</span>
+      <span class="wordmark__sub">Media</span>
+    </span>
+  )
+}
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    color: var(--text);
+    text-decoration: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .wordmark:hover {
+    color: var(--text);
+  }
+
+  .wordmark__name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .wordmark__sub {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+</style>

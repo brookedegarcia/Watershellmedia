@@ -1,33 +1,182 @@
 /*
- * Watershell Media brand tokens.
- * Single source of truth for brand values. The full design system
- * (type scale, spacing, components) is built in Step 2.
+ * Watershell Media design tokens.
+ * Single source of truth for brand values. Components use these variables
+ * rather than hard-coded values. Contrast ratios are WCAG 2.2 figures.
  */
 :root {
-  /* Brand colors */
-  --color-navy: #111d2b;
+  /* ---------- Brand colors ---------- */
+  --color-navy: #111d2b; /* primary */
   --color-cream: #fbf3da;
   --color-copper: #bd9468;
 
+  /* ---------- Supporting colors ---------- */
+  --color-navy-raised: #1a2a3d; /* surfaces on navy (cards, header) */
+  --color-navy-line: #2c3e55; /* decorative dividers on navy */
+  --color-paper: #fffbef; /* lighter surface on cream */
+  --color-cream-line: #e6d8b3; /* decorative dividers on cream */
+  --color-cream-muted: #c8c0aa; /* secondary text on navy: 9.38:1 */
+  --color-slate: #3c4a5c; /* secondary text on cream: 8.14:1 */
+  --color-copper-light: #d4b089; /* hover on navy: 8.40:1 */
+  --color-copper-deep: #7e5a38; /* copper text on cream: 5.56:1 */
+
   /*
-   * Metallic copper accent: decorative use only (rules, borders, icons,
-   * large display treatments). Final gradient to be refined in Step 2.
+   * Metallic copper accent: decorative only (rules, borders, small
+   * ornaments). Never behind or as body text. Use sparingly.
    */
   --gradient-copper-metallic: linear-gradient(
-    135deg,
+    115deg,
     #8a6440 0%,
-    #bd9468 35%,
-    #e6c9a4 50%,
-    #bd9468 65%,
+    #bd9468 28%,
+    #ecd3ae 50%,
+    #bd9468 72%,
     #8a6440 100%
   );
 
+  /* ---------- Typography ---------- */
   /*
-   * Typography
-   * Titles: condensed serif similar to Perandory. Licence unresolved,
-   * so a system fallback stack is used until a licensed webfont is added.
-   * Body/subheadings: Didact Gothic (SIL OFL), to be self-hosted in Step 2.
+   * PLACEHOLDER: titles should use a condensed serif similar to Perandory.
+   * The webfont licence is unconfirmed, so system serifs stand in.
+   * Swap in the licensed font by adding its @font-face in global.css.
    */
-  --font-display: 'Perandory', 'Didot', 'Bodoni 72', 'Georgia', serif;
-  --font-body: 'Didact Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Perandory', 'Didot', 'Bodoni 72', 'Big Caslon', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Didact Gothic', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+
+  /* Fluid type scale: 320px to 1440px viewports */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.125rem); /* 16–18px */
+  --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
+  --text-xl: clamp(1.375rem, 1.24rem + 0.64vw, 1.875rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.75rem);
+  --text-3xl: clamp(2.25rem, 1.8rem + 2.25vw, 4rem);
+  --text-4xl: clamp(2.75rem, 2rem + 3.75vw, 5.75rem);
+
+  /* Didact Gothic ships one weight (400); avoid faux bold in headings. */
+  --weight-regular: 400;
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-normal: 1.6;
+
+  --tracking-tight: -0.01em;
+  --tracking-wide: 0.08em;
+  --tracking-eyebrow: 0.18em;
+
+  /* ---------- Spacing ---------- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: 6.5rem;
+
+  /* Vertical rhythm for page sections */
+  --section-space: clamp(3.5rem, 2.5rem + 5vw, 7.5rem);
+  --section-space-compact: clamp(2.5rem, 2rem + 2.5vw, 4.5rem);
+
+  /* ---------- Layout ---------- */
+  --width-prose: 65ch;
+  --width-narrow: 48rem;
+  --width-content: 72rem;
+  --width-wide: 90rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem); /* 16px minimum on phones */
+  --header-height: 4.5rem;
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ---------- Shadows (navy-tinted, subtle) ---------- */
+  --shadow-sm: 0 1px 2px rgb(17 29 43 / 0.12);
+  --shadow-md: 0 6px 20px -8px rgb(17 29 43 / 0.28);
+  --shadow-lg: 0 24px 48px -20px rgb(17 29 43 / 0.45);
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---------- Focus ---------- */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/*
+ * Surface tones. Any element with data-tone sets the context colors that
+ * components read. Every text/background pair here passes WCAG AA.
+ */
+:root,
+[data-tone='navy'] {
+  --surface: var(--color-navy);
+  --surface-raised: var(--color-navy-raised);
+  --text: var(--color-cream); /* 15.34:1 */
+  --text-muted: var(--color-cream-muted); /* 9.38:1 */
+  --accent: var(--color-copper); /* 6.16:1 */
+  --accent-hover: var(--color-copper-light);
+  --line: var(--color-navy-line);
+  --focus-ring: var(--color-copper-light);
+  --button-bg: var(--color-copper);
+  --button-text: var(--color-navy); /* 6.16:1 */
+  --button-bg-hover: var(--color-copper-light);
+  --button-outline: var(--color-cream);
+}
+
+[data-tone='navy-raised'] {
+  --surface: var(--color-navy-raised);
+  --surface-raised: #223449;
+  --text: var(--color-cream);
+  --text-muted: var(--color-cream-muted); /* 8.03:1 */
+  --accent: var(--color-copper); /* 5.27:1 */
+  --accent-hover: var(--color-copper-light);
+  --line: #34496a;
+  --focus-ring: var(--color-copper-light);
+  --button-bg: var(--color-copper);
+  --button-text: var(--color-navy);
+  --button-bg-hover: var(--color-copper-light);
+  --button-outline: var(--color-cream);
+}
+
+[data-tone='cream'] {
+  --surface: var(--color-cream);
+  --surface-raised: var(--color-paper);
+  --text: var(--color-navy); /* 15.34:1 */
+  --text-muted: var(--color-slate); /* 8.14:1 */
+  --accent: var(--color-copper-deep); /* 5.56:1 — never plain copper for text on cream */
+  --accent-hover: var(--color-navy);
+  --line: var(--color-cream-line);
+  --focus-ring: var(--color-navy);
+  --button-bg: var(--color-navy);
+  --button-text: var(--color-cream);
+  --button-bg-hover: #24374f;
+  --button-outline: var(--color-navy);
+}
+
+[data-tone='paper'] {
+  --surface: var(--color-paper);
+  --surface-raised: #ffffff;
+  --text: var(--color-navy); /* 16.44:1 */
+  --text-muted: var(--color-slate); /* 8.73:1 */
+  --accent: var(--color-copper-deep);
+  --accent-hover: var(--color-navy);
+  --line: var(--color-cream-line);
+  --focus-ring: var(--color-navy);
+  --button-bg: var(--color-navy);
+  --button-text: var(--color-cream);
+  --button-bg-hover: #24374f;
+  --button-outline: var(--color-navy);
 }
