@@ -49,12 +49,10 @@ const { label, block = false, ratio } = Astro.props;
     text-align: center;
     color: var(--text-muted);
     font-size: var(--text-sm);
-    background:
-      repeating-linear-gradient(
-        135deg,
-        transparent 0 12px,
-        color-mix(in srgb, var(--accent) 10%, transparent) 12px 13px
-      ),
-      var(--surface-raised);
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 12px,
+      color-mix(in srgb, var(--text) 9%, transparent) 12px 13px
+    );
   }
 </style>

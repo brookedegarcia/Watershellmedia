@@ -2,21 +2,16 @@
 /**
  * Full-width page section with a centred container.
  * The tone sets background, text and accent colors for everything inside.
+ * Homepage sections use only navy, cream or copper (brand rule).
  */
 interface Props {
-  tone?: 'navy' | 'navy-raised' | 'cream' | 'paper';
+  tone?: 'navy' | 'cream' | 'copper' | 'navy-raised' | 'paper';
   width?: 'narrow' | 'content' | 'wide';
   spacing?: 'default' | 'compact' | 'none';
   id?: string;
   /** id of the heading that names this section (for screen readers). */
   labelledby?: string;
   as?: 'section' | 'div' | 'aside';
-  /**
-   * Atmospheric lighting for dark sections: navy deepening toward near-black
-   * at the edges, a faint warm light pool at the given position, and fine
-   * film grain. Uses overlays only; no new colours.
-   */
-  atmosphere?: 'none' | 'top-left' | 'top-right' | 'bottom' | 'center';
   class?: string;
 }
 
@@ -27,7 +22,6 @@ const {
   id,
   labelledby,
   as: Tag = 'section',
-  atmosphere = 'none',
   class: className,
 } = Astro.props;
 ---
@@ -36,12 +30,7 @@ const {
   id={id}
   aria-labelledby={labelledby}
   data-tone={tone}
-  class:list={[
-    'section',
-    `section--${spacing}`,
-    { 'section--atmosphere': atmosphere !== 'none', [`section--light-${atmosphere}`]: atmosphere !== 'none' },
-    className,
-  ]}
+  class:list={['section', `section--${spacing}`, className]}
 >
   <div class:list={['section__inner', `section__inner--${width}`]}>
     <slot />
@@ -52,49 +41,6 @@ const {
   .section {
     background: var(--surface);
     color: var(--text);
-  }
-
-  .section--atmosphere {
-    --light-x: 50%;
-    --light-y: 30%;
-    position: relative;
-    isolation: isolate;
-    background:
-      radial-gradient(50% 40% at var(--light-x) var(--light-y), rgb(189 148 104 / 0.06), transparent 70%),
-      linear-gradient(90deg, rgb(0 0 0 / 0.38) 0%, transparent 28%, transparent 72%, rgb(0 0 0 / 0.38) 100%),
-      var(--surface);
-  }
-
-  /* Fine film grain */
-  .section--atmosphere::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--texture-grain);
-    opacity: 0.45;
-    mix-blend-mode: soft-light;
-    pointer-events: none;
-  }
-
-  .section--light-top-left {
-    --light-x: 18%;
-    --light-y: 25%;
-  }
-
-  .section--light-top-right {
-    --light-x: 82%;
-    --light-y: 25%;
-  }
-
-  .section--light-bottom {
-    --light-x: 50%;
-    --light-y: 75%;
-  }
-
-  .section--light-center {
-    --light-x: 50%;
-    --light-y: 50%;
   }
 
   .section--default {

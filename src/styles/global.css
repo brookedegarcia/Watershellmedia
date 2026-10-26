@@ -278,6 +278,35 @@ a:hover {
     inset 0 -1px 0 rgb(26 9 4 / 0.5);
 }
 
+/*
+ * Copper foil text, for large display headlines only (e.g. "BROUGHT TO LIFE.").
+ * Uses the text-foil variant, whose darkest point is 4.1:1 on navy, so it
+ * meets the 3:1 large-text minimum. Falls back to solid copper where
+ * background-clip: text is unsupported, and to the system text colour in
+ * forced-colours (high contrast) mode. Never use for body text.
+ */
+.foil-text {
+  color: var(--color-copper);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .foil-text {
+    background: var(--copper-foil-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .foil-text {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
 /* Quiet caption label, e.g. "Services:" — Didact Gothic, muted, spaced. */
 .caption {
   display: block;

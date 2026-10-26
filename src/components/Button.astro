@@ -80,7 +80,7 @@ const classes = ['button', `button--${variant}`, `button--${size}`, className];
 
   .button--primary:hover {
     background: var(--button-bg-hover);
-    color: var(--button-text);
+    color: var(--button-text-hover, var(--button-text));
   }
 
   .button--secondary {

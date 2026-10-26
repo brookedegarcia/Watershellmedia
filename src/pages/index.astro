@@ -1,7 +1,12 @@
 ---
-// Homepage — "Still Water" art direction.
-// Hero headline and supporting copy are approved by the owner.
+// Homepage.
+// Approved by the owner: hero headline "Your business, brought to life."
+// (two lines) and the hero supporting copy.
 // Copy marked DRAFT below was written for review and needs owner approval.
+//
+// Brand rule: sections alternate exact navy and exact cream, with one solid
+// copper call-to-action band. Copper foil is used for the emphasised headline
+// line, key dividers and the portrait frame only.
 import Button from '../components/Button.astro';
 import Hero from '../components/Hero.astro';
 import Placeholder from '../components/Placeholder.astro';
@@ -42,12 +47,13 @@ const showcases = [
 ---
 
 <PageLayout title="Watershell Media | Social Media Management and Content Creation" description={heroSupport}>
-  <!-- 1. Hero (approved copy). Media: placeholders until the hero video and still exist. -->
+  <!-- 1. Hero (navy over full-width video). Approved headline and supporting copy. -->
   <Hero labelledby="hero-title" scrollTarget="#services">
     <div class="hero-copy">
-      <p class="caption">Watershell Media</p>
+      <p class="caption">Watershell Media · Social media management and content creation</p>
       <h1 id="hero-title" class="hero-title">
-        Social Media Management and Content Creation that brings your business to life.
+        <span class="hero-title__line">Your business,</span>
+        <span class="hero-title__line foil-text">brought to life.</span>
       </h1>
       <p class="hero-lead">{heroSupport}</p>
       <div class="cluster hero-actions">
@@ -57,8 +63,8 @@ const showcases = [
     </div>
   </Hero>
 
-  <!-- 2. Services overview (DRAFT copy) -->
-  <Section id="services" labelledby="services-title" atmosphere="top-left">
+  <!-- 2. Services overview (cream; DRAFT copy) -->
+  <Section tone="cream" id="services" labelledby="services-title">
     <div class="split-head">
       <div>
         <p class="caption">Services</p>
@@ -89,8 +95,8 @@ const showcases = [
     </p>
   </Section>
 
-  <!-- 3. Portfolio preview (placeholders only; never invented work) -->
-  <Section id="portfolio" labelledby="portfolio-title" atmosphere="center" width="wide">
+  <!-- 3. Portfolio preview (navy; placeholders only, never invented work) -->
+  <Section tone="navy" id="portfolio" labelledby="portfolio-title" width="wide">
     <div class="split-head">
       <div>
         <p class="caption">Portfolio</p>
@@ -124,11 +130,12 @@ const showcases = [
     </div>
   </Section>
 
-  <!-- 4. Why Watershell Media (DRAFT copy) -->
-  <Section id="why" labelledby="why-title" atmosphere="top-right">
+  <!-- 4. Why Watershell Media (cream; DRAFT copy) -->
+  <Section tone="cream" id="why" labelledby="why-title">
     <div class="why-head">
       <p class="caption">Why Watershell Media</p>
       <h2 id="why-title" class="section-title">Content with a reason behind it</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
       <p class="muted why-head__intro">
         Every post starts with a plan: what you want people to notice, and who you want to reach. Then it is created to
         show that clearly, whether it is a product on the shelf or the team behind the counter.
@@ -147,8 +154,8 @@ const showcases = [
     </dl>
   </Section>
 
-  <!-- 5. About Brooke (awaiting the approved founder story and portrait) -->
-  <Section id="about" labelledby="about-title" atmosphere="bottom">
+  <!-- 5. About Brooke (navy; awaiting the approved founder story and portrait) -->
+  <Section tone="navy" id="about" labelledby="about-title">
     <div class="about">
       <div class="about__portrait copper-surface">
         <Placeholder block ratio="4 / 5" label="portrait of Brooke, 4:5" />
@@ -161,13 +168,15 @@ const showcases = [
     </div>
   </Section>
 
-  <!-- 6. Final call to action (DRAFT copy). Also the placeholder destination for every CTA. -->
-  <Section id="book-a-call" labelledby="cta-title" atmosphere="center" width="narrow">
+  <!--
+    6. Final call to action (solid copper band; DRAFT copy).
+    Also the placeholder destination for every "Book a Discovery Call" button.
+  -->
+  <Section tone="copper" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
     <div class="cta">
       <p class="caption">Discovery call</p>
       <h2 id="cta-title" class="section-title cta__title">Let's talk about your business</h2>
-      <span class="copper-rule" aria-hidden="true"></span>
-      <p class="muted cta__intro">
+      <p class="cta__intro">
         A discovery call is a conversation about your business, your goals and where social media fits in. It is the
         first step to working together.
       </p>
@@ -209,18 +218,41 @@ const showcases = [
 
   /* ---------- Hero ---------- */
   .hero-copy {
-    max-width: 46rem;
+    max-width: none;
   }
 
+  /*
+   * The dominant element: two unbroken lines, uppercase, Noto Serif
+   * ExtraCondensed. The longer line ("BROUGHT TO LIFE.") is about 7.7em wide
+   * at this weight, so:
+   * - phones/tablets: sized to fill the width between the gutters;
+   * - desktop: 6.4vw keeps both lines inside the overlay's darkest zone
+   *   (the left 55% of the frame).
+   */
   .hero-title {
-    max-width: 15em;
-    margin-bottom: var(--space-md);
-    font-size: clamp(2.875rem, 1.4rem + 5vw, 6.25rem);
+    margin-bottom: var(--space-lg);
+    font-size: calc((100vw - 2 * var(--gutter)) / 7.9);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    /* Extra separation from bright footage */
+    filter: drop-shadow(0 0.02em 0.06em rgb(17 29 43 / 0.6));
+  }
+
+  .hero-title__line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-title {
+      font-size: clamp(4rem, 6.4vw, 9rem);
+    }
   }
 
   .hero-lead {
     max-width: 34rem;
-    color: var(--text-muted);
+    color: var(--text);
     font-size: var(--text-lg);
     line-height: var(--leading-snug);
   }
@@ -244,7 +276,7 @@ const showcases = [
     padding-block: var(--space-lg);
   }
 
-  /* Foil hairline between services (above each on phones) */
+  /* Copper foil hairline between services (above each on phones) */
   .services__item + .services__item::before {
     content: '';
     position: absolute;
@@ -278,7 +310,6 @@ const showcases = [
       padding-inline-end: 0;
     }
 
-    /* Vertical hairline between columns on wider screens */
     .services__item + .services__item::before {
       inset: 0 auto 0 0;
       width: 1px;
@@ -330,7 +361,6 @@ const showcases = [
     scroll-snap-align: start;
   }
 
-  /* Wider screens: three verticals, offset to the right for an editorial rhythm */
   @media (min-width: 52rem) {
     .work-row {
       max-width: 60rem;
@@ -418,26 +448,49 @@ const showcases = [
   .about__portrait :global(.placeholder--block) {
     max-width: 100%;
     border-radius: 1px;
-    background: var(--color-navy-raised);
+    background-color: var(--color-navy);
   }
 
   .about__text .section-title {
     margin-bottom: var(--space-lg);
   }
 
-  /* ---------- Final CTA ---------- */
+  /* ---------- Final CTA (solid copper band) ---------- */
+  :global(.cta-band) {
+    position: relative;
+  }
+
+  /* Copper foil edges frame the band */
+  :global(.cta-band)::before,
+  :global(.cta-band)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--copper-foil-line);
+  }
+
+  :global(.cta-band)::before {
+    top: 0;
+  }
+
+  :global(.cta-band)::after {
+    bottom: 0;
+  }
+
   .cta {
     display: grid;
     justify-items: center;
     text-align: center;
   }
 
-  .cta__title {
-    margin-bottom: var(--space-md);
+  .cta .caption {
+    color: var(--text);
   }
 
-  .cta .copper-rule {
-    margin-inline: auto;
+  .cta__title {
+    margin-bottom: var(--space-md);
   }
 
   .cta__intro {

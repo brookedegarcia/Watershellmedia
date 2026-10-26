@@ -9,13 +9,18 @@
   --color-cream: #fbf3da;
   --color-copper: #bd9468;
 
-  /* ---------- Supporting colors ---------- */
-  --color-navy-raised: #1a2a3d; /* surfaces on navy (cards, header) */
-  --color-navy-line: #2c3e55; /* decorative dividers on navy */
-  --color-paper: #fffbef; /* lighter surface on cream */
-  --color-cream-line: #e6d8b3; /* decorative dividers on cream */
-  --color-cream-muted: #c8c0aa; /* secondary text on navy: 9.38:1 */
-  --color-slate: #3c4a5c; /* secondary text on cream: 8.14:1 */
+  /*
+   * ---------- Supporting colors ----------
+   * Brand rule: section backgrounds use only exact navy, exact cream or
+   * solid copper. Secondary text and dividers are mixes of the brand colors
+   * (no separate navy or blue-black shades).
+   */
+  --color-navy-raised: #1a2a3d; /* card surfaces only (design-system preview); never a section background */
+  --color-navy-line: #343d45; /* dividers on navy: 85% navy + 15% cream */
+  --color-paper: #fffbef; /* card surfaces only (design-system preview); never a section background */
+  --color-cream-line: #d8d3c0; /* dividers on cream: 85% cream + 15% navy */
+  --color-cream-muted: #ccc8b7; /* secondary text on navy: 80% cream + 20% navy */
+  --color-slate: #40484e; /* secondary text on cream: 80% navy + 20% cream */
   --color-copper-light: #d4b089; /* hover on navy: 8.40:1 */
   --color-copper-deep: #7e5a38; /* copper text on cream: 5.56:1 */
 
@@ -36,6 +41,12 @@
   --metal-spec: #ffd6aa; /* highlight */
 
   --texture-copper-foil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='5' seed='5' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.0' diffuseConstant='1' lighting-color='white' result='d'%3E%3CfeDistantLight azimuth='235' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='d' result='c'%3E%3CfeFuncR type='table' tableValues='0.25 0.43 0.61 0.74 0.85 0.94'/%3E%3CfeFuncG type='table' tableValues='0.08 0.15 0.26 0.36 0.47 0.62'/%3E%3CfeFuncB type='table' tableValues='0.03 0.06 0.11 0.16 0.24 0.40'/%3E%3C/feComponentTransfer%3E%3CfeSpecularLighting in='n' surfaceScale='1.0' specularConstant='0.4' specularExponent='34' lighting-color='rgb(255,214,170)' result='s'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='s' in2='c' operator='arithmetic' k2='1' k3='1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  /*
+   * Foil for display text (the "BROUGHT TO LIFE." headline). Same crinkle and
+   * copper ramp, with the darkest stop lifted to burnt orange (#bd6633) so
+   * large text stays legible: 4.1:1 on navy at its darkest point.
+   */
+  --texture-copper-foil-text: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.085' numOctaves='5' seed='5' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.7' diffuseConstant='1' lighting-color='white' result='d'%3E%3CfeDistantLight azimuth='235' elevation='44'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='d' result='c'%3E%3CfeFuncR type='table' tableValues='0.74 0.77 0.82 0.88 0.95 1'/%3E%3CfeFuncG type='table' tableValues='0.40 0.41 0.45 0.51 0.60 0.76'/%3E%3CfeFuncB type='table' tableValues='0.20 0.20 0.22 0.25 0.31 0.50'/%3E%3C/feComponentTransfer%3E%3CfeSpecularLighting in='n' surfaceScale='1.7' specularConstant='0.5' specularExponent='28' lighting-color='rgb(255,214,170)' result='s'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='s' in2='c' operator='arithmetic' k2='1' k3='1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   --texture-copper-foil-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.12' numOctaves='5' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.2' diffuseConstant='1' lighting-color='white' result='d'%3E%3CfeDistantLight azimuth='235' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer in='d' result='c'%3E%3CfeFuncR type='table' tableValues='0.42 0.56 0.68 0.78 0.86 0.92'/%3E%3CfeFuncG type='table' tableValues='0.15 0.22 0.30 0.38 0.47 0.58'/%3E%3CfeFuncB type='table' tableValues='0.07 0.09 0.13 0.18 0.24 0.36'/%3E%3C/feComponentTransfer%3E%3CfeSpecularLighting in='n' surfaceScale='1.2' specularConstant='0.3' specularExponent='30' lighting-color='rgb(255,214,170)' result='s'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='s' in2='c' operator='arithmetic' k2='1' k3='1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 
   /*
@@ -56,8 +67,9 @@
    */
   --copper-foil-line: var(--texture-copper-foil-line) 0 0 / 600px 300px, var(--metal-copper);
 
-  /* Neutral film grain for atmospheric backgrounds (not copper). */
-  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Foil for display text: the crinkle alone, with no dark pools that could cut contrast. */
+  --copper-foil-text: var(--texture-copper-foil-text) 0 0 / 300px 300px, var(--color-copper);
+
 
   /* ---------- Typography ---------- */
   /*
@@ -158,14 +170,14 @@
   --surface: var(--color-navy);
   --surface-raised: var(--color-navy-raised);
   --text: var(--color-cream); /* 15.34:1 */
-  --text-muted: var(--color-cream-muted); /* 9.38:1 */
+  --text-muted: var(--color-cream-muted); /* ~10:1 */
   --accent: var(--color-copper); /* 6.16:1 */
-  --accent-hover: var(--color-copper-light);
+  --accent-hover: var(--color-cream);
   --line: var(--color-navy-line);
-  --focus-ring: var(--color-copper-light);
+  --focus-ring: var(--color-copper); /* 6.16:1 */
   --button-bg: var(--color-copper);
   --button-text: var(--color-navy); /* 6.16:1 */
-  --button-bg-hover: var(--color-copper-light);
+  --button-bg-hover: var(--color-cream);
   --button-outline: var(--color-cream);
 }
 
@@ -173,14 +185,14 @@
   --surface: var(--color-navy-raised);
   --surface-raised: #223449;
   --text: var(--color-cream);
-  --text-muted: var(--color-cream-muted); /* 8.03:1 */
+  --text-muted: var(--color-cream-muted);
   --accent: var(--color-copper); /* 5.27:1 */
-  --accent-hover: var(--color-copper-light);
+  --accent-hover: var(--color-cream);
   --line: #34496a;
-  --focus-ring: var(--color-copper-light);
+  --focus-ring: var(--color-copper);
   --button-bg: var(--color-copper);
   --button-text: var(--color-navy);
-  --button-bg-hover: var(--color-copper-light);
+  --button-bg-hover: var(--color-cream);
   --button-outline: var(--color-cream);
 }
 
@@ -188,28 +200,47 @@
   --surface: var(--color-cream);
   --surface-raised: var(--color-paper);
   --text: var(--color-navy); /* 15.34:1 */
-  --text-muted: var(--color-slate); /* 8.14:1 */
-  --accent: var(--color-copper-deep); /* 5.56:1 — never plain copper for text on cream */
+  --text-muted: var(--color-slate); /* 8.40:1 */
+  --accent: var(--color-navy); /* copper fails as text on cream; use navy */
   --accent-hover: var(--color-navy);
   --line: var(--color-cream-line);
   --focus-ring: var(--color-navy);
   --button-bg: var(--color-navy);
-  --button-text: var(--color-cream);
-  --button-bg-hover: #24374f;
+  --button-text: var(--color-cream); /* 15.34:1 */
+  --button-bg-hover: var(--color-copper);
+  --button-text-hover: var(--color-navy); /* 6.16:1 */
   --button-outline: var(--color-navy);
 }
 
 [data-tone='paper'] {
   --surface: var(--color-paper);
   --surface-raised: #ffffff;
-  --text: var(--color-navy); /* 16.44:1 */
-  --text-muted: var(--color-slate); /* 8.73:1 */
-  --accent: var(--color-copper-deep);
+  --text: var(--color-navy);
+  --text-muted: var(--color-slate);
+  --accent: var(--color-navy);
   --accent-hover: var(--color-navy);
   --line: var(--color-cream-line);
   --focus-ring: var(--color-navy);
   --button-bg: var(--color-navy);
   --button-text: var(--color-cream);
-  --button-bg-hover: #24374f;
+  --button-bg-hover: var(--color-copper);
+  --button-text-hover: var(--color-navy);
+  --button-outline: var(--color-navy);
+}
+
+/* Solid copper: the prominent call-to-action band. */
+[data-tone='copper'] {
+  --surface: var(--color-copper);
+  --surface-raised: var(--color-copper);
+  --text: var(--color-navy); /* 6.16:1 */
+  --text-muted: var(--color-navy); /* muted navy would fall below 4.5:1 on copper */
+  --accent: var(--color-navy);
+  --accent-hover: var(--color-navy);
+  --line: rgb(17 29 43 / 0.35);
+  --focus-ring: var(--color-navy);
+  --button-bg: var(--color-navy);
+  --button-text: var(--color-cream); /* 15.34:1 */
+  --button-bg-hover: var(--color-cream);
+  --button-text-hover: var(--color-navy); /* 15.34:1 */
   --button-outline: var(--color-navy);
 }

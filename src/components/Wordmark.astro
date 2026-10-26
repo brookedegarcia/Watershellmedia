@@ -46,7 +46,7 @@ const { link = true, class: className } = Astro.props;
     font-family: var(--font-display);
     font-stretch: var(--display-stretch);
     font-weight: var(--display-weight-small);
-    font-size: 1.625rem;
+    font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.625rem);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }

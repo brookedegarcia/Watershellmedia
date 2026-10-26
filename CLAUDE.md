@@ -43,15 +43,18 @@ Guidance for Claude Code (and any developer) working in this repository.
 | `--color-copper` | `#BD9468` | Copper |
 | `--copper-foil` | crinkled foil texture | Copper foil surfaces (decorative only; use via `.copper-surface`) |
 | `--copper-foil-line` | crinkled foil texture | Copper foil for 1–3px rules and edges (decorative only) |
+| `--copper-foil-text` | crinkled foil texture | Copper foil for large display text only (via `.foil-text`) |
 
-Supporting colors (added in Step 2, all contrast-checked): `--color-navy-raised` #1A2A3D, `--color-navy-line` #2C3E55, `--color-paper` #FFFBEF, `--color-cream-line` #E6D8B3, `--color-cream-muted` #C8C0AA (secondary text on navy, 9.38:1), `--color-slate` #3C4A5C (secondary text on cream, 8.14:1), `--color-copper-light` #D4B089 (hover/focus on navy, 8.40:1), `--color-copper-deep` #7E5A38 (**copper-colored text on cream**, 5.56:1).
+**Strict brand colour rule (owner decision):** section backgrounds use only exact navy `#111D2B`, exact cream `#FBF3DA`, or solid copper `#BD9468` (the call-to-action band). No other navy, blue-black or tinted section colours, and no vignettes or atmospheric overlays that change the navy. Overlays on footage use the exact navy at varying opacity. Secondary text and dividers are mixes of the brand colours (below). Buttons use solid copper, navy or cream; the foil is never a button background.
+
+Supporting colours (all contrast-checked): `--color-cream-muted` #CCC8B7 (80% cream + 20% navy; secondary text on navy, 10.14:1), `--color-slate` #40484E (80% navy + 20% cream; secondary text on cream, 8.40:1), `--color-navy-line` #343D45 and `--color-cream-line` #D8D3C0 (dividers; 85/15 mixes). Legacy tokens kept only for the design-system preview and cards, never as section backgrounds: `--color-navy-raised` #1A2A3D, `--color-paper` #FFFBEF, `--color-copper-light` #D4B089, `--color-copper-deep` #7E5A38.
 
 Contrast (WCAG 2.2):
 
 - Navy on cream / cream on navy: about **15:1**. Passes for all text.
 - Copper on navy: about **6.2:1**. Passes for all text.
 - Copper on cream: about **2.5:1**. **Fails, even for large text.** Never use copper for text, form borders or meaningful icons on cream. On cream it is decorative only.
-- **Metallic copper is decorative only.** Never use it for text or behind text. Its near-black reflections and bright highlights cannot meet contrast across the whole surface. Text and buttons use the solid copper tokens.
+- **Metallic copper is decorative**, with one exception: large display text via `.foil-text`, whose lifted text-foil variant is verified at 4.1:1 on navy at its darkest point. Never use foil for body text, behind text, or as text on cream. Text and buttons otherwise use the solid colours.
 
 ### Metallic copper (foil)
 
@@ -59,14 +62,15 @@ Modelled on fine, irregular, crinkled copper foil (the owner's reference): small
 
 - The crinkle is real texture: an SVG lighting filter (fractal noise lit by a distant light, mapped to a copper colour ramp) stored as data URIs in `--texture-copper-foil` and `--texture-copper-foil-line`.
 - `--copper-foil`: broad light and shadow pools over the fine crinkle. Apply with `.copper-surface`. Use for small decorative areas and frames (the About portrait frame).
-- `--copper-foil-line`: for 1–3px rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, featured card edge, current nav item, footer edge). Shadows are lifted so thin lines stay continuous on navy.
+- `--copper-foil-line`: for 1–3px rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, CTA band edges, featured card edge, current nav item, footer edge). Shadows are lifted so thin lines stay continuous on navy.
+- `--copper-foil-text` with `.foil-text`: the same crinkle and copper ramp for **large display text only** (the hero's "BROUGHT TO LIFE."). Its darkest stop is lifted to #BD6633, which is 4.1:1 on navy, so it meets the 3:1 large-text minimum. Falls back to solid copper where `background-clip: text` is unsupported and to the system text colour in forced-colours mode. Never use it for body text or on cream (copper fails on cream).
 - Raw metal colours (`--metal-umber`, `--metal-copper`, `--metal-burnt`, `--metal-spec`) are for building the effect only, not for text or UI.
 - Warm materials and light in the **photography** should provide most of the copper on the page; foil is an accent.
 - No animated shine. The metal is static.
 
 ### Typography
 
-- **Display (headlines and section titles): Noto Serif ExtraCondensed**, uppercase. This is the Noto Serif variable font at its narrowest width (`font-stretch: 62.5%`, Google's "ExtraCondensed" instance), self-hosted via `@fontsource-variable/noto-serif@5.3.0` (width + weight variable file, Latin and Latin Extended; Latin Extended only downloads when needed). Licence: SIL Open Font License 1.1, © The Noto Project Authors. Weight 300 for large headlines, 400 for smaller titles (`--display-weight`, `--display-weight-small`). Uppercase is applied with `text-transform`; keep the source text in normal case for screen readers and search engines. Do not substitute another display face.
+- **Display (headlines and section titles): Noto Serif ExtraCondensed**, uppercase. This is the Noto Serif variable font at its narrowest width (`font-stretch: 62.5%`, Google's "ExtraCondensed" instance), self-hosted via `@fontsource-variable/noto-serif@5.3.0` (width + weight variable file). The package's CSS also defines Cyrillic, Greek, Vietnamese and math subsets; browsers download each only if those characters appear (`unicode-range`). Licence: SIL Open Font License 1.1, © The Noto Project Authors. Weight 300 for large headlines, 400 for smaller titles, 500 for the hero headline (`--display-weight`, `--display-weight-small`). Uppercase is applied with `text-transform`; keep the source text in normal case for screen readers and search engines. Do not substitute another display face.
 - **Body, navigation, buttons, captions and labels: Didact Gothic** (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold.
 - `.caption`: the quiet, muted, letter-spaced Didact Gothic label used above headings (like "Font:" in the reference).
 
@@ -78,44 +82,42 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 
 ## Design system (Step 2)
 
-**Atmosphere.** `Section` takes `atmosphere="top-left" | "top-right" | "bottom" | "center"` for dark sections: navy deepening toward near-black at the left and right edges, a faint warm light pool, and fine film grain (`--texture-grain`). Overlays only; no new colours.
-
-**Surface tones.** Set `data-tone="navy" | "navy-raised" | "cream" | "paper"` on a wrapper (the `Section` component does this). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--line`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
+**Surface tones.** Set `data-tone="navy" | "cream" | "copper"` (plus legacy `navy-raised` and `paper`, preview only) on a wrapper (the `Section` component does this). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--line`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
 
 **Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
 
-**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
+**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.foil-text`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
 
 **Components** (`src/components/`):
 
 | Component | Purpose |
 | --- | --- |
-| `Section` | Full-width section with tone, width (`narrow`, `content`, `wide`) and spacing |
+| `Section` | Full-width section with tone (`navy`, `cream`, `copper`), width (`narrow`, `content`, `wide`) and spacing |
 | `SectionHeading` | Eyebrow, title, optional copper rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
 | `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>` |
 | `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable; `featured` adds a metallic edge (one card per group at most) |
 | `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 60rem; without JS the menu stays visible |
 | `SiteFooter` | Footer with navigation and placeholder contact details |
 | `Wordmark` | **Placeholder** typeset logo until logo files arrive |
-| `Hero` | Full-bleed cinematic hero: media (still first, deferred muted video, phone crop), scrim, bottom-left content, scroll cue, pause/play control. Placeholders mark the subject zone until media exists |
+| `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), exact-navy overlay (≥90% behind the headline), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
 
 **Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
 
 ## Homepage: "Still Water" (approved art direction)
 
-Built from the owner's reference image: deep navy and near-black, generous negative space, one composed photographic or video subject (preferably overhead or high-angle) surrounded by dark space, large cream uppercase headlines anchored bottom-left, quiet Didact Gothic captions, and warm materials in the photography carrying most of the copper. Every section is dark; cream is used for type.
+Built from the owner's reference image: cinematic, editorial, generous negative space, strong typography, warm materials in the photography, and copper used to draw attention to important content and actions, not everywhere.
 
-`src/pages/index.astro`, sections in order:
+`src/pages/index.astro`, sections in order (tones alternate for an editorial rhythm):
 
-1. **Hero** (`Hero` component, `scrollTarget="#services"`). Headline and supporting copy are **approved by the owner**; keep them word for word. Subject zone: upper-right two-thirds on desktop, upper half on phones; text bottom-left (stacked below the subject on phones). Placeholders mark the subject until the hero video and still image exist; pass them via the `media` prop.
-2. **Services overview** (`#services`): three spacious text columns (plan, create, manage) separated by foil hairlines.
-3. **Portfolio preview** (`#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies, or stock imagery that could be mistaken for the owner's work.
-4. **Why Watershell Media** (`#why`): PRODUCTS, SERVICES, SPACES, EXPERIENCES, PEOPLE as large display words, each with one short line.
-5. **About Brooke** (`#about`): 4:5 portrait in a thin copper-foil frame, plus the founder story. Placeholders until the owner supplies the approved story (first-person voice) and portrait.
-6. **Final CTA** (`#book-a-call`).
+1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in copper foil (`.foil-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.3:1 for the foil's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Approved supporting copy, solid copper "Book a Discovery Call" button. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop.
+2. **Services overview** (cream, `#services`): three spacious text columns (plan, create, manage) separated by foil hairlines.
+3. **Portfolio preview** (navy, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies, or stock imagery that could be mistaken for the owner's work.
+4. **Why Watershell Media** (cream, `#why`): PRODUCTS, SERVICES, SPACES, EXPERIENCES, PEOPLE as large display words, each with one short line; foil rule under the heading.
+5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin copper-foil frame, plus the founder story. Placeholders until the owner supplies the approved story (first-person voice) and portrait.
+6. **Final CTA** (solid copper band with foil edges, `#book-a-call`): navy text, navy button with cream text.
 
-**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the services overview heading, intro and three descriptions; the Why Watershell Media heading, intro and five showcase lines; the final CTA heading and intro; the hero's secondary button label "Explore services".
+**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the hero caption "Watershell Media · Social media management and content creation"; the services overview heading, intro and three descriptions; the Why Watershell Media heading, intro and five showcase lines; the final CTA heading and intro; the hero's secondary button label "Explore services".
 
 **Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` in `src/data/navigation.ts`. It is currently the **placeholder** `/#book-a-call`. Change that one constant when the questionnaire and booking flow exist.
 

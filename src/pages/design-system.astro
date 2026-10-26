@@ -18,20 +18,20 @@ const brandColors = [
 const supportColors = [
   { name: 'Navy raised', token: '--color-navy-raised', hex: '#1A2A3D', use: 'Cards and raised surfaces on navy' },
   { name: 'Paper', token: '--color-paper', hex: '#FFFBEF', use: 'Cards and raised surfaces on cream' },
-  { name: 'Copper light', token: '--color-copper-light', hex: '#D4B089', use: 'Hover and focus on navy' },
-  { name: 'Copper deep', token: '--color-copper-deep', hex: '#7E5A38', use: 'Copper-coloured text on cream' },
-  { name: 'Cream muted', token: '--color-cream-muted', hex: '#C8C0AA', use: 'Secondary text on navy' },
-  { name: 'Slate', token: '--color-slate', hex: '#3C4A5C', use: 'Secondary text on cream' },
+  { name: 'Copper light', token: '--color-copper-light', hex: '#D4B089', use: 'Legacy; no longer used on the homepage' },
+  { name: 'Copper deep', token: '--color-copper-deep', hex: '#7E5A38', use: 'Legacy; no longer used on the homepage' },
+  { name: 'Cream muted', token: '--color-cream-muted', hex: '#CCC8B7', use: 'Secondary text on navy (80% cream + 20% navy)' },
+  { name: 'Slate', token: '--color-slate', hex: '#40484E', use: 'Secondary text on cream (80% navy + 20% cream)' },
 ];
 
 const contrastPairs = [
   { fg: '#FBF3DA', bg: '#111D2B', label: 'Cream on navy' },
   { fg: '#BD9468', bg: '#111D2B', label: 'Copper on navy' },
-  { fg: '#C8C0AA', bg: '#111D2B', label: 'Cream muted on navy' },
+  { fg: '#CCC8B7', bg: '#111D2B', label: 'Cream muted on navy' },
   { fg: '#BD9468', bg: '#1A2A3D', label: 'Copper on navy raised' },
   { fg: '#111D2B', bg: '#BD9468', label: 'Navy on copper (primary button)' },
   { fg: '#111D2B', bg: '#FBF3DA', label: 'Navy on cream' },
-  { fg: '#3C4A5C', bg: '#FBF3DA', label: 'Slate on cream' },
+  { fg: '#40484E', bg: '#FBF3DA', label: 'Slate on cream' },
   { fg: '#7E5A38', bg: '#FBF3DA', label: 'Copper deep on cream' },
   { fg: '#BD9468', bg: '#FBF3DA', label: 'Copper on cream (do not use for text)' },
 ].map((pair) => {
@@ -44,6 +44,7 @@ const tones = [
   { tone: 'navy-raised', label: 'Navy raised' },
   { tone: 'cream', label: 'Cream' },
   { tone: 'paper', label: 'Paper' },
+  { tone: 'copper', label: 'Copper (CTA band)' },
 ] as const;
 ---
 
