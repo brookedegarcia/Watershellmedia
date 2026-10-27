@@ -183,7 +183,6 @@ const services = [
 
   <!--
     6. Final call to action (solid copper band). Approved heading; DRAFT intro.
-    Also the placeholder destination for every "Book a Discovery Call" button.
   -->
   <Section tone="copper" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
     <div class="cta">
@@ -193,9 +192,6 @@ const services = [
         Tell us about your business and where you want help. We'll talk through the level of support that fits.
       </p>
       <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
-      <p class="cta__note">
-        <Placeholder label="inquiry questionnaire and booking flow: this button will open it" />
-      </p>
     </div>
   </Section>
 </PageLayout>
@@ -484,10 +480,5 @@ const services = [
     margin-bottom: var(--space-xl);
     font-size: var(--text-lg);
     line-height: var(--leading-snug);
-  }
-
-  .cta__note {
-    margin: var(--space-md) 0 0;
-    font-size: var(--text-sm);
   }
 </style>

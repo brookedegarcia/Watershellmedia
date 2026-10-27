@@ -37,7 +37,7 @@ const headingId = `${pkg.id}-title`;
   <p class="package__audience">{pkg.audience}</p>
 
   <div class="package__cta">
-    <Button href={primaryCta.href} aria-label={`${primaryCta.label}: ${pkg.name}`}>{primaryCta.label}</Button>
+    <Button href={`${primaryCta.href}?package=${pkg.id}`} aria-label={`${primaryCta.label}: ${pkg.name}`}>{primaryCta.label}</Button>
   </div>
 
   <ul class="package__list" role="list" aria-label={`What ${pkg.name} includes`}>

@@ -1,9 +1,10 @@
 /**
  * Site navigation and calls to action.
  *
- * Pages that exist use their route (Services). Until the About, Portfolio
- * and Contact pages exist, their links point to the matching homepage
- * sections so visitors never reach a broken URL. When a page is built,
+ * Pages that exist use their route (Services, the discovery-call
+ * questionnaire). Until the About, Portfolio and Contact pages exist, their
+ * links point to the matching homepage sections (Contact goes to the
+ * questionnaire) so visitors never reach a broken URL. When a page is built,
  * change its href to the page route (e.g. '/about/').
  */
 export interface NavItem {
@@ -12,12 +13,11 @@ export interface NavItem {
 }
 
 /**
- * PLACEHOLDER destination for every "Book a Discovery Call" button.
- * Points to the final call-to-action section on the homepage until the
- * inquiry questionnaire and booking flow are built (Step 4). Change it here
- * and every CTA on the site follows.
+ * Destination for every "Book a Discovery Call" button: the inquiry
+ * questionnaire, which hands off to the Google Calendar booking page.
+ * Package buttons add `?package=<id>` so the questionnaire preselects it.
  */
-export const DISCOVERY_CALL_HREF = '/#book-a-call';
+export const DISCOVERY_CALL_HREF = '/discovery-call/';
 
 /**
  * Destination for the three service cards on the homepage: the package

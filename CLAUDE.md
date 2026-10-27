@@ -27,9 +27,9 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Headers | `public/_headers` (security headers; long cache for `/_astro/*`). CSP to be added once embeds are known | Done (basic) |
 | Hero video | Self-hosted, muted, looping, `playsinline`, still image first, MP4 (+ optional WebM), optional phone crop, target under ~5 MB per file (Cloudflare Pages caps files at 25 MB). Built into `Hero` (`media` prop) | Player built; footage pending |
 | Portfolio video | YouTube/Vimeo with a click-to-load facade, or Bunny Stream | Planned; provider undecided |
-| Questionnaire | Custom multi-step form with conditional questions and a progress indicator, then a direct handoff to booking | Planned (Step 4) |
-| Form backend | Google Apps Script web app → Google Sheet + email notification | Planned; see Form security below |
-| Booking | Google Calendar appointment schedules (owner's Google Workspace), linked or embedded after the questionnaire | Planned |
+| Questionnaire | Custom multi-step form at `/discovery-call/` with conditional questions and a progress indicator, then a direct handoff to booking | Built (Step 4) |
+| Form backend | Google Apps Script web app → Google Sheet + email notification (`integrations/google-apps-script/`) | Script written; **not deployed**. `PUBLIC_INQUIRY_ENDPOINT` |
+| Booking | Google Calendar appointment schedule (owner's Google Workspace), linked from the questionnaire's confirmation screen | Waiting for the owner's URL. `PUBLIC_DISCOVERY_CALL_URL` |
 | SEO | `robots.txt` blocks crawlers before launch; pages can opt into `noindex` via `BaseLayout` | Switch to allow + sitemap at launch |
 
 ## Brand guidelines
@@ -102,6 +102,7 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 | `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), exact-navy overlay (≥90% behind the headline), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
 | `PackageCard` | One package column for the Services comparison: navy panel (own tone, so its CTA is solid copper), name, price, audience, "Book a Discovery Call", checklist with accessible "Included:" / "Not included" text, note. Rows align across columns with CSS subgrid. Not a link, so resting shadow only |
 | `CtaBand` | Closing copper call-to-action band (polished-copper edges, navy text and button). Used on the Services page; the homepage keeps its own equivalent markup |
+| `FormField` | Labelled text input or textarea for forms: "(optional)" marker, hint and error linked with `aria-describedby`, `data-kind` drives validation |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
 
 **Interaction and depth rules (owner decision):**
@@ -132,9 +133,9 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 **Draft copy awaiting owner approval** (marked `DRAFT` in the source): the value-proposition intro and the three points ("Time back", "A clear plan", "Content that stands out", with their lines); the services heading "Choose your level of support", its intro, the three area descriptions and the card cue "Service details"; the final CTA intro; the hero's secondary link label "Explore services". The hero caption is just "Watershell Media".
 
-**Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` in `src/data/navigation.ts`. It is currently the **placeholder** `/#book-a-call`. Change that one constant when the questionnaire and booking flow exist.
+**Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` (`/discovery-call/`) in `src/data/navigation.ts`. Package-card buttons add `?package=<id>` so the questionnaire preselects that package. The Contact nav link also goes to the questionnaire.
 
-**Unfinished pages:** Services is built (`/services/`). Until the About, Portfolio and Contact pages exist, their navigation links point to the matching homepage sections (`/#about`, `/#portfolio`, and the CTA destination for Contact). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
+**Unfinished pages:** Services is built (`/services/`). Until the About, Portfolio and Contact pages exist, their navigation links point to the matching homepage sections (`/#about`, `/#portfolio`; Contact goes to the questionnaire). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
 
 ## Services page (`/services/`)
 
@@ -154,6 +155,17 @@ No "How We Work" section (owner decision); the discovery-call questionnaire will
 **Draft copy awaiting owner approval:** the Services hero heading "Choose the right level of support" and its supporting copy; "Compare packages" and its intro; "Good to know" and the managed-packages note; "Add what you need" and its intro; the group labels "Monthly add-ons" and "Quoted add-ons"; the final CTA intro "Not sure which package fits? We'll confirm the right scope with you on a discovery call."; the meta description.
 
 **Preview:** `/design-system/` is a **temporary** review page (`noindex`). Delete it, and `src/lib/contrast.ts` if nothing else uses it, before launch.
+
+## Discovery-call questionnaire (`/discovery-call/`)
+
+`src/pages/discovery-call.astro`; options and step list in `src/data/inquiry.ts`; server in `integrations/google-apps-script/` (`Code.gs` + setup `README.md`).
+
+- **Flow:** welcome (owner's copy, "Let's get started.") → A contact → B business and profiles → C hired someone before (Yes reveals two optional questions) → D goals (at least one; "Other" reveals a text field) + biggest challenge → E type of support (one choice; preselected from `?package=`) → F anything else → review (edit any section, which returns to review) → confirmation ("Your next step: choose a time." + "Choose Your Call Time." to the booking page). No budget question (owner decision).
+- **Owner copy is verbatim:** welcome headline, body and button; confirmation headline, body and button; questions and options. Do not reword.
+- **Configuration (build time, public URLs, see `.env.example`):** `PUBLIC_INQUIRY_ENDPOINT` (Apps Script `/exec` URL) and `PUBLIC_DISCOVERY_CALL_URL` (booking page). Never invent either. When missing, the page shows "Development preview" notices: answers are not sent, and no booking button is rendered. The build prints a warning. Never claim answers were saved or emailed unless the endpoint is configured and tested.
+- **Behaviour:** one step visible at a time; progress "Step n of 7" with steps remaining; Back/Continue; per-step validation with an error summary and the first invalid field focused; focus moves to each step's heading; answers to hidden conditional questions are not sent; answers are kept in `sessionStorage` during the visit and cleared after a successful send. On send failure, a clear error appears, answers are kept, and the visitor can retry. Honeypot field `website_hp`.
+- **Server contract:** POST `text/plain` JSON; reply `{ ok: true }` or `{ ok: false, error: "invalid" | "rate_limited" | "server" }`. Allowed values in `Code.gs` must match `src/data/inquiry.ts`.
+- **Before launch:** deploy the script, set both variables, test end to end, add Cloudflare Turnstile, and publish the privacy policy (replace the placeholder on the review step).
 
 ## Accessibility requirements (WCAG 2.2 AA)
 
@@ -206,7 +218,7 @@ npm test         # check + build; run before every push
 2. Logo files (SVG preferred), favicon, social sharing image.
 3. Hero video and still image: one overhead or high-angle subject with dark surroundings, 10–20 s loop, 16:9 for desktop plus a 9:16 phone crop, under ~5 MB per file. Also the portfolio video hosting provider.
 4. Google Workspace plan tier, which decides the available appointment-schedule features.
-5. Questionnaire questions and conditional logic.
+5. Discovery-call questionnaire backend: deploy the Apps Script, set `PUBLIC_INQUIRY_ENDPOINT` and `PUBLIC_DISCOVERY_CALL_URL` (owner supplies the booking URL), test end to end, and add Turnstile (see `integrations/google-apps-script/README.md`).
 6. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 7. Privacy policy and any legal pages.
 8. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.

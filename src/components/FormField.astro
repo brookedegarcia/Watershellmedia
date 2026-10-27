@@ -1,0 +1,137 @@
+---
+/**
+ * Labelled text field for forms (input or textarea).
+ * - Visible <label>; optional fields say "(optional)".
+ * - Hint and error message are linked with aria-describedby.
+ * - The error paragraph is filled in and shown by the form script, which
+ *   also sets aria-invalid on the control.
+ * - kind="url" uses a text input with the URL keyboard so visitors can type
+ *   "instagram.com/name" without a scheme; the script normalises it.
+ */
+interface Props {
+  name: string;
+  label: string;
+  kind?: 'text' | 'email' | 'tel' | 'url' | 'textarea';
+  required?: boolean;
+  hint?: string;
+  autocomplete?: string;
+  maxlength?: number;
+  rows?: number;
+}
+
+const {
+  name,
+  label,
+  kind = 'text',
+  required = false,
+  hint,
+  autocomplete,
+  maxlength = 300,
+  rows = 4,
+} = Astro.props;
+
+const id = `field-${name}`;
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = `${id}-error`;
+const describedBy = [hintId, errorId].filter(Boolean).join(' ');
+const inputType = kind === 'url' ? 'text' : kind === 'textarea' ? undefined : kind;
+---
+
+<div class="field" data-field={name}>
+  <label class="field__label" for={id}>
+    {label}
+    {!required && <span class="field__optional"> (optional)</span>}
+  </label>
+  {hint && <p id={hintId} class="field__hint">{hint}</p>}
+  {
+    kind === 'textarea' ? (
+      <textarea
+        id={id}
+        name={name}
+        class="field__input field__input--area"
+        rows={rows}
+        maxlength={maxlength}
+        required={required}
+        aria-describedby={describedBy}
+        data-kind={kind}
+      />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={inputType}
+        class="field__input"
+        maxlength={maxlength}
+        required={required}
+        autocomplete={autocomplete}
+        inputmode={kind === 'url' ? 'url' : undefined}
+        autocapitalize={kind === 'url' || kind === 'email' ? 'off' : undefined}
+        spellcheck={kind === 'url' || kind === 'email' ? 'false' : undefined}
+        aria-describedby={describedBy}
+        data-kind={kind}
+      />
+    )
+  }
+  <p id={errorId} class="field__error" data-error hidden></p>
+</div>
+
+<style>
+  .field {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .field__label {
+    color: var(--text);
+    font-size: var(--text-base);
+  }
+
+  .field__optional,
+  .field__hint {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .field__hint {
+    margin: 0;
+  }
+
+  /* Field boundary: slate on cream is 8.4:1 (well above the 3:1 minimum) */
+  .field__input {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.65em 0.85em;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--color-slate);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    line-height: 1.4;
+  }
+
+  .field__input--area {
+    min-height: 6.5rem;
+    resize: vertical;
+  }
+
+  .field__input:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .field__input[aria-invalid='true'] {
+    border-width: 2px;
+    border-color: var(--text);
+  }
+
+  .field__error {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-sm);
+  }
+
+  .field__error::before {
+    content: '! ';
+    font-weight: 700;
+  }
+</style>
