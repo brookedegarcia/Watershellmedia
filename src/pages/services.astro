@@ -155,14 +155,24 @@ const heroSupport =
   }
 
   /* ---------- Package comparison ---------- */
+  /*
+   * Phones (owner decision): all four packages side by side in one row,
+   * never stacked and never scrolling sideways. The grid bleeds to 8px from
+   * the screen edges for extra width; cards use compact phone sizing
+   * (see PackageCard). Tablets: two columns. Desktop: four columns.
+   */
   .packages {
     display: grid;
-    gap: var(--space-lg);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-inline: calc(8px - var(--gutter));
   }
 
   @media (min-width: 46rem) {
     .packages {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-inline: 0;
     }
   }
 

@@ -141,7 +141,7 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 `src/pages/services.astro`, sections in order:
 
 1. **Hero** (navy): heading and supporting copy about choosing the right level of support (DRAFT), "Compare packages" link to `#packages`.
-2. **Package comparison** (cream, `#packages`): four `PackageCard` columns (four across from 75rem, two from 46rem, stacked below; never a horizontally scrolling table). Then "Good to know": the shared package rules and which packages are "managed".
+2. **Package comparison** (cream, `#packages`): four `PackageCard` columns: four across from 75rem, two across from 46rem, and **four across on phones** (owner decision: all four packages visible side by side, never stacked and never scrolling sideways). On phones the grid bleeds to 8px from the screen edges and cards use compact sizing (8–10px text, 11–15px names, 28px+ tall buttons); names never break mid-word. Then "Good to know": the shared package rules and which packages are "managed".
 3. **Optional add-ons** (navy, `#add-ons`): monthly add-ons with known prices, and quoted add-ons without published prices.
 4. **Final CTA** (`CtaBand`, copper): approved heading "Let's bring your business to life." and "Book a Discovery Call" (DRAFT intro).
 

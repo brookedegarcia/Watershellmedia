@@ -28,7 +28,7 @@ const headingId = `${pkg.id}-title`;
   <h3 id={headingId} class="package__name">{pkg.name}</h3>
 
   <p class="package__price">
-    <span class:list={['package__from', { 'package__from--spacer': !pkg.startingAt }]} aria-hidden={pkg.startingAt ? undefined : 'true'}>
+    <span class="package__from" aria-hidden={pkg.startingAt ? undefined : 'true'}>
       {pkg.startingAt ? 'Starting at' : ' '}
     </span>
     <span class="package__amount">{formatPrice(pkg.price)}</span><span class="package__per">/month</span>
@@ -143,13 +143,6 @@ const headingId = `${pkg.id}-title`;
     text-transform: uppercase;
   }
 
-  /* Empty line that keeps prices aligned side by side; not needed when stacked */
-  @media (max-width: 45.99rem) {
-    .package__from--spacer {
-      display: none;
-    }
-  }
-
   .package__amount {
     color: var(--accent); /* copper on navy: 6.16:1 */
     font-family: var(--font-display);
@@ -233,5 +226,93 @@ const headingId = `${pkg.id}-title`;
     color: var(--text-muted);
     font-size: var(--text-xs);
     line-height: var(--leading-normal);
+  }
+
+  /*
+   * Phones: four compact columns side by side (owner decision). Smaller
+   * padding, type and button so all four fit without sideways scrolling.
+   * Text stays selectable and zoomable (pinch zoom is not disabled).
+   */
+  @media (max-width: 45.99rem) {
+    .package {
+      gap: 8px;
+      padding: 10px 6px 8px;
+      border-radius: var(--radius-sm);
+      box-shadow:
+        0 1px 2px rgb(17 29 43 / 0.18),
+        0 10px 18px -12px rgb(17 29 43 / 0.5);
+    }
+
+    .package::before {
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    /* Small enough that the longest word ("PRODUCTION") never breaks mid-word */
+    .package__name {
+      font-size: clamp(0.6875rem, 3.4vw, 0.9375rem);
+    }
+
+    .package__from {
+      margin-bottom: 1px;
+      font-size: 0.5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .package__amount {
+      font-size: clamp(1rem, 5vw, 1.375rem);
+    }
+
+    .package__per {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+      font-size: 0.5625rem;
+    }
+
+    .package__audience,
+    .package__list {
+      font-size: clamp(0.5rem, 2.4vw, 0.625rem);
+      line-height: 1.35;
+    }
+
+    .package__cta :global(.button) {
+      min-height: 1.75rem; /* 28px: above the 24px minimum target size */
+      padding: 0.45em 0.2em;
+      font-size: 0.5rem;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+    }
+
+    .package__list {
+      gap: 5px;
+      padding-top: 8px;
+    }
+
+    .package__item {
+      grid-template-columns: 0.55rem minmax(0, 1fr);
+      gap: 3px;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    .package__icon {
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-top: 0.15em;
+    }
+
+    .package__item--base {
+      padding-bottom: 5px;
+    }
+
+    .package__tag {
+      font-size: 0.4375rem;
+      letter-spacing: 0.04em;
+    }
+
+    .package__note {
+      padding-top: 6px;
+      font-size: 0.5rem;
+      line-height: 1.35;
+    }
   }
 </style>
