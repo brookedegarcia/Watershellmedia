@@ -1,0 +1,88 @@
+---
+import Button from './Button.astro';
+import Section from './Section.astro';
+import { primaryCta } from '../data/navigation';
+
+/**
+ * Closing call-to-action band: solid copper with polished-copper edges,
+ * navy text and a navy "Book a Discovery Call" button. Matches the
+ * homepage's final CTA (which keeps its own markup for now).
+ * Default slot: optional short intro under the heading.
+ */
+interface Props {
+  title: string;
+  caption?: string;
+  id?: string;
+}
+
+const { title, caption = 'Discovery call', id = 'book-a-call' } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<Section tone="copper" id={id} labelledby={titleId} width="narrow" class="cta-band">
+  <div class="cta">
+    <p class="caption cta__caption">{caption}</p>
+    <h2 id={titleId} class="cta__title">{title}</h2>
+    {
+      Astro.slots.has('default') && (
+        <div class="cta__intro">
+          <slot />
+        </div>
+      )
+    }
+    <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
+  </div>
+</Section>
+
+<style>
+  :global(.cta-band) {
+    position: relative;
+  }
+
+  :global(.cta-band)::before,
+  :global(.cta-band)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--copper-metal-line);
+  }
+
+  :global(.cta-band)::before {
+    top: 0;
+  }
+
+  :global(.cta-band)::after {
+    bottom: 0;
+  }
+
+  .cta {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .cta__caption {
+    color: var(--text);
+  }
+
+  .cta__title {
+    margin-bottom: var(--space-md);
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  }
+
+  .cta__intro {
+    margin-bottom: var(--space-xl);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .cta__intro :global(p) {
+    margin-inline: auto;
+  }
+
+  .cta__intro :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,237 @@
+---
+import Button from './Button.astro';
+import { primaryCta } from '../data/navigation';
+import { formatPrice, type ServicePackage } from '../data/packages';
+
+/**
+ * One package column in the Services comparison.
+ *
+ * A navy panel (its own data-tone, so the CTA is solid copper with navy
+ * text) on a cream section. Rows line up across columns via CSS subgrid
+ * when the parent grid provides it: name, price, audience, CTA, checklist,
+ * note. The panel itself is not a link, so it has a resting shadow only;
+ * the button carries the interaction.
+ *
+ * Accessibility: the list uses real text for every item. Included items
+ * carry a visually hidden "Included:" prefix; differences read
+ * "<item>, not included". Icons are decorative.
+ */
+interface Props {
+  pkg: ServicePackage;
+}
+
+const { pkg } = Astro.props;
+const headingId = `${pkg.id}-title`;
+---
+
+<article class:list={['package', { 'package--emphasis': pkg.emphasis }]} data-tone="navy" aria-labelledby={headingId}>
+  <h3 id={headingId} class="package__name">{pkg.name}</h3>
+
+  <p class="package__price">
+    <span class:list={['package__from', { 'package__from--spacer': !pkg.startingAt }]} aria-hidden={pkg.startingAt ? undefined : 'true'}>
+      {pkg.startingAt ? 'Starting at' : ' '}
+    </span>
+    <span class="package__amount">{formatPrice(pkg.price)}</span><span class="package__per">/month</span>
+  </p>
+
+  <p class="package__audience">{pkg.audience}</p>
+
+  <div class="package__cta">
+    <Button href={primaryCta.href} aria-label={`${primaryCta.label}: ${pkg.name}`}>{primaryCta.label}</Button>
+  </div>
+
+  <ul class="package__list" role="list" aria-label={`What ${pkg.name} includes`}>
+    {
+      pkg.included.map((item, i) => (
+        <li class:list={['package__item', { 'package__item--base': i === 0 && item.startsWith('Everything in') }]}>
+          <svg class="package__icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>
+            <span class="visually-hidden">Included: </span>
+            {item}
+          </span>
+        </li>
+      ))
+    }
+    {
+      pkg.notIncluded.map((item) => (
+        <li class="package__item package__item--excluded">
+          <svg class="package__icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>
+            {item}
+            <span class="package__tag"><span class="visually-hidden">, </span>Not included</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  {pkg.note && <p class="package__note">{pkg.note}</p>}
+</article>
+
+<style>
+  .package {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto auto auto 1fr auto;
+    gap: var(--space-md);
+    padding: clamp(var(--space-lg), 2.5vw, var(--space-xl));
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow:
+      0 1px 2px rgb(17 29 43 / 0.18),
+      0 22px 44px -26px rgb(17 29 43 / 0.55);
+  }
+
+  /* Parent grid provides shared row tracks so prices, CTAs and lists align */
+  @supports (grid-template-rows: subgrid) {
+    :global(.packages) .package {
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  /* Solid copper top edge on every package; polished copper on Full Service */
+  .package::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--color-copper);
+  }
+
+  .package--emphasis::before {
+    height: 3px;
+    background: var(--copper-metal-line);
+  }
+
+  .package--emphasis {
+    border-color: rgb(189 148 104 / 0.55);
+  }
+
+  /* Display face, as for card titles elsewhere */
+  .package__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: clamp(1.75rem, 1.3rem + 1.1vw, 2.25rem);
+    font-weight: var(--display-weight-small);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .package__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .package__from {
+    flex-basis: 100%;
+    margin-bottom: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  /* Empty line that keeps prices aligned side by side; not needed when stacked */
+  @media (max-width: 45.99rem) {
+    .package__from--spacer {
+      display: none;
+    }
+  }
+
+  .package__amount {
+    color: var(--accent); /* copper on navy: 6.16:1 */
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: clamp(2.75rem, 2rem + 2vw, 3.5rem);
+    font-weight: var(--display-weight-small);
+    line-height: 1;
+  }
+
+  .package__per {
+    margin-inline-start: 0.25em;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .package__audience {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
+  .package__cta :global(.button) {
+    width: 100%;
+  }
+
+  .package__list {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: var(--space-md) 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .package__item {
+    display: grid;
+    grid-template-columns: 1.1rem minmax(0, 1fr);
+    gap: var(--space-xs);
+    align-items: start;
+    margin: 0;
+  }
+
+  .package__icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.1em;
+    color: var(--accent);
+  }
+
+  /* "Everything in …" reads as the base the column builds on */
+  .package__item--base {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  .package__item--excluded {
+    color: var(--text-muted);
+  }
+
+  .package__item--excluded .package__icon {
+    color: var(--text-muted);
+  }
+
+  .package__tag {
+    display: block;
+    margin-top: 0.15em;
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .package__note {
+    margin: 0;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+  }
+</style>

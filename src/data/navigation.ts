@@ -1,10 +1,10 @@
 /**
  * Site navigation and calls to action.
  *
- * Until the Services, About, Portfolio and Contact pages exist, navigation
- * links point to the matching homepage sections so visitors never reach a
- * broken URL. When a page is built, change its href to the page route
- * (e.g. '/services/').
+ * Pages that exist use their route (Services). Until the About, Portfolio
+ * and Contact pages exist, their links point to the matching homepage
+ * sections so visitors never reach a broken URL. When a page is built,
+ * change its href to the page route (e.g. '/about/').
  */
 export interface NavItem {
   label: string;
@@ -20,15 +20,13 @@ export interface NavItem {
 export const DISCOVERY_CALL_HREF = '/#book-a-call';
 
 /**
- * PLACEHOLDER destination for the three service cards on the homepage.
- * Points to a clearly labelled note under the cards ("Services page coming
- * soon") until the Services page exists. Then change it to the page route,
- * e.g. '/services/' (or per-service anchors such as '/services/#strategy').
+ * Destination for the three service cards on the homepage: the package
+ * comparison on the Services page.
  */
-export const SERVICES_DETAILS_HREF = '/#services-details';
+export const SERVICES_DETAILS_HREF = '/services/#packages';
 
 export const primaryNav: NavItem[] = [
-  { label: 'Services', href: '/#services' }, // future: /services/
+  { label: 'Services', href: '/services/' },
   { label: 'About', href: '/#about' }, // future: /about/
   { label: 'Portfolio', href: '/#portfolio' }, // future: /portfolio/
   { label: 'Contact', href: DISCOVERY_CALL_HREF }, // future: /contact/

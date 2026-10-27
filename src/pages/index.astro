@@ -130,12 +130,6 @@ const services = [
         ))
       }
     </ul>
-
-    <!-- Placeholder destination for the service cards until the Services page exists -->
-    <p id="services-details" class="section-note services-details" tabindex="-1">
-      <span>Full details and packages for each service will be on the Services page.</span>
-      <Placeholder label="Services page, not built yet: the service cards will link there" />
-    </p>
   </Section>
 
   <!-- 4. Portfolio preview (cream). Placeholders only; never invented work. -->
@@ -298,25 +292,6 @@ const services = [
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-lg);
     }
-  }
-
-  .section-note {
-    margin: var(--space-2xl) 0 0;
-  }
-
-  .services-details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-sm);
-    align-items: baseline;
-    max-width: none;
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    scroll-margin-top: calc(var(--header-height) + var(--space-xl));
-  }
-
-  .services-details:focus {
-    outline: none;
   }
 
   /* ---------- Portfolio ---------- */

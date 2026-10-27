@@ -1,0 +1,287 @@
+---
+// Services page: package comparison and add-ons.
+// Package names, prices, descriptions, inclusions, add-on prices and package
+// rules come from the owner (src/data/packages.ts). Do not add services,
+// prices or deliverables. Copy marked DRAFT here was written for review.
+//
+// Positioning: clients choose their level of support. Full Service gets only
+// a restrained emphasis (polished-copper top edge); no "recommended" labels.
+import Button from '../components/Button.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PackageCard from '../components/PackageCard.astro';
+import Section from '../components/Section.astro';
+import { packageRules, packages, pricedAddOns, quotedAddOns } from '../data/packages';
+import PageLayout from '../layouts/PageLayout.astro';
+
+// DRAFT: hero headline and supporting copy.
+const heroTitle = 'Choose the right level of support';
+const heroSupport =
+  'Hand over one part of your social media or the entire process. Every package starts with strategy, and each level takes more of the work off your plate.';
+---
+
+<PageLayout
+  title="Services and Packages | Watershell Media"
+  description="Compare Watershell Media's social media packages, from content strategy to full-service management, with starting monthly prices and optional add-ons."
+>
+  <!-- 1–2. Hero and supporting copy (navy; DRAFT copy) -->
+  <Section tone="navy" labelledby="services-hero-title" class="services-hero">
+    <p class="caption">Services</p>
+    <h1 id="services-hero-title" class="services-hero__title">{heroTitle}</h1>
+    <span class="copper-rule" aria-hidden="true"></span>
+    <p class="services-hero__lead">{heroSupport}</p>
+    <Button href="#packages" variant="text">Compare packages</Button>
+  </Section>
+
+  <!-- 3. Package comparison (cream) -->
+  <Section tone="cream" id="packages" labelledby="packages-title" width="wide">
+    <div class="packages-head">
+      <div>
+        <p class="caption">Packages</p>
+        <h2 id="packages-title" class="section-title">Compare packages</h2>
+      </div>
+      <p class="packages-head__intro">
+        Each package builds on the one before it. Prices are per month; "starting at" prices are starting prices, and
+        your final scope is confirmed during your discovery call.
+      </p>
+    </div>
+
+    <div class="packages">
+      {packages.map((pkg) => <PackageCard pkg={pkg} />)}
+    </div>
+
+    <div class="rules">
+      <h3 class="rules__title">Good to know</h3>
+      <ul class="rules__list" role="list">
+        {packageRules.map((rule) => <li>{rule}</li>)}
+      </ul>
+      <p class="rules__note">
+        Managed packages are Content Studio, Content Production and Full Service, which include publishing and
+        scheduling.
+      </p>
+    </div>
+  </Section>
+
+  <!-- 4. Optional add-ons (navy) -->
+  <Section tone="navy" id="add-ons" labelledby="add-ons-title">
+    <div class="packages-head">
+      <div>
+        <p class="caption">Optional add-ons</p>
+        <h2 id="add-ons-title" class="section-title">Add what you need</h2>
+      </div>
+      <p class="packages-head__intro">
+        Extras you can add to a package. Items without a listed price are quoted for your business.
+      </p>
+    </div>
+
+    <div class="add-ons">
+      <section class="add-ons__group" aria-labelledby="priced-add-ons">
+        <h3 id="priced-add-ons" class="add-ons__title">Monthly add-ons</h3>
+        <dl class="add-ons__list">
+          {
+            pricedAddOns.map((addOn) => (
+              <div class="add-ons__row">
+                <dt>{addOn.name}</dt>
+                <dd class="add-ons__price">{addOn.price}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="add-ons__group" aria-labelledby="quoted-add-ons">
+        <h3 id="quoted-add-ons" class="add-ons__title">Quoted add-ons</h3>
+        <dl class="add-ons__list">
+          {
+            quotedAddOns.map((addOn) => (
+              <div class="add-ons__row">
+                <dt>{addOn.name}</dt>
+                <dd class="add-ons__quote">{addOn.price}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+  </Section>
+
+  <!-- 5. Final CTA (approved heading; DRAFT intro) -->
+  <CtaBand title="Let's bring your business to life." id="services-cta">
+    <p>Not sure which package fits? We'll confirm the right scope with you on a discovery call.</p>
+  </CtaBand>
+</PageLayout>
+
+<style>
+  /* ---------- Shared ---------- */
+  .section-title {
+    margin-bottom: 0;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  }
+
+  .packages-head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .packages-head__intro {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  @media (min-width: 60rem) {
+    .packages-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+  }
+
+  /* ---------- Hero ---------- */
+  .services-hero__title {
+    max-width: 14em;
+    margin-bottom: var(--space-md);
+    font-size: clamp(2.75rem, 1.6rem + 5vw, 6.25rem);
+    font-weight: 500;
+    line-height: 0.92;
+  }
+
+  .services-hero__lead {
+    max-width: 38rem;
+    margin-bottom: var(--space-md);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  /* ---------- Package comparison ---------- */
+  .packages {
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  @media (min-width: 46rem) {
+    .packages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .packages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+  }
+
+  .rules {
+    display: grid;
+    gap: var(--space-sm) var(--space-2xl);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 60rem) {
+    .rules {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+
+    .rules__note {
+      grid-column: 2;
+    }
+  }
+
+  .rules__title {
+    margin: 0;
+  }
+
+  .rules__list {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+  }
+
+  .rules__list li {
+    position: relative;
+    margin: 0;
+    padding-inline-start: 1.25em;
+  }
+
+  /* Decorative copper marker (on cream, copper is decoration only) */
+  .rules__list li::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.5em;
+    height: 1px;
+    background: var(--copper-metal-line);
+  }
+
+  .rules__note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* ---------- Add-ons ---------- */
+  .add-ons {
+    display: grid;
+    gap: var(--space-xl) var(--space-2xl);
+  }
+
+  @media (min-width: 56rem) {
+    .add-ons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .add-ons__title {
+    margin-bottom: var(--space-sm);
+  }
+
+  .add-ons__list {
+    margin: 0;
+  }
+
+  .add-ons__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-md);
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--line);
+  }
+
+  .add-ons__row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .add-ons__row dt {
+    flex: 1 1 14rem;
+  }
+
+  .add-ons__row dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .add-ons__price {
+    color: var(--accent); /* copper on navy: 6.16:1 */
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+
+  .add-ons__quote {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+</style>

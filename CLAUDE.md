@@ -100,6 +100,8 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 | `SiteFooter` | Footer with navigation and placeholder contact details |
 | `Wordmark` | **Placeholder** typeset logo until logo files arrive |
 | `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), exact-navy overlay (≥90% behind the headline), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
+| `PackageCard` | One package column for the Services comparison: navy panel (own tone, so its CTA is solid copper), name, price, audience, "Book a Discovery Call", checklist with accessible "Included:" / "Not included" text, note. Rows align across columns with CSS subgrid. Not a link, so resting shadow only |
+| `CtaBand` | Closing copper call-to-action band (polished-copper edges, navy text and button). Used on the Services page; the homepage keeps its own equivalent markup |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
 
 **Interaction and depth rules (owner decision):**
@@ -111,7 +113,7 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 - Depth is restrained: small radii (2–4px), soft shadows, no glows or oversized shadows. Static text sections stay clean.
 - Overlays must never block clicks: the hero's controls strip is `pointer-events: none` with only its controls clickable.
 
-**Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
+**Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`; package and add-on content lives in `src/data/packages.ts`.
 
 ## Homepage: "Still Water" (approved art direction)
 
@@ -123,7 +125,7 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in polished metallic copper (`.metal-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." (with a real space between the lines for screen readers). **Approved supporting copy:** "Social media management and content creation that takes work off your plate and helps your business stand out." Solid copper "Book a Discovery Call" button. Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.5:1 for the metallic text's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop. Scroll cue targets `#value`.
 2. **Value proposition** (cream, `#value`). **Approved heading:** "You run the business. We'll bring it to life online." A short intro, then three points, one each for convenience, strategy and creativity, as large display terms with one short line each; polished-copper rule under the heading.
-3. **Services overview** (navy, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked cream cards (`Card` with `surface="cream"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. Until the Services page exists, the cards link to `SERVICES_DETAILS_HREF` (`/#services-details`), a clearly labelled placeholder note under the cards; change that one constant when the page is built.
+3. **Services overview** (navy, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked cream cards (`Card` with `surface="cream"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. The cards link to `SERVICES_DETAILS_HREF` (`/services/#packages`), the package comparison on the Services page.
 4. **Portfolio preview** (cream, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Labelled placeholders only ("not yet supplied") until real work is supplied. Never add invented clients, results, testimonials or case studies, never imply placeholders are real projects, and never use stock imagery that could be mistaken for the owner's work.
 5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin polished-copper frame, plus the founder story. No approved founder story exists in the project yet, so placeholders stay until the owner supplies the story (first-person voice) and portrait.
 6. **Final CTA** (solid copper band with polished-copper edges, `#book-a-call`). **Approved heading:** "Let's bring your business to life." Navy text, navy "Book a Discovery Call" button with cream text.
@@ -132,7 +134,24 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 **Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` in `src/data/navigation.ts`. It is currently the **placeholder** `/#book-a-call`. Change that one constant when the questionnaire and booking flow exist.
 
-**Unfinished pages:** until the Services, About, Portfolio and Contact pages exist, navigation links point to the matching homepage sections (`/#services`, `/#about`, `/#portfolio`, and the CTA destination for Contact). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
+**Unfinished pages:** Services is built (`/services/`). Until the About, Portfolio and Contact pages exist, their navigation links point to the matching homepage sections (`/#about`, `/#portfolio`, and the CTA destination for Contact). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
+
+## Services page (`/services/`)
+
+`src/pages/services.astro`, sections in order:
+
+1. **Hero** (navy): heading and supporting copy about choosing the right level of support (DRAFT), "Compare packages" link to `#packages`.
+2. **Package comparison** (cream, `#packages`): four `PackageCard` columns (four across from 75rem, two from 46rem, stacked below; never a horizontally scrolling table). Then "Good to know": the shared package rules and which packages are "managed".
+3. **Optional add-ons** (navy, `#add-ons`): monthly add-ons with known prices, and quoted add-ons without published prices.
+4. **Final CTA** (`CtaBand`, copper): approved heading "Let's bring your business to life." and "Book a Discovery Call" (DRAFT intro).
+
+No "How We Work" section (owner decision); the discovery-call questionnaire will explain the next step.
+
+**Package content (owner's current working scope), in `src/data/packages.ts`:** Content Blueprint $500/month; Content Studio starting at $1,000/month; Content Production starting at $1,800/month; Full Service starting at $2,500/month, with the owner's audience lines and inclusion lists verbatim. Higher tiers build on lower tiers ("Everything in …"). "Not included" rows only mark meaningful differences: publishing/scheduling and community management for Blueprint; on-site filming and community management for Studio; community management for Production. Known add-ons: TikTok and LinkedIn repurposing +$250/month, platform-specific TikTok and LinkedIn content +$400/month, five posts per week on Instagram and Facebook +$400/month. **Unpriced (never invent a price):** additional filming sessions, additional event coverage, blogging ("Quoted on request"), a single additional platform ("Quoted separately"), more than five posts per week ("Custom quote"). Starting prices are marked "Starting at"; final scope is confirmed on the discovery call. Do not add services, prices or deliverables.
+
+**Emphasis:** every package has a solid copper top edge; Full Service alone gets the polished-copper edge and a faint copper border. No "recommended" or "most popular" labels (positioning: don't push the highest tier).
+
+**Draft copy awaiting owner approval:** the Services hero heading "Choose the right level of support" and its supporting copy; "Compare packages" and its intro; "Good to know" and the managed-packages note; "Add what you need" and its intro; the group labels "Monthly add-ons" and "Quoted add-ons"; the final CTA intro "Not sure which package fits? We'll confirm the right scope with you on a discovery call."; the meta description.
 
 **Preview:** `/design-system/` is a **temporary** review page (`noindex`). Delete it, and `src/lib/contrast.ts` if nothing else uses it, before launch.
 
@@ -183,7 +202,7 @@ npm test         # check + build; run before every push
 
 ## Open items / unresolved
 
-1. Final copy for all pages, the four service packages (names, deliverables, prices, add-on terms), About page and portfolio. All to come from the owner.
+1. Final copy for the About page and portfolio. Package names, prices and inclusions are supplied (working scope); prices for the unpriced add-ons (extra filming, extra event coverage, blogging, single additional platform) are still open.
 2. Logo files (SVG preferred), favicon, social sharing image.
 3. Hero video and still image: one overhead or high-angle subject with dark surroundings, 10–20 s loop, 16:9 for desktop plus a 9:16 phone crop, under ~5 MB per file. Also the portfolio video hosting provider.
 4. Google Workspace plan tier, which decides the available appointment-schedule features.
