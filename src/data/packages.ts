@@ -6,7 +6,10 @@
  * unpriced ("Quoted on request") until the owner supplies a price.
  *
  * Higher tiers build on lower tiers: each package's first item is
- * "Everything in <previous package>".
+ * "Everything in <previous package>". Items a package already gets through
+ * that line (publishing, 3 posts/week, Instagram and Facebook, monthly
+ * review call) are not repeated. Wording is shortened for scanning; the
+ * scope is unchanged from the owner's brief.
  */
 
 export interface ServicePackage {
@@ -34,83 +37,73 @@ export const packages: ServicePackage[] = [
     name: 'Content Blueprint',
     price: 500,
     startingAt: false,
-    audience:
-      'For businesses that want a clear strategy and content plan but prefer to create and publish content themselves.',
+    audience: 'Strategy and planning for businesses that create and publish their own content.',
     included: [
       'Initial social media audit',
-      'Monthly content strategy and plan',
+      'Monthly strategy and plan',
       'Monthly content calendar',
-      'Post concepts, hooks, and creative direction',
-      'Script or content outlines where appropriate',
+      'Post concepts, hooks, creative direction',
+      'Script or content outlines, as needed',
       'Caption writing',
-      'Shot suggestions and recording examples',
-      'Monthly review call to discuss performance and next steps',
+      'Shot suggestions, recording examples',
+      'Monthly review call: performance and next steps',
     ],
     notIncluded: ['Publishing and scheduling', 'Community management'],
-    note: 'You record, edit, and publish the content.',
+    note: 'You record, edit, and publish.',
   },
   {
     id: 'content-studio',
     name: 'Content Studio',
     price: 1000,
     startingAt: true,
-    audience:
-      'For businesses that can provide footage but want professional editing and publishing handled.',
+    audience: 'For businesses that supply footage and want editing and publishing handled.',
     included: [
-      'Everything in Content Blueprint',
-      'Client-provided footage',
+      'Everything in Blueprint',
+      'Uses your footage',
       'Recording guidance and examples',
       'Video and content editing',
       'Captions and post preparation',
       'Publishing and scheduling',
-      'Three posts per week per included platform',
+      '3 posts/week per platform',
       'Instagram and Facebook',
-      'Monthly review call',
     ],
     notIncluded: ['On-site filming', 'Community management'],
-    note: 'You are responsible for recording and supplying footage.',
+    note: 'You record and supply the footage.',
   },
   {
     id: 'content-production',
     name: 'Content Production',
     price: 1800,
     startingAt: true,
-    audience:
-      'For businesses that want Watershell Media to create the footage as well as manage the content production process.',
+    audience: 'For businesses that want footage created and production handled.',
     included: [
-      'Everything in Content Studio',
-      'One half-day on-site filming session per month',
+      'Everything in Studio',
+      '1 half-day on-site filming session/month',
       'Professional content capture',
       'Editing and preparation of captured footage',
-      'Publishing and scheduling',
-      'Three posts per week per included platform',
-      'Instagram and Facebook',
-      'Monthly review call',
     ],
     notIncluded: ['Community management'],
-    note: 'Additional filming sessions are available as a paid add-on.',
+    note: 'Extra filming sessions: paid add-on.',
   },
   {
     id: 'full-service',
     name: 'Full Service',
     price: 2500,
     startingAt: true,
-    audience:
-      'For businesses that want their social media managed from content creation through day-to-day audience engagement.',
+    audience: 'For businesses that want everything handled, from content creation to daily engagement.',
     included: [
-      'Everything in Content Production',
+      'Everything in Production',
       'Community management',
       'Daily account check-in',
-      'Dedicated engagement window during the first hour after each post',
-      'Responding to comments and direct messages',
-      'Guiding interested prospects toward booking or the appropriate next step',
-      'Escalating complex sales questions to the business owner',
+      'Engagement window in the first hour after each post',
+      'Replies to comments and DMs',
+      'Guiding prospects toward booking or next step',
+      'Complex sales questions escalated to you',
       'Proactive engagement with relevant accounts',
-      'One special event coverage session of up to two hours per month, subject to location and scheduling',
-      'Monthly review call',
+      '1 event coverage session/month, up to 2 hours (subject to location and scheduling)',
     ],
     notIncluded: [],
-    note: 'Additional event coverage is available as a paid add-on.',
+    note: 'Extra event coverage: paid add-on.',
     emphasis: true,
   },
 ];
