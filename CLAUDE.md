@@ -24,6 +24,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Styling | Plain CSS with custom properties; Astro scoped `<style>` per component; tokens in `src/styles/tokens.css`, base styles in `src/styles/global.css` | Done (Step 2) |
 | JavaScript | None by default. Add it only where needed (e.g. the questionnaire), as a small island or inline script | — |
 | Hosting | Cloudflare Pages (free plan), builds from GitHub. Build: `npm run build`, output: `dist` | Planned; not connected |
+| Private preview | GitHub Codespaces (`.devcontainer/devcontainer.json`): Node 22 image, `npm ci`, then build and `astro preview` on port 4321 (private forwarded port; `--allowed-hosts .app.github.dev` so the forwarded address isn't blocked). `PUBLIC_INQUIRY_ENDPOINT` comes from a Codespaces secret. Never set the port to Public | Configured |
 | Headers | `public/_headers` (security headers; long cache for `/_astro/*`). CSP to be added once embeds are known | Done (basic) |
 | Hero video | Self-hosted, muted, looping, `playsinline`, still image first, MP4 (+ optional WebM), optional phone crop, target under ~5 MB per file (Cloudflare Pages caps files at 25 MB). Built into `Hero` (`media` prop) | Player built; footage pending |
 | Portfolio video | YouTube/Vimeo with a click-to-load facade, or Bunny Stream | Planned; provider undecided |

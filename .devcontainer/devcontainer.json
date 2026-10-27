@@ -1,0 +1,41 @@
+// GitHub Codespaces: private, browser-based preview of the site.
+//
+// Opening a codespace installs the project, builds the site and starts
+// `astro preview` on port 4321, then opens it in a new browser tab.
+// Codespaces ports are private by default: only the person who created the
+// codespace, signed in to GitHub, can open the preview. Nothing here sets a
+// port to public, deploys the site or touches a domain.
+//
+// PUBLIC_INQUIRY_ENDPOINT (the Apps Script /exec URL) comes from a
+// Codespaces secret, so it never goes into the repository. Without it the
+// questionnaire runs in "development preview" mode and sends nothing.
+{
+  "name": "Watershell Media preview",
+
+  // Node 22 (22.23.3), pinned like every other dependency.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.3-22-bookworm",
+
+  // Lists the secret on the "New with options" page so it can be filled in
+  // there; it can also be set beforehand in the repository settings.
+  "secrets": {
+    "PUBLIC_INQUIRY_ENDPOINT": {
+      "description": "Google Apps Script web app URL ending in /exec, used by the discovery-call questionnaire."
+    }
+  },
+
+  "forwardPorts": [4321],
+  "portsAttributes": {
+    "4321": {
+      "label": "Website preview",
+      "onAutoForward": "openBrowser"
+    }
+  },
+
+  // Install once when the codespace is created; build and serve each time it
+  // is opened, so the preview always matches the files in the codespace.
+  // The server listens on localhost only. --allowed-hosts lets it answer the
+  // forwarded address (<name>-4321.app.github.dev), which it would otherwise
+  // reject as "Blocked request"; it does not change who can open the port.
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "npm run build && npm run preview -- --port 4321 --allowed-hosts .app.github.dev"
+}
