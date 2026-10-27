@@ -11,13 +11,27 @@
  *   and allowed values. Unknown fields are ignored.
  * - Drops honeypot submissions silently and rate-limits repeat senders.
  * - Guards against spreadsheet formula injection.
- * - Appends one row to the "Inquiries" sheet and emails the owner.
+ * - Adds one row to the "Website Inquiries" tab of the Client Inquiries &
+ *   Lead Tracker workbook, then emails the owner.
  * - Replies { ok: true } or { ok: false, error: "<code>" }.
+ *
+ * Writing to the sheet (see writeInquiry_):
+ * - Columns are found by their header text, not position, so reordering or
+ *   adding columns can't misplace answers. Missing headers stop the write.
+ * - Only the website's columns are written. "Discovery Call Date" and
+ *   "Notes" (and any other column) are never touched.
+ * - The new row goes after the last row that has an Inquiry ID, Submission
+ *   Date or Email, so pre-filled dropdowns or formulas further down never
+ *   push it to the bottom, and existing rows are never overwritten.
+ * - Nothing is written to "Lead Pipeline" or "Dashboard".
  *
  * Configuration lives in Project Settings > Script properties, never in
  * this file or the website repository:
  * - NOTIFY_EMAIL (required): where notifications go.
- * - SHEET_NAME (optional): defaults to "Inquiries".
+ * - SPREADSHEET_ID (optional): only needed if this script is NOT created
+ *   from the workbook's own Extensions > Apps Script menu.
+ * - SHEET_NAME (optional): defaults to "Website Inquiries".
+ * - INITIAL_STATUS (optional): defaults to "New".
  *
  * Keep the allowed values below in sync with src/data/inquiry.ts.
  */
@@ -60,30 +74,45 @@ var TEXT_FIELDS = {
 };
 
 var URL_FIELDS = ['website', 'instagram', 'facebook'];
-var COLUMNS = [
-  'Received',
-  'Full name',
-  'Email',
-  'Phone',
-  'Business name',
-  'What the business does',
-  'Website',
-  'Instagram',
-  'Facebook',
-  'Other profiles',
-  'Hired someone before',
-  'What worked well',
-  'What should be different',
-  'Goals',
-  'Other goal',
-  'Biggest challenge',
-  'Type of support',
-  'Anything else',
-  'Came from',
-  'Seconds to complete',
+
+// Website Inquiries headers the script fills, matched by text (case and
+// spacing ignored). The workbook's other headers ("Discovery Call Date",
+// "Notes") are left for the owner.
+var COLUMNS = {
+  id: 'Inquiry ID',
+  date: 'Submission Date',
+  fullName: 'Full Name',
+  email: 'Email',
+  phone: 'Phone',
+  businessName: 'Business Name',
+  businessDescription: 'Business Description',
+  website: 'Website URL',
+  instagram: 'Instagram URL',
+  facebook: 'Facebook URL',
+  otherProfiles: 'Other Social Links',
+  hiredBefore: 'Previously Hired Social Media Help?',
+  workedWell: 'What Worked Well Previously?',
+  differentThisTime: 'What Should Be Different?',
+  goals: 'Business Goals',
+  challenge: 'Biggest Social Media Challenge',
+  supportType: 'Interested Package',
+  additionalInfo: 'Additional Information',
+  status: 'Inquiry Status',
+};
+
+// Columns that locate the last real inquiry (only the script fills them).
+var KEY_COLUMNS = ['id', 'date', 'email'];
+
+// Free-text answers: stored as plain text so Sheets never reads them as
+// formulas, numbers, dates or TRUE/FALSE (e.g. phone "0123", "3/4").
+var TEXT_COLUMNS = [
+  'fullName', 'email', 'phone', 'businessName', 'businessDescription', 'website', 'instagram',
+  'facebook', 'otherProfiles', 'workedWell', 'differentThisTime', 'goals', 'challenge', 'additionalInfo',
 ];
 
-var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Letters, digits and the usual punctuation only: no spaces, commas, angle
+// brackets or quotes, so the address is safe to use as the email Reply-To.
+var EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 var MAX_BODY = 20000;
 var RATE_LIMIT_SECONDS = 60;
 
@@ -119,8 +148,9 @@ function doPost(e) {
 
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
+    var saved;
     try {
-      appendRow_(data);
+      saved = writeInquiry_(data);
     } finally {
       lock.releaseLock();
     }
@@ -128,7 +158,7 @@ function doPost(e) {
 
     // The row is saved; a mail failure should not make the visitor retry.
     try {
-      notify_(data);
+      notify_(data, saved);
     } catch (mailError) {
       console.error('Notification email failed: ' + mailError);
     }
@@ -186,49 +216,199 @@ function validate_(input) {
   if (!SUPPORT_OPTIONS.hasOwnProperty(support)) bad.push('supportType');
   data.supportType = support;
 
-  // Context (informational only; never trusted for anything).
+  // Context for the email only (no column in the workbook; never trusted).
   var source = str_(input.source);
   data.source = SUPPORT_OPTIONS.hasOwnProperty(source) ? 'Package button: ' + SUPPORT_OPTIONS[source] : 'Website';
-  var elapsed = Number(input.elapsedSeconds);
-  data.elapsedSeconds = isFinite(elapsed) && elapsed >= 0 && elapsed < 86400 ? Math.round(elapsed) : '';
 
   return bad.length ? { ok: false, fields: unique_(bad) } : { ok: true, data: data };
 }
 
 // ---------- Sheet ----------
 
-function appendRow_(d) {
-  var name = PropertiesService.getScriptProperties().getProperty('SHEET_NAME') || 'Inquiries';
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(COLUMNS);
-    sheet.setFrozenRows(1);
+function openSheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('SPREADSHEET_ID');
+  var spreadsheet = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!spreadsheet) throw new Error('No spreadsheet: bind the script to the workbook or set SPREADSHEET_ID.');
+  var name = props.getProperty('SHEET_NAME') || 'Website Inquiries';
+  var sheet = spreadsheet.getSheetByName(name);
+  if (!sheet) throw new Error('Tab "' + name + '" not found.');
+  return { spreadsheet: spreadsheet, sheet: sheet };
+}
+
+/** Normalise header text for matching: case, spaces and line breaks ignored. */
+function headerKey_(text) {
+  return String(text).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Finds the header row (within the first 10 rows) and each column's index. */
+function locateColumns_(sheet) {
+  var width = sheet.getLastColumn();
+  var depth = Math.min(10, sheet.getMaxRows());
+  if (!width) throw new Error('The inquiries tab has no header row.');
+  var top = sheet.getRange(1, 1, depth, width).getDisplayValues();
+  for (var r = 0; r < top.length; r++) {
+    var keys = top[r].map(headerKey_);
+    if (keys.indexOf(headerKey_(COLUMNS.id)) === -1 || keys.indexOf(headerKey_(COLUMNS.email)) === -1) continue;
+    var columns = {};
+    var missing = [];
+    Object.keys(COLUMNS).forEach(function (field) {
+      var index = keys.indexOf(headerKey_(COLUMNS[field]));
+      if (index === -1) missing.push(COLUMNS[field]);
+      else columns[field] = index + 1;
+    });
+    if (missing.length) throw new Error('Missing headers in the inquiries tab: ' + missing.join(', '));
+    return { headerRow: r + 1, columns: columns };
   }
-  var row = [
-    new Date(),
-    d.fullName,
-    d.email,
-    d.phone,
-    d.businessName,
-    d.businessDescription,
-    d.website,
-    d.instagram,
-    d.facebook,
-    d.otherProfiles,
-    d.hiredBefore === 'yes' ? 'Yes' : 'No',
-    d.workedWell,
-    d.differentThisTime,
-    d.goals.map(function (g) { return GOAL_OPTIONS[g]; }).join(', '),
-    d.goalOther,
-    d.challenge,
-    SUPPORT_OPTIONS[d.supportType],
-    d.additionalInfo,
-    d.source,
-    d.elapsedSeconds,
-  ];
-  // Every visitor-supplied value goes through safeCell_ (formula injection).
-  sheet.appendRow(row.map(function (value, i) { return i === 0 || i === 19 ? value : safeCell_(value); }));
+  throw new Error('Header row with "Inquiry ID" and "Email" not found in the first 10 rows.');
+}
+
+/** Row after the last real inquiry, judged by the script-owned key columns. */
+function nextRow_(sheet, layout) {
+  var first = layout.headerRow + 1;
+  var count = sheet.getMaxRows() - layout.headerRow;
+  var last = layout.headerRow;
+  if (count > 0) {
+    KEY_COLUMNS.forEach(function (field) {
+      var values = sheet.getRange(first, layout.columns[field], count, 1).getValues();
+      for (var i = values.length - 1; i >= 0; i--) {
+        if (values[i][0] !== '' && values[i][0] !== null) {
+          last = Math.max(last, first + i);
+          break;
+        }
+      }
+    });
+  }
+  var row = last + 1;
+  if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 1); // keeps formatting and dropdowns
+  return row;
+}
+
+/** Inquiry ID like WSM-20261027-K7Q2, checked against existing IDs. */
+function newInquiryId_(sheet, layout, timeZone, now) {
+  var count = Math.max(sheet.getMaxRows() - layout.headerRow, 1);
+  var existing = sheet
+    .getRange(layout.headerRow + 1, layout.columns.id, count, 1)
+    .getDisplayValues()
+    .map(function (r) { return r[0]; });
+  var prefix = 'WSM-' + Utilities.formatDate(now, timeZone, 'yyyyMMdd') + '-';
+  var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no look-alikes (0/O, 1/I)
+  for (var attempt = 0; attempt < 20; attempt++) {
+    var suffix = '';
+    for (var i = 0; i < 4; i++) suffix += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+    if (existing.indexOf(prefix + suffix) === -1) return prefix + suffix;
+  }
+  throw new Error('Could not create a unique Inquiry ID.');
+}
+
+/** Dropdown options on a cell ("list of items" or "list from a range"), or null. */
+function dropdownOptions_(cell) {
+  var rule = cell.getDataValidation();
+  if (!rule) return null;
+  var type = rule.getCriteriaType();
+  var args = rule.getCriteriaValues();
+  if (type === SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) return args[0].map(String);
+  if (type === SpreadsheetApp.DataValidationCriteria.VALUE_IN_RANGE) {
+    return args[0]
+      .getDisplayValues()
+      .reduce(function (all, r) { return all.concat(r); }, [])
+      .filter(function (v) { return v !== ''; });
+  }
+  return null;
+}
+
+/**
+ * Picks the dropdown option that matches `wanted` (ignoring case), then one
+ * containing `hint`; otherwise keeps `wanted`. Keeps the workbook's own
+ * wording (e.g. "Not Sure Yet") when its dropdown differs slightly.
+ */
+function matchOption_(options, wanted, hint) {
+  if (!options || !options.length) return wanted;
+  var w = headerKey_(wanted);
+  for (var i = 0; i < options.length; i++) if (headerKey_(options[i]) === w) return options[i];
+  if (hint) {
+    var h = headerKey_(hint);
+    for (var j = 0; j < options.length; j++) if (headerKey_(options[j]).indexOf(h) !== -1) return options[j];
+  }
+  return wanted;
+}
+
+/** Package names as dropdown hints; "not sure" matches e.g. "Not sure yet". */
+var PACKAGE_HINTS = {
+  'content-blueprint': 'blueprint',
+  'content-studio': 'studio',
+  'content-production': 'production',
+  'full-service': 'full service',
+  'not-sure': 'not sure',
+};
+
+function writeInquiry_(d) {
+  var opened = openSheet_();
+  var sheet = opened.sheet;
+  var layout = locateColumns_(sheet);
+  var row = nextRow_(sheet, layout);
+  var now = new Date();
+  var id = newInquiryId_(sheet, layout, opened.spreadsheet.getSpreadsheetTimeZone(), now);
+  var cell = function (field) { return sheet.getRange(row, layout.columns[field]); };
+
+  var status = PropertiesService.getScriptProperties().getProperty('INITIAL_STATUS') || 'New';
+  var values = {
+    id: id,
+    date: now,
+    fullName: d.fullName,
+    email: d.email,
+    phone: d.phone,
+    businessName: d.businessName,
+    businessDescription: d.businessDescription,
+    website: d.website,
+    instagram: d.instagram,
+    facebook: d.facebook,
+    otherProfiles: d.otherProfiles,
+    hiredBefore: matchOption_(dropdownOptions_(cell('hiredBefore')), d.hiredBefore === 'yes' ? 'Yes' : 'No'),
+    workedWell: d.workedWell,
+    differentThisTime: d.differentThisTime,
+    goals: goalsText_(d),
+    challenge: d.challenge,
+    supportType: matchOption_(
+      dropdownOptions_(cell('supportType')),
+      SUPPORT_OPTIONS[d.supportType],
+      PACKAGE_HINTS[d.supportType]
+    ),
+    additionalInfo: d.additionalInfo,
+    status: matchOption_(dropdownOptions_(cell('status')), status, 'new'),
+  };
+
+  // One cell at a time: columns between them (formulas, owner notes) stay as they are.
+  Object.keys(values).forEach(function (field) {
+    var value = values[field];
+    if (TEXT_COLUMNS.indexOf(field) !== -1) value = asText_(value);
+    else if (typeof value === 'string') value = safeCell_(value);
+    if (value === '') return; // leave empty answers blank (and untouched)
+    cell(field).setValue(value);
+  });
+
+  return {
+    id: id,
+    row: row,
+    date: now,
+    timeZone: opened.spreadsheet.getSpreadsheetTimeZone(),
+    url: opened.spreadsheet.getUrl() + '#gid=' + sheet.getSheetId() + '&range=A' + row,
+  };
+}
+
+/** "Generate leads or inquiries, Other: <their text>" */
+function goalsText_(d) {
+  return d.goals
+    .map(function (g) {
+      return g === 'other' && d.goalOther ? 'Other: ' + d.goalOther : GOAL_OPTIONS[g];
+    })
+    .join(', ');
+}
+
+/** Store visitor text as text: a leading apostrophe (hidden by Sheets). */
+function asText_(value) {
+  var text = String(value == null ? '' : value);
+  return text ? "'" + text : '';
 }
 
 /** Prefix values a spreadsheet would treat as a formula. */
@@ -239,11 +419,13 @@ function safeCell_(value) {
 
 // ---------- Email ----------
 
-function notify_(d) {
+function notify_(d, saved) {
   var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
   if (!to) throw new Error('NOTIFY_EMAIL script property is not set.');
 
   var rows = [
+    ['Inquiry ID', saved.id],
+    ['Submitted', Utilities.formatDate(saved.date, saved.timeZone, 'EEE d MMM yyyy, h:mm a')],
     ['Name', d.fullName],
     ['Email', d.email],
     ['Phone', d.phone],
@@ -252,19 +434,21 @@ function notify_(d) {
     ['Website', d.website],
     ['Instagram', d.instagram],
     ['Facebook', d.facebook],
-    ['Other profiles', d.otherProfiles],
-    ['Hired someone before', d.hiredBefore === 'yes' ? 'Yes' : 'No'],
+    ['Other social links', d.otherProfiles],
+    ['Hired help before', d.hiredBefore === 'yes' ? 'Yes' : 'No'],
     ['What worked well', d.workedWell],
     ['What should be different', d.differentThisTime],
-    ['Goals', d.goals.map(function (g) { return GOAL_OPTIONS[g]; }).join(', ')],
-    ['Other goal', d.goalOther],
+    ['Goals', goalsText_(d)],
     ['Biggest challenge', d.challenge],
-    ['Type of support', SUPPORT_OPTIONS[d.supportType]],
-    ['Anything else', d.additionalInfo],
+    ['Interested package', SUPPORT_OPTIONS[d.supportType]],
+    ['Additional information', d.additionalInfo],
     ['Came from', d.source],
   ].filter(function (r) { return r[1]; });
 
-  var plain = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n\n');
+  var plain =
+    rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n\n') +
+    '\n\nOpen in the tracker: ' + saved.url +
+    '\n\nReply to this email to answer ' + d.fullName + ' directly.';
   var html =
     '<table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif;font-size:14px">' +
     rows
@@ -275,13 +459,16 @@ function notify_(d) {
         );
       })
       .join('') +
-    '</table><p style="font-family:sans-serif;font-size:12px;color:#40484E">' +
-    'The visitor was sent to the booking page next. Check Google Calendar for their appointment.</p>';
+    '</table><p style="font-family:sans-serif;font-size:14px"><a href="' + escape_(saved.url) +
+    '">Open this inquiry in the tracker</a></p>' +
+    '<p style="font-family:sans-serif;font-size:12px;color:#40484E">' +
+    'Reply to this email to answer the prospect directly. They were shown the booking calendar next, ' +
+    'so check Google Calendar for their appointment.</p>';
 
   MailApp.sendEmail({
     to: to,
-    replyTo: d.email,
-    subject: 'New discovery-call inquiry: ' + oneLine_(d.businessName || d.fullName),
+    replyTo: d.email, // validated by EMAIL_PATTERN: a single, plain address
+    subject: 'New discovery-call inquiry ' + saved.id + ': ' + oneLine_(d.businessName || d.fullName),
     body: plain,
     htmlBody: html,
     name: 'Watershell Media website',

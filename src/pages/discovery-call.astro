@@ -421,7 +421,9 @@ const stepCount = inquirySteps.length;
       };
 
       // ---------- Validation ----------
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      // Same rule as the Apps Script (EMAIL_PATTERN), so the server never rejects
+      // an address the form accepted.
+      const emailPattern = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
       const normaliseUrl = (value: string): string | null => {
         if (!value) return '';
