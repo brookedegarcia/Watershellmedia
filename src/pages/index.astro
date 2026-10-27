@@ -19,7 +19,8 @@ import Button from '../components/Button.astro';
 import Hero from '../components/Hero.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Section from '../components/Section.astro';
-import { primaryCta } from '../data/navigation';
+import Card from '../components/Card.astro';
+import { SERVICES_DETAILS_HREF, primaryCta } from '../data/navigation';
 import PageLayout from '../layouts/PageLayout.astro';
 
 const heroSupport =
@@ -111,20 +112,29 @@ const services = [
       </p>
     </div>
 
-    <ol class="services" role="list">
+    <ul class="service-cards" role="list">
       {
         services.map((service, i) => (
-          <li class="services__item">
-            <p class="caption">0{i + 1}</p>
-            <h3>{service.title}</h3>
-            <p class="muted">{service.text}</p>
+          <li>
+            <Card
+              title={service.title}
+              eyebrow={`0${i + 1}`}
+              href={SERVICES_DETAILS_HREF}
+              surface="cream"
+              edge
+              cue="Service details"
+            >
+              <p>{service.text}</p>
+            </Card>
           </li>
         ))
       }
-    </ol>
+    </ul>
 
-    <p class="section-note">
-      <Placeholder label="link to the Services page (services and packages), added when that page is built" />
+    <!-- Placeholder destination for the service cards until the Services page exists -->
+    <p id="services-details" class="section-note services-details" tabindex="-1">
+      <span>Full details and packages for each service will be on the Services page.</span>
+      <Placeholder label="Services page, not built yet: the service cards will link there" />
     </p>
   </Section>
 
@@ -270,63 +280,43 @@ const services = [
     margin-top: var(--space-lg);
   }
 
-  /* ---------- Services ---------- */
-  .services {
+  /* ---------- Services: three cream cards on navy ---------- */
+  .service-cards {
     display: grid;
+    gap: var(--space-md);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .services__item {
-    position: relative;
+  .service-cards li {
     margin: 0;
-    padding-block: var(--space-lg);
   }
 
-  /* Polished-copper hairline between services (above each on phones) */
-  .services__item + .services__item::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: var(--copper-metal-line);
-  }
-
-  .services__item h3 {
-    margin-bottom: var(--space-sm);
-  }
-
-  .services__item p:last-child {
-    margin-bottom: 0;
-  }
-
-  @media (min-width: 52rem) {
-    .services {
+  @media (min-width: 56rem) {
+    .service-cards {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .services__item {
-      padding: 0 var(--space-xl);
-    }
-
-    .services__item:first-child {
-      padding-inline-start: 0;
-    }
-
-    .services__item:last-child {
-      padding-inline-end: 0;
-    }
-
-    .services__item + .services__item::before {
-      inset: 0 auto 0 0;
-      width: 1px;
-      height: auto;
+      gap: var(--space-lg);
     }
   }
 
   .section-note {
     margin: var(--space-2xl) 0 0;
+  }
+
+  .services-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-sm);
+    align-items: baseline;
+    max-width: none;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    scroll-margin-top: calc(var(--header-height) + var(--space-xl));
+  }
+
+  .services-details:focus {
+    outline: none;
   }
 
   /* ---------- Portfolio ---------- */
@@ -335,10 +325,17 @@ const services = [
     margin: 0;
   }
 
+  /*
+   * Portfolio frames: a soft resting shadow so they read as media frames.
+   * Not interactive yet (placeholders), so no hover lift or pointer cursor.
+   * When real pieces link somewhere, use a linked Card or add the same
+   * hover/focus/press states as the service cards.
+   */
   .work-feature :global(.placeholder--block),
   .work-item :global(.placeholder--block) {
     max-width: 100%;
     border-radius: var(--radius-sm);
+    box-shadow: 0 18px 36px -24px rgb(17 29 43 / 0.45);
   }
 
   .work-caption {

@@ -195,9 +195,19 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     text-decoration: none;
   }
 
-  .site-header__link:hover,
-  .site-header__link[aria-current='page'] {
+  .site-header__link[aria-current='page'],
+  .site-header__link:active {
     color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-header__link:hover {
+      color: var(--accent);
+    }
+
+    .site-header__link:hover::after {
+      transform: scaleX(1);
+    }
   }
 
   @media (min-width: 60rem) {
@@ -238,12 +248,26 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     }
 
     /* Metallic underline marks the current page */
-    .site-header__link[aria-current='page']::after {
+    /* Underline that draws in on hover and keyboard focus (solid copper) */
+    .site-header__link::after {
       content: '';
       position: absolute;
       inset: auto 0 0;
       height: 2px;
+      background: var(--color-copper);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    .site-header__link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* The current page keeps a polished-copper line */
+    .site-header__link[aria-current='page']::after {
       background: var(--copper-metal-line);
+      transform: none;
     }
   }
 </style>

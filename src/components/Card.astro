@@ -1,24 +1,48 @@
 ---
 /**
- * Content card for service packages, portfolio items and similar content.
- * - href makes the whole card clickable through its title link.
- * - featured adds the metallic copper top edge (use for one card at most).
+ * Content card for services, portfolio items and similar content.
+ * - href makes the whole card clickable through its title link (the title is
+ *   the accessible name; the arrow cue is visual).
+ * - surface sets the card's own tone, e.g. a cream card on a navy section.
+ * - edge adds a polished-copper top edge (the card's small highlight).
+ * - cue shows a label with a directional arrow at the bottom of linked cards.
+ * - featured is kept for compatibility and also adds the copper edge.
  * Slots: "media" (image or video above), default (body), "footer" (actions).
+ *
+ * Linked cards are tangible: a fine border and restrained shadow at rest;
+ * they rise slightly on hover and on keyboard focus, and press down on
+ * click or touch. Hover effects only apply on devices that can hover.
  */
 interface Props {
   title: string;
   eyebrow?: string;
   level?: 2 | 3 | 4;
   href?: string;
+  surface?: 'cream' | 'navy';
+  edge?: boolean;
+  cue?: string;
   featured?: boolean;
   class?: string;
 }
 
-const { title, eyebrow, level = 3, href, featured = false, class: className } = Astro.props;
+const {
+  title,
+  eyebrow,
+  level = 3,
+  href,
+  surface,
+  edge = false,
+  cue,
+  featured = false,
+  class: className,
+} = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
 ---
 
-<article class:list={['card', { 'card--featured': featured, 'card--linked': href }, className]}>
+<article
+  data-tone={surface}
+  class:list={['card', { 'card--edge': edge || featured, 'card--linked': href, 'card--surface': surface }, className]}
+>
   {
     Astro.slots.has('media') && (
       <div class="card__media">
@@ -27,13 +51,21 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     )
   }
   <div class="card__body">
-    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    {eyebrow && <span class="card__eyebrow">{eyebrow}</span>}
     <Heading class="card__title">
       {href ? <a href={href} class="card__link">{title}</a> : title}
     </Heading>
     <div class="card__content">
       <slot />
     </div>
+    {
+      href && cue && (
+        <span class="card__cue" aria-hidden="true">
+          {cue}
+          <span class="card__arrow">→</span>
+        </span>
+      )
+    }
     {
       Astro.slots.has('footer') && (
         <div class="card__footer">
@@ -46,6 +78,7 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
 
 <style>
   .card {
+    --lift: 0px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -55,17 +88,25 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     overflow: hidden;
+    transform: translateY(var(--lift));
     transition:
       border-color var(--duration-base) var(--ease-out),
       box-shadow var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out);
   }
 
-  .card--featured::before {
+  /* Card with its own tone: uses that tone's exact surface colour */
+  .card--surface {
+    background: var(--surface);
+  }
+
+  /* Polished-copper top edge: the card's small highlight */
+  .card--edge::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 3px;
+    z-index: 1;
+    height: 2px;
     background: var(--copper-metal-line);
   }
 
@@ -80,7 +121,16 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: clamp(var(--space-md), 3vw, var(--space-lg));
+    padding: clamp(var(--space-lg), 3.5vw, var(--space-xl));
+  }
+
+  .card__eyebrow {
+    display: block;
+    margin-bottom: var(--space-md);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
   }
 
   .card__title {
@@ -104,21 +154,7 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     content: '';
     position: absolute;
     inset: 0;
-  }
-
-  .card__link:focus-visible {
-    outline: none;
-  }
-
-  .card--linked:has(.card__link:focus-visible) {
-    outline: var(--focus-width) solid var(--focus-ring);
-    outline-offset: var(--focus-offset);
-  }
-
-  .card--linked:hover {
-    border-color: var(--accent);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px);
+    z-index: 2;
   }
 
   .card__content {
@@ -131,11 +167,91 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     margin-bottom: 0;
   }
 
+  /* Directional cue */
+  .card__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: var(--space-lg);
+    color: var(--text);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.02em currentColor;
+  }
+
+  .card__arrow {
+    font-size: 1.35em;
+    line-height: 1;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
   .card__footer {
     position: relative; /* keep actions above the stretched link */
-    z-index: 1;
+    z-index: 3;
     margin-top: var(--space-md);
     padding-top: var(--space-md);
     border-top: 1px solid var(--line);
+  }
+
+  /* ---------- Linked cards: tangible, interactive ---------- */
+  .card--linked {
+    cursor: pointer;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.22),
+      0 12px 24px -14px rgb(0 0 0 / 0.5);
+  }
+
+  .card__link:focus-visible {
+    outline: none;
+  }
+
+  /* Focus: copper ring outside the card (6.2:1 on navy) and the same lift as hover */
+  .card--linked:has(.card__link:focus-visible) {
+    --lift: -4px;
+    outline: 3px solid var(--color-copper);
+    outline-offset: 4px;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.25),
+      0 22px 38px -18px rgb(0 0 0 / 0.65);
+  }
+
+  .card--linked:has(.card__link:focus-visible) .card__arrow {
+    transform: translateX(0.3em);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card--linked:hover {
+      --lift: -4px;
+      box-shadow:
+        0 2px 4px rgb(0 0 0 / 0.25),
+        0 22px 38px -18px rgb(0 0 0 / 0.65);
+    }
+
+    .card--linked:hover .card__arrow {
+      transform: translateX(0.3em);
+    }
+  }
+
+  /* Press (mouse and touch) */
+  .card--linked:active {
+    --lift: -1px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.25),
+      0 6px 12px -8px rgb(0 0 0 / 0.5);
+    transition-duration: var(--duration-fast);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card--linked:hover,
+    .card--linked:active,
+    .card--linked:has(.card__link:focus-visible) {
+      --lift: 0px;
+    }
+
+    .card__arrow {
+      transform: none !important;
+    }
   }
 </style>

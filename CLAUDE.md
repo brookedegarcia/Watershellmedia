@@ -71,7 +71,7 @@ Smooth, polished, reflective copper catching soft studio light: rich warm copper
 ### Typography
 
 - **Display (headlines and section titles): Noto Serif ExtraCondensed**, uppercase. This is the Noto Serif variable font at its narrowest width (`font-stretch: 62.5%`, Google's "ExtraCondensed" instance), self-hosted via `@fontsource-variable/noto-serif@5.3.0` (width + weight variable file). The package's CSS also defines Cyrillic, Greek, Vietnamese and math subsets; browsers download each only if those characters appear (`unicode-range`). Licence: SIL Open Font License 1.1, © The Noto Project Authors. Weight 300 for large headlines, 400 for smaller titles, 500 for the hero headline (`--display-weight`, `--display-weight-small`). Uppercase is applied with `text-transform`; keep the source text in normal case for screen readers and search engines. Do not substitute another display face.
-- **Body, navigation, buttons, captions and labels: Didact Gothic** (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold.
+- **Body, navigation, buttons, captions and labels: Didact Gothic** (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold. **Exception (owner request):** button labels and card cues are thickened with a fine stroke in the text colour (`-webkit-text-stroke: 0.025em currentColor`, 0.02em for cues) to read as a clean semibold without the browser's faux bold or a second typeface. Use it only for these interactive labels.
 - `.caption`: the quiet, muted, letter-spaced Didact Gothic label used above headings (like "Font:" in the reference).
 
 ### Tone
@@ -94,13 +94,22 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 | --- | --- |
 | `Section` | Full-width section with tone (`navy`, `cream`, `copper`), width (`narrow`, `content`, `wide`) and spacing |
 | `SectionHeading` | Eyebrow, title, optional copper rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
-| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>` |
-| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable; `featured` adds a metallic edge (one card per group at most) |
+| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>`. Primary buttons are raised (cream top highlight, navy bottom edge, soft shadow): hover lifts 2px and deepens the shadow, press moves down 1px and compresses it, focus shows a 3px ring in the surface's text colour |
+| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable (the title is the accessible link); `surface="cream"` gives a cream card on a navy section; `edge` adds a polished-copper top edge; `cue` adds a label with a directional arrow. Linked cards have a fine border and restrained shadow, rise 4px on hover and keyboard focus (copper focus ring), and press down on click or tap |
 | `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 60rem; without JS the menu stays visible |
 | `SiteFooter` | Footer with navigation and placeholder contact details |
 | `Wordmark` | **Placeholder** typeset logo until logo files arrive |
 | `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), exact-navy overlay (≥90% behind the headline), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
+
+**Interaction and depth rules (owner decision):**
+
+- Clickable elements look clickable: raised primary buttons, lifting cards with an arrow cue, underlines that draw in on navigation links. Decorative and static elements stay flat (portfolio placeholder frames get only a soft resting shadow and no hover, because they are not links yet).
+- Hover effects live inside `@media (hover: hover) and (pointer: fine)` so touch devices never get stuck in a hover state; `:active` gives press feedback on mouse and touch.
+- Every interactive element has an obvious keyboard focus state.
+- Under `prefers-reduced-motion`, nothing lifts or slides; shadow and colour feedback remain.
+- Depth is restrained: small radii (2–4px), soft shadows, no glows or oversized shadows. Static text sections stay clean.
+- Overlays must never block clicks: the hero's controls strip is `pointer-events: none` with only its controls clickable.
 
 **Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`.
 
@@ -114,12 +123,12 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in polished metallic copper (`.metal-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." (with a real space between the lines for screen readers). **Approved supporting copy:** "Social media management and content creation that takes work off your plate and helps your business stand out." Solid copper "Book a Discovery Call" button. Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.5:1 for the metallic text's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop. Scroll cue targets `#value`.
 2. **Value proposition** (cream, `#value`). **Approved heading:** "You run the business. We'll bring it to life online." A short intro, then three points, one each for convenience, strategy and creativity, as large display terms with one short line each; polished-copper rule under the heading.
-3. **Services overview** (navy, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, in three spacious columns separated by polished-copper hairlines. Makes clear that clients choose their level of support. The link to the Services page is a labelled placeholder until that page exists.
+3. **Services overview** (navy, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked cream cards (`Card` with `surface="cream"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. Until the Services page exists, the cards link to `SERVICES_DETAILS_HREF` (`/#services-details`), a clearly labelled placeholder note under the cards; change that one constant when the page is built.
 4. **Portfolio preview** (cream, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Labelled placeholders only ("not yet supplied") until real work is supplied. Never add invented clients, results, testimonials or case studies, never imply placeholders are real projects, and never use stock imagery that could be mistaken for the owner's work.
 5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin polished-copper frame, plus the founder story. No approved founder story exists in the project yet, so placeholders stay until the owner supplies the story (first-person voice) and portrait.
 6. **Final CTA** (solid copper band with polished-copper edges, `#book-a-call`). **Approved heading:** "Let's bring your business to life." Navy text, navy "Book a Discovery Call" button with cream text.
 
-**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the value-proposition intro and the three points ("Time back", "A clear plan", "Content that stands out", with their lines); the services heading "Choose your level of support", its intro and the three area descriptions; the final CTA intro; the hero's secondary link label "Explore services". The hero caption is just "Watershell Media".
+**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the value-proposition intro and the three points ("Time back", "A clear plan", "Content that stands out", with their lines); the services heading "Choose your level of support", its intro, the three area descriptions and the card cue "Service details"; the final CTA intro; the hero's secondary link label "Explore services". The hero caption is just "Watershell Media".
 
 **Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` in `src/data/navigation.ts`. It is currently the **placeholder** `/#book-a-call`. Change that one constant when the questionnaire and booking flow exist.
 

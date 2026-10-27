@@ -316,8 +316,19 @@ const focusStyle = media
     display: none;
   }
 
-  .hero__toggle:hover {
-    border-color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    .hero__toggle:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  .hero__toggle:active {
+    transform: translateY(1px);
+  }
+
+  .hero__toggle:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
   }
 
   /* Pause icon (two bars) / play icon (triangle) */
@@ -376,12 +387,22 @@ const focusStyle = media
       background: none;
     }
 
+    /*
+     * The controls strip spans the hero's width over the content, so it must
+     * not catch clicks meant for the CTA buttons: only the controls
+     * themselves receive pointer events.
+     */
     .hero__controls {
       position: absolute;
       right: 0;
       bottom: 0;
       left: 0;
       padding-bottom: var(--space-lg);
+      pointer-events: none;
+    }
+
+    .hero__controls > * {
+      pointer-events: auto;
     }
 
     .hero__scroll {

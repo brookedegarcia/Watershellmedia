@@ -19,6 +19,14 @@ export interface NavItem {
  */
 export const DISCOVERY_CALL_HREF = '/#book-a-call';
 
+/**
+ * PLACEHOLDER destination for the three service cards on the homepage.
+ * Points to a clearly labelled note under the cards ("Services page coming
+ * soon") until the Services page exists. Then change it to the page route,
+ * e.g. '/services/' (or per-service anchors such as '/services/#strategy').
+ */
+export const SERVICES_DETAILS_HREF = '/#services-details';
+
 export const primaryNav: NavItem[] = [
   { label: 'Services', href: '/#services' }, // future: /services/
   { label: 'About', href: '/#about' }, // future: /about/
