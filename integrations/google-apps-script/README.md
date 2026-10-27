@@ -104,6 +104,18 @@ Set `PUBLIC_INQUIRY_ENDPOINT` to the web app URL ending in `/exec` (step 2).
 `npm run build` prints `[discovery-call] Not live yet: …` while the value is
 missing or is not an `https://` URL.
 
+The URL is public (it ends up in the page) but stays out of the repository,
+like every other environment value: `.env` is gitignored, and the deployed
+site gets it from the Cloudflare Pages setting at build time.
+
+**How the website reads the reply:** the form POSTs JSON as `text/plain`, so
+the browser sends no CORS preflight. Apps Script answers with a redirect to
+`script.googleusercontent.com`, which the browser follows to fetch the JSON.
+The form shows the confirmation and calendar only when that JSON says
+`"ok": true`. Anything else keeps the visitor on the review step with their
+answers, ready to retry: `ok: false`, an HTML page, an error status, a
+blocked or failed connection, or no reply within 20 seconds.
+
 ## 4. The booking calendar (already set up)
 
 The 30-minute appointment schedule (with Google Meet) is embedded on the

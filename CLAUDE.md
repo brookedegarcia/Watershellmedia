@@ -28,7 +28,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Hero video | Self-hosted, muted, looping, `playsinline`, still image first, MP4 (+ optional WebM), optional phone crop, target under ~5 MB per file (Cloudflare Pages caps files at 25 MB). Built into `Hero` (`media` prop) | Player built; footage pending |
 | Portfolio video | YouTube/Vimeo with a click-to-load facade, or Bunny Stream | Planned; provider undecided |
 | Questionnaire | Custom multi-step form at `/discovery-call/` with conditional questions and a progress indicator, then a direct handoff to booking | Built (Step 4) |
-| Form backend | Google Apps Script web app → "Website Inquiries" tab of the owner's *Client Inquiries & Lead Tracker* workbook + email notification (`integrations/google-apps-script/`) | Script written and mapped to the workbook headers; **not deployed**. `PUBLIC_INQUIRY_ENDPOINT` |
+| Form backend | Google Apps Script web app → "Website Inquiries" tab of the owner's *Client Inquiries & Lead Tracker* workbook + email notification (`integrations/google-apps-script/`) | Deployed and tested by the owner. The site reads its `/exec` URL from `PUBLIC_INQUIRY_ENDPOINT` (local `.env`, Cloudflare Pages environment variable; never committed) |
 | Booking | Google Calendar appointment schedule (owner's Google Workspace), embedded in an iframe on the questionnaire's confirmation step; URL in `src/data/booking.ts` | Done (embed supplied by the owner) |
 | SEO | `robots.txt` blocks crawlers before launch; pages can opt into `noindex` via `BaseLayout` | Switch to allow + sitemap at launch |
 
@@ -167,7 +167,8 @@ No "How We Work" section (owner decision); the discovery-call questionnaire will
 - **Behaviour:** one step visible at a time; progress "Step n of 7" with steps remaining; Back/Continue; per-step validation with an error summary and the first invalid field focused; focus moves to each step's heading; answers to hidden conditional questions are not sent; answers are kept in `sessionStorage` during the visit and cleared after a successful send. On send failure, a clear error appears, answers are kept, and the visitor can retry. Honeypot field `website_hp`.
 - **Server contract:** POST `text/plain` JSON; reply `{ ok: true }` or `{ ok: false, error: "invalid" | "rate_limited" | "server" }`. Allowed values in `Code.gs` must match `src/data/inquiry.ts`.
 - **Workbook:** the script writes only to Website Inquiries, finding columns by header text and filling only its own columns (Inquiry ID `WSM-yyyyMMdd-XXXX`, Submission Date, the answers, Inquiry Status `New`); Discovery Call Date and Notes are the owner's. It never writes to Lead Pipeline or Dashboard. Keep `EMAIL_PATTERN` in `Code.gs` and `emailPattern` in the page identical.
-- **Before launch:** deploy the script, set both variables, test end to end, add Cloudflare Turnstile, and publish the privacy policy (replace the placeholder on the review step).
+- **Response handling:** `fetch` follows Apps Script's 302 from `/exec` to `script.googleusercontent.com` (no preflight, no cookies). Success is only the body's `ok: true`; any other body, an HTML page, a non-2xx status, a network or CORS failure, or a 20 s timeout keeps the visitor on review with their answers.
+- **Before launch:** set `PUBLIC_INQUIRY_ENDPOINT` in Cloudflare Pages, test end to end, add Cloudflare Turnstile, and publish the privacy policy (replace the placeholder on the review step).
 
 ## Accessibility requirements (WCAG 2.2 AA)
 
@@ -220,7 +221,7 @@ npm test         # check + build; run before every push
 2. Logo files (SVG preferred), favicon, social sharing image.
 3. Hero video and still image: one overhead or high-angle subject with dark surroundings, 10–20 s loop, 16:9 for desktop plus a 9:16 phone crop, under ~5 MB per file. Also the portfolio video hosting provider.
 4. Google Workspace plan tier, which decides the available appointment-schedule features.
-5. Discovery-call questionnaire backend: deploy the Apps Script, set `PUBLIC_INQUIRY_ENDPOINT`, test end to end (including a test booking in the embedded calendar), and add Turnstile (see `integrations/google-apps-script/README.md`).
+5. Discovery-call questionnaire: the backend is deployed. Still to do: set `PUBLIC_INQUIRY_ENDPOINT` in Cloudflare Pages when the project exists, test end to end from a private preview (including a test booking in the embedded calendar), and add Turnstile (see `integrations/google-apps-script/README.md`).
 6. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 7. Privacy policy and any legal pages.
 8. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.

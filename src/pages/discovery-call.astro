@@ -736,18 +736,30 @@ const stepCount = inquirySteps.length;
         setSubmitting(true);
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 20000);
+        // Messages for failures the backend reports; anything else (network,
+        // CORS, timeout) gets a generic message below.
+        class SubmitError extends Error {}
         try {
-          // text/plain avoids a CORS preflight, which Apps Script can't answer.
+          // Apps Script specifics:
+          // - text/plain is a "simple" request, so there is no CORS preflight
+          //   (Apps Script can't answer OPTIONS).
+          // - /exec answers with a 302 to script.googleusercontent.com, which
+          //   serves the JSON with Access-Control-Allow-Origin: *. fetch follows
+          //   it; no cookies are sent (credentials: 'omit').
+          // - Apps Script always replies 200, even for errors, so success is
+          //   only ever the body's { ok: true }.
           const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload),
+            redirect: 'follow',
+            credentials: 'omit',
             signal: controller.signal,
           });
-          const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-          if (!response.ok || !result?.ok) {
+          const result = (await response.json().catch(() => null)) as { ok?: unknown; error?: unknown } | null;
+          if (!response.ok || result?.ok !== true) {
             const reason = result?.error;
-            throw new Error(
+            throw new SubmitError(
               reason === 'rate_limited'
                 ? 'You just sent an inquiry. Please wait a minute before trying again.'
                 : reason === 'invalid'
@@ -764,9 +776,9 @@ const stepCount = inquirySteps.length;
           const detail =
             error instanceof DOMException && error.name === 'AbortError'
               ? 'The connection timed out.'
-              : error instanceof Error && error.message !== 'Failed to fetch'
+              : error instanceof SubmitError
                 ? error.message
-                : 'The connection failed.';
+                : 'The connection failed.'; // browser network/CORS errors, worded differently per browser
           showSubmitError(
             `${detail} Nothing has been lost: your answers are still here. Please check your connection and select "Submit answers" to try again.`,
           );
