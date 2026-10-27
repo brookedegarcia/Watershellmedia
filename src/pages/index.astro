@@ -1,12 +1,20 @@
 ---
 // Homepage.
-// Approved by the owner: hero headline "Your business, brought to life."
-// (two lines) and the hero supporting copy.
+// Approved by the owner (keep word for word): the hero headline
+// "Your business, brought to life." (two lines), the hero supporting copy,
+// the "Book a Discovery Call" CTA label, the value-proposition heading
+// "You run the business. We'll bring it to life online.", the three service
+// area names, and the final CTA heading "Let's bring your business to life."
 // Copy marked DRAFT below was written for review and needs owner approval.
 //
+// Positioning: lead with done-for-you social media management (we take the
+// work off the owner's plate), supported by strategic, compelling content.
+// Clients choose their level of support; do not push every visitor toward
+// full service or the highest-priced package.
+//
 // Brand rule: sections alternate exact navy and exact cream, with one solid
-// copper call-to-action band. Polished metallic copper is used for the emphasised headline
-// line, key dividers and the portrait frame only.
+// copper call-to-action band. Polished metallic copper is used for the
+// emphasised headline line, a few dividers and the portrait frame only.
 import Button from '../components/Button.astro';
 import Hero from '../components/Hero.astro';
 import Placeholder from '../components/Placeholder.astro';
@@ -15,44 +23,48 @@ import { primaryCta } from '../data/navigation';
 import PageLayout from '../layouts/PageLayout.astro';
 
 const heroSupport =
-  'From showcasing your products to capturing the experiences and stories behind them, we create content that helps people discover and connect with your business.';
+  'Social media management and content creation that takes work off your plate and helps your business stand out.';
 
-// DRAFT: service descriptions. General definitions only; no deliverables or prices.
-const services = [
+// DRAFT: value points. One each for convenience, strategy and creativity.
+const values = [
   {
-    step: 'Plan',
-    title: 'Social media strategy',
-    text: 'Deciding what to say, who it is for and where it belongs. Strategy sets the direction: your audience, the platforms that suit your business and a content plan built around your goals.',
+    term: 'Time back',
+    text: 'Planning, creating and posting stop competing with running your business. You stay in the loop without doing the work.',
   },
   {
-    step: 'Create',
-    title: 'Content creation',
-    text: 'Producing the photos, videos and posts themselves. Content creation captures your products, services, spaces and the people behind them, ready to share.',
+    term: 'A clear plan',
+    text: 'Every post has a purpose, shaped around who you want to reach and what you want them to do next.',
   },
   {
-    step: 'Manage',
-    title: 'Social media management',
-    text: 'Running your accounts from week to week. Management keeps your posting consistent and your profiles current, so your social presence stays active without taking over your schedule.',
+    term: 'Content that stands out',
+    text: 'Photos and video that show your products, spaces and people the way you see them at their best.',
   },
 ];
 
-// DRAFT: what the content showcases.
-const showcases = [
-  { term: 'Products', text: 'Shown in detail and in use, so people understand what they are buying.' },
-  { term: 'Services', text: 'Explained through the work itself, so people can picture working with you.' },
-  { term: 'Spaces', text: 'Captured the way they feel in person, so people want to visit.' },
-  { term: 'Experiences', text: 'Shared as they happen, from the first impression to the final moment.' },
-  { term: 'People', text: 'The faces and stories behind your business, which give people a reason to connect.' },
+// Service area names approved; DRAFT descriptions (no deliverables or prices).
+const services = [
+  {
+    title: 'Strategy & Planning',
+    text: 'A clear direction for what to post, where and why, built around your audience and goals.',
+  },
+  {
+    title: 'Content Creation',
+    text: 'Photos, video and posts that capture your products, services, spaces and the people behind them.',
+  },
+  {
+    title: 'Social Media Management',
+    text: 'Your accounts handled from week to week, so your social media stays active and consistent without you.',
+  },
 ];
 ---
 
 <PageLayout title="Watershell Media | Social Media Management and Content Creation" description={heroSupport}>
-  <!-- 1. Hero (navy over full-width video). Approved headline and supporting copy. -->
-  <Hero labelledby="hero-title" scrollTarget="#services">
+  <!-- 1. Hero (navy over full-width video). Approved headline, supporting copy and CTA. -->
+  <Hero labelledby="hero-title" scrollTarget="#value">
     <div class="hero-copy">
-      <p class="caption">Watershell Media · Social media management and content creation</p>
+      <p class="caption">Watershell Media</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-title__line">Your business,</span>
+        <span class="hero-title__line">Your business,</span>{' '}
         <span class="hero-title__line metal-text">brought to life.</span>
       </h1>
       <p class="hero-lead">{heroSupport}</p>
@@ -63,16 +75,39 @@ const showcases = [
     </div>
   </Hero>
 
-  <!-- 2. Services overview (cream; DRAFT copy) -->
-  <Section tone="cream" id="services" labelledby="services-title">
+  <!-- 2. Value proposition (cream). Approved heading; DRAFT intro and points. -->
+  <Section tone="cream" id="value" labelledby="value-title">
+    <div class="value-head">
+      <p class="caption">Why Watershell Media</p>
+      <h2 id="value-title" class="section-title">You run the business. We'll bring it to life online.</h2>
+      <span class="copper-rule" aria-hidden="true"></span>
+      <p class="muted value-head__intro">
+        Consistent, good-looking social media takes time most owners do not have. Hand it to a professional and get back
+        to the work only you can do.
+      </p>
+    </div>
+
+    <dl class="value-list">
+      {
+        values.map((item) => (
+          <div class="value-list__row">
+            <dt class="display">{item.term}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Section>
+
+  <!-- 3. Services overview (navy). Approved area names; DRAFT heading, intro and descriptions. -->
+  <Section tone="navy" id="services" labelledby="services-title">
     <div class="split-head">
       <div>
         <p class="caption">Services</p>
-        <h2 id="services-title" class="section-title">Plan it, create it, share it</h2>
+        <h2 id="services-title" class="section-title">Choose your level of support</h2>
       </div>
       <p class="split-head__intro">
-        Strategy, content creation and management are three different jobs. Here is what each one covers, so you can
-        see where your business needs support.
+        Hand over one area or all three. Start with a plan, add content, or let us run your social media for you.
       </p>
     </div>
 
@@ -80,9 +115,7 @@ const showcases = [
       {
         services.map((service, i) => (
           <li class="services__item">
-            <p class="caption">
-              0{i + 1} — {service.step}
-            </p>
+            <p class="caption">0{i + 1}</p>
             <h3>{service.title}</h3>
             <p class="muted">{service.text}</p>
           </li>
@@ -91,12 +124,12 @@ const showcases = [
     </ol>
 
     <p class="section-note">
-      <Placeholder label="link to the Services page with the four service packages" />
+      <Placeholder label="link to the Services page (services and packages), added when that page is built" />
     </p>
   </Section>
 
-  <!-- 3. Portfolio preview (navy; placeholders only, never invented work) -->
-  <Section tone="navy" id="portfolio" labelledby="portfolio-title" width="wide">
+  <!-- 4. Portfolio preview (cream). Placeholders only; never invented work. -->
+  <Section tone="cream" id="portfolio" labelledby="portfolio-title" width="wide">
     <div class="split-head">
       <div>
         <p class="caption">Portfolio</p>
@@ -106,7 +139,7 @@ const showcases = [
     </div>
 
     <figure class="work-feature">
-      <Placeholder block ratio="16 / 9" label="featured piece: wide video or photograph, 16:9" />
+      <Placeholder block ratio="16 / 9" label="featured piece: wide video or photograph, 16:9 (not yet supplied)" />
       <figcaption class="work-caption">
         <Placeholder label="featured project title and type of content" />
       </figcaption>
@@ -118,7 +151,7 @@ const showcases = [
           [1, 2, 3].map((n) => (
             <li>
               <figure class="work-item">
-                <Placeholder block ratio="9 / 16" label={`piece ${n}: vertical video, 9:16`} />
+                <Placeholder block ratio="9 / 16" label={`portfolio piece ${n}: vertical video, 9:16 (not yet supplied)`} />
                 <figcaption class="work-caption">
                   <Placeholder label="project title" />
                 </figcaption>
@@ -130,31 +163,7 @@ const showcases = [
     </div>
   </Section>
 
-  <!-- 4. Why Watershell Media (cream; DRAFT copy) -->
-  <Section tone="cream" id="why" labelledby="why-title">
-    <div class="why-head">
-      <p class="caption">Why Watershell Media</p>
-      <h2 id="why-title" class="section-title">Content with a reason behind it</h2>
-      <span class="copper-rule" aria-hidden="true"></span>
-      <p class="muted why-head__intro">
-        Every post starts with a plan: what you want people to notice, and who you want to reach. Then it is created to
-        show that clearly, whether it is a product on the shelf or the team behind the counter.
-      </p>
-    </div>
-
-    <dl class="showcase">
-      {
-        showcases.map((item) => (
-          <div class="showcase__row">
-            <dt class="display">{item.term}</dt>
-            <dd>{item.text}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Section>
-
-  <!-- 5. About Brooke (navy; awaiting the approved founder story and portrait) -->
+  <!-- 5. About Brooke (navy). No approved founder story in the project yet: placeholders only. -->
   <Section tone="navy" id="about" labelledby="about-title">
     <div class="about">
       <div class="about__portrait copper-surface">
@@ -169,16 +178,15 @@ const showcases = [
   </Section>
 
   <!--
-    6. Final call to action (solid copper band; DRAFT copy).
+    6. Final call to action (solid copper band). Approved heading; DRAFT intro.
     Also the placeholder destination for every "Book a Discovery Call" button.
   -->
   <Section tone="copper" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
     <div class="cta">
       <p class="caption">Discovery call</p>
-      <h2 id="cta-title" class="section-title cta__title">Let's talk about your business</h2>
+      <h2 id="cta-title" class="section-title cta__title">Let's bring your business to life.</h2>
       <p class="cta__intro">
-        A discovery call is a conversation about your business, your goals and where social media fits in. It is the
-        first step to working together.
+        Tell us about your business and where you want help. We'll talk through the level of support that fits.
       </p>
       <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
       <p class="cta__note">
@@ -376,49 +384,49 @@ const showcases = [
     }
   }
 
-  /* ---------- Why ---------- */
-  .why-head {
-    max-width: 44rem;
+  /* ---------- Value proposition ---------- */
+  .value-head {
+    max-width: 48rem;
     margin-bottom: var(--space-2xl);
   }
 
-  .why-head .section-title {
+  .value-head .section-title {
     margin-bottom: var(--space-md);
   }
 
-  .why-head__intro {
+  .value-head__intro {
     margin: 0;
     font-size: var(--text-lg);
     line-height: var(--leading-snug);
   }
 
-  .showcase {
+  .value-list {
     margin: 0;
   }
 
-  .showcase__row {
+  .value-list__row {
     display: grid;
     gap: var(--space-2xs) var(--space-xl);
     padding-block: var(--space-md);
     border-top: 1px solid var(--line);
   }
 
-  .showcase__row:last-child {
+  .value-list__row:last-child {
     border-bottom: 1px solid var(--line);
   }
 
-  .showcase dt {
-    font-size: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  .value-list dt {
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
   }
 
-  .showcase dd {
+  .value-list dd {
     margin: 0;
     max-width: 30rem;
     color: var(--text-muted);
   }
 
   @media (min-width: 52rem) {
-    .showcase__row {
+    .value-list__row {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       align-items: center;
     }
