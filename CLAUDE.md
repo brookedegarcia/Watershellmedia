@@ -41,11 +41,11 @@ Guidance for Claude Code (and any developer) working in this repository.
 | `--color-navy` | `#111D2B` | Primary (deep navy) |
 | `--color-cream` | `#FBF3DA` | Warm cream |
 | `--color-copper` | `#BD9468` | Copper |
-| `--copper-foil` | crinkled foil texture | Copper foil surfaces (decorative only; use via `.copper-surface`) |
-| `--copper-foil-line` | crinkled foil texture | Copper foil for 1–3px rules and edges (decorative only) |
-| `--copper-foil-text` | crinkled foil texture | Copper foil for large display text only (via `.foil-text`) |
+| `--copper-metal` | polished metal gradient | Metallic copper for selected frames and small surfaces (via `.copper-surface`) |
+| `--copper-metal-line` | polished metal gradient | Metallic copper for selected 1–3px rules and edges |
+| `--copper-metal-text` | polished metal gradient | Metallic copper for large display text only (via `.metal-text`) |
 
-**Strict brand colour rule (owner decision):** section backgrounds use only exact navy `#111D2B`, exact cream `#FBF3DA`, or solid copper `#BD9468` (the call-to-action band). No other navy, blue-black or tinted section colours, and no vignettes or atmospheric overlays that change the navy. Overlays on footage use the exact navy at varying opacity. Secondary text and dividers are mixes of the brand colours (below). Buttons use solid copper, navy or cream; the foil is never a button background.
+**Strict brand colour rule (owner decision):** section backgrounds use only exact navy `#111D2B`, exact cream `#FBF3DA`, or solid copper `#BD9468` (the call-to-action band). No other navy, blue-black or tinted section colours, and no vignettes or atmospheric overlays that change the navy. Overlays on footage use the exact navy at varying opacity. Secondary text and dividers are mixes of the brand colours (below). Buttons use solid copper, navy or cream; metallic copper is never a button background.
 
 Supporting colours (all contrast-checked): `--color-cream-muted` #CCC8B7 (80% cream + 20% navy; secondary text on navy, 10.14:1), `--color-slate` #40484E (80% navy + 20% cream; secondary text on cream, 8.40:1), `--color-navy-line` #343D45 and `--color-cream-line` #D8D3C0 (dividers; 85/15 mixes). Legacy tokens kept only for the design-system preview and cards, never as section backgrounds: `--color-navy-raised` #1A2A3D, `--color-paper` #FFFBEF, `--color-copper-light` #D4B089, `--color-copper-deep` #7E5A38.
 
@@ -54,18 +54,18 @@ Contrast (WCAG 2.2):
 - Navy on cream / cream on navy: about **15:1**. Passes for all text.
 - Copper on navy: about **6.2:1**. Passes for all text.
 - Copper on cream: about **2.5:1**. **Fails, even for large text.** Never use copper for text, form borders or meaningful icons on cream. On cream it is decorative only.
-- **Metallic copper is decorative**, with one exception: large display text via `.foil-text`, whose lifted text-foil variant is verified at 4.1:1 on navy at its darkest point. Never use foil for body text, behind text, or as text on cream. Text and buttons otherwise use the solid colours.
+- **Metallic copper is decorative**, with one exception: large display text via `.metal-text`, whose darkest stop (#C46A35) is 4.42:1 on navy. Never use metallic copper for body text, behind text, or as text on cream. Text and buttons otherwise use the solid colours.
 
-### Metallic copper (foil)
+### Metallic copper (approved finish: smooth, polished)
 
-Modelled on fine, irregular, crinkled copper foil (the owner's reference): small varied highlights, burnt-orange midtones, deep reddish-brown shadows. Not broad folds, not a flat gradient. Restrained use only.
+Smooth, polished, reflective copper catching soft studio light: rich warm copper, burnt-orange highlights, deeper reddish-brown shadows and soft, elongated reflections. **No** wrinkles, crinkles, foil texture, rocky texture or noisy grain (the earlier crinkled-foil finish was rejected by the owner), and not a flat orange gradient. Restrained and intentional.
 
-- The crinkle is real texture: an SVG lighting filter (fractal noise lit by a distant light, mapped to a copper colour ramp) stored as data URIs in `--texture-copper-foil` and `--texture-copper-foil-line`.
-- `--copper-foil`: broad light and shadow pools over the fine crinkle. Apply with `.copper-surface`. Use for small decorative areas and frames (the About portrait frame).
-- `--copper-foil-line`: for 1–3px rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, CTA band edges, featured card edge, current nav item, footer edge). Shadows are lifted so thin lines stay continuous on navy.
-- `--copper-foil-text` with `.foil-text`: the same crinkle and copper ramp for **large display text only** (the hero's "BROUGHT TO LIFE."). Its darkest stop is lifted to #BD6633, which is 4.1:1 on navy, so it meets the 3:1 large-text minimum. Falls back to solid copper where `background-clip: text` is unsupported and to the system text colour in forced-colours mode. Never use it for body text or on cream (copper fails on cream).
-- Raw metal colours (`--metal-umber`, `--metal-copper`, `--metal-burnt`, `--metal-spec`) are for building the effect only, not for text or UI.
-- Warm materials and light in the **photography** should provide most of the copper on the page; foil is an accent.
+- Built from layered CSS gradients over a fixed metal ramp: `--metal-shadow` #7A3518, `--metal-deep` #9C4A22, `--metal-body` #B8622F, `--metal-burnt` #D9803F, `--metal-glow` #EFA868, `--metal-spec` #FBDCB6. These are for building the effect only, not for text or UI colours.
+- `--copper-metal`: one broad, elongated reflection with soft studio light from the upper left. Apply with `.copper-surface`. Use for selected frames (the About portrait frame) and small decorative areas.
+- `--copper-metal-line`: a single soft reflection along the line, for a few selected rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, CTA band edges, featured card edge, current nav item, footer edge).
+- `--copper-metal-text` with `.metal-text`: polished lettering lit from above, with a darker reflected band and one elongated diagonal glint, for the emphasised line of a **large display headline only** ("BROUGHT TO LIFE."). Darkest stop #C46A35 is 4.42:1 on navy; verified ≥3.5:1 even over pure-white footage under the hero overlay. Falls back to solid copper where `background-clip: text` is unsupported and to the system text colour in forced-colours mode. Never use on cream or for body text.
+- **Solid copper `#BD9468`** for buttons and other interactive elements, where a predictable background matters.
+- Warm materials and light in the **photography** should provide most of the copper on the page; metallic copper is an accent. Do not overuse it.
 - No animated shine. The metal is static.
 
 ### Typography
@@ -78,7 +78,7 @@ Modelled on fine, irregular, crinkled copper foil (the owner's reference): small
 
 Dark, cinematic, editorial, refined: a boutique creative studio, not a social media agency template. The final voice comes from the owner's copy.
 
-**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep copper foil to thin rules, small accents and the portrait frame, and use motion only where it adds meaning.
+**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep metallic copper to the emphasised headline line, a few thin rules and selected frames, and use motion only where it adds meaning.
 
 ## Design system (Step 2)
 
@@ -86,7 +86,7 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 
 **Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
 
-**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.foil-text`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
+**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.metal-text`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
 
 **Components** (`src/components/`):
 
@@ -110,12 +110,12 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 `src/pages/index.astro`, sections in order (tones alternate for an editorial rhythm):
 
-1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in copper foil (`.foil-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.3:1 for the foil's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Approved supporting copy, solid copper "Book a Discovery Call" button. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop.
-2. **Services overview** (cream, `#services`): three spacious text columns (plan, create, manage) separated by foil hairlines.
+1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in polished metallic copper (`.metal-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.5:1 for the metallic text's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Approved supporting copy, solid copper "Book a Discovery Call" button. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop.
+2. **Services overview** (cream, `#services`): three spacious text columns (plan, create, manage) separated by polished-copper hairlines.
 3. **Portfolio preview** (navy, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Placeholders only until real work is supplied. Never add invented clients, results, testimonials or case studies, or stock imagery that could be mistaken for the owner's work.
-4. **Why Watershell Media** (cream, `#why`): PRODUCTS, SERVICES, SPACES, EXPERIENCES, PEOPLE as large display words, each with one short line; foil rule under the heading.
-5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin copper-foil frame, plus the founder story. Placeholders until the owner supplies the approved story (first-person voice) and portrait.
-6. **Final CTA** (solid copper band with foil edges, `#book-a-call`): navy text, navy button with cream text.
+4. **Why Watershell Media** (cream, `#why`): PRODUCTS, SERVICES, SPACES, EXPERIENCES, PEOPLE as large display words, each with one short line; polished-copper rule under the heading.
+5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin polished-copper frame, plus the founder story. Placeholders until the owner supplies the approved story (first-person voice) and portrait.
+6. **Final CTA** (solid copper band with polished-copper edges, `#book-a-call`): navy text, navy button with cream text.
 
 **Draft copy awaiting owner approval** (marked `DRAFT` in the source): the hero caption "Watershell Media · Social media management and content creation"; the services overview heading, intro and three descriptions; the Why Watershell Media heading, intro and five showcase lines; the final CTA heading and intro; the hero's secondary button label "Explore services".
 

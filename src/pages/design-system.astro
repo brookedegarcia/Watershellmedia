@@ -103,9 +103,9 @@ const tones = [
       <li class="swatch">
         <span class="swatch__chip copper-surface"></span>
         <span class="swatch__name">Metallic copper</span>
-        <code>crinkled foil texture</code>
-        <code class="muted">--copper-foil</code>
-        <span class="swatch__use muted">Decorative only. See the metallic copper section below. Never for text.</span>
+        <code>polished metal gradient</code>
+        <code class="muted">--copper-metal</code>
+        <span class="swatch__use muted">Selected accents only. See the metallic copper section below.</span>
       </li>
     </ul>
 
@@ -152,26 +152,54 @@ const tones = [
   <Section tone="navy" id="metallic" labelledby="metal-title">
     <SectionHeading eyebrow="Accent" title="Metallic copper" id="metal-title" rule>
       <p>
-        Fine, irregular, crinkled copper foil: small varied highlights, burnt-orange midtones and deep reddish-brown shadows. It is decorative only.
-        Text and buttons keep the solid copper colors so they stay readable.
+        Smooth, polished copper catching soft studio light: burnt-orange highlights, deeper reddish-brown shadows and
+        soft, elongated reflections. Used sparingly for selected accents. Buttons and other interactive elements use
+        solid copper.
       </p>
     </SectionHeading>
 
-    <h3>Surfaces</h3>
-    <p class="muted">For small decorative areas and frames, such as the portrait frame. Never place text on it.</p>
+    <h3>Metallic and solid copper</h3>
+    <p class="muted">
+      Metallic copper is for selected accents. Solid copper (#BD9468) is for buttons and anything people interact with,
+      where a predictable background matters.
+    </p>
+    <div class="metal-pair">
+      <figure class="metal-demo" data-tone="navy">
+        <div class="metal-panel copper-surface" />
+        <figcaption>Metallic copper · <code>.copper-surface</code></figcaption>
+      </figure>
+      <figure class="metal-demo" data-tone="navy">
+        <div class="metal-panel metal-solid" />
+        <figcaption>Solid copper · <code>--color-copper</code> · buttons and interactive elements</figcaption>
+      </figure>
+    </div>
+
+    <h3>Headline lettering</h3>
+    <p class="muted">For the emphasised line of a large display headline only, on navy. Darkest point 4.42:1 on navy.</p>
+    <figure class="metal-demo metal-demo--single" data-tone="navy">
+      <p class="metal-headline display" aria-hidden="true">
+        <span>Your business,</span>
+        <span class="metal-text">brought to life.</span>
+      </p>
+      <figcaption><code>.metal-text</code></figcaption>
+    </figure>
+
+    <h3>Frame</h3>
     <div class="metal-pair">
       {
         (['navy', 'cream'] as const).map((tone) => (
           <figure class="metal-demo" data-tone={tone}>
-            <div class="metal-panel copper-surface" />
-            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>.copper-surface</code></figcaption>
+            <div class="metal-frame copper-surface">
+              <div />
+            </div>
+            <figcaption>Portrait frame on {tone}</figcaption>
           </figure>
         ))
       }
     </div>
 
     <h3>Lines and edges, as used on the site</h3>
-    <p class="muted">A line version with lifted shadows keeps 1–3px lines continuous on navy.</p>
+    <p class="muted">A single soft reflection along each line. Its darkest tone stays warm copper, so thin lines remain visible on navy.</p>
     <div class="metal-pair">
       {
         (['navy', 'cream'] as const).map((tone) => (
@@ -192,7 +220,7 @@ const tones = [
               <span class="metal-label">Footer edge (1px, full width)</span>
               <span class="metal-hairline" aria-hidden="true" />
             </div>
-            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>--copper-foil-line</code></figcaption>
+            <figcaption>On {tone === 'navy' ? 'navy' : 'cream'} · <code>--copper-metal-line</code></figcaption>
           </figure>
         ))
       }
@@ -500,6 +528,38 @@ const tones = [
     border-radius: var(--radius-md);
   }
 
+  .metal-demo--single {
+    margin-bottom: var(--space-xl);
+  }
+
+  .metal-solid {
+    background: var(--color-copper);
+  }
+
+  .metal-headline {
+    margin: 0;
+    font-size: clamp(2.5rem, 1.2rem + 5vw, 5.5rem);
+    font-weight: 500;
+    line-height: 0.92;
+  }
+
+  .metal-headline span {
+    display: block;
+  }
+
+  .metal-frame {
+    width: min(100%, 12rem);
+    aspect-ratio: 4 / 5;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .metal-frame div {
+    height: 100%;
+    border-radius: 1px;
+    background: var(--surface);
+  }
+
   .metal-panel--short {
     height: 6rem;
   }
@@ -539,7 +599,7 @@ const tones = [
     position: absolute;
     inset: auto 0 0;
     height: 2px;
-    background: var(--copper-foil-line);
+    background: var(--copper-metal-line);
   }
 
   .metal-card {
@@ -556,12 +616,12 @@ const tones = [
     position: absolute;
     inset: 0 0 auto;
     height: 3px;
-    background: var(--copper-foil-line);
+    background: var(--copper-metal-line);
   }
 
   .metal-hairline {
     height: 1px;
-    background: var(--copper-foil-line);
+    background: var(--copper-metal-line);
   }
 
 
