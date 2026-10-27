@@ -6,9 +6,10 @@
 // codespace, signed in to GitHub, can open the preview. Nothing here sets a
 // port to public, deploys the site or touches a domain.
 //
-// PUBLIC_INQUIRY_ENDPOINT (the Apps Script /exec URL) comes from a
-// Codespaces secret, so it never goes into the repository. Without it the
-// questionnaire runs in "development preview" mode and sends nothing.
+// PUBLIC_INQUIRY_ENDPOINT (the Apps Script /exec URL) and
+// PUBLIC_TURNSTILE_SITE_KEY come from Codespaces secrets, so they never go
+// into the repository. Without the endpoint the questionnaire runs in
+// "development preview" mode and sends nothing.
 {
   "name": "Watershell Media preview",
 
@@ -20,6 +21,9 @@
   "secrets": {
     "PUBLIC_INQUIRY_ENDPOINT": {
       "description": "Google Apps Script web app URL ending in /exec, used by the discovery-call questionnaire."
+    },
+    "PUBLIC_TURNSTILE_SITE_KEY": {
+      "description": "Cloudflare Turnstile site key (public). The secret key belongs only in the Apps Script's Script properties."
     }
   },
 

@@ -12,6 +12,9 @@
 //   Google Apps Script web app that saves answers to a Google Sheet and
 //   emails the owner (integrations/google-apps-script). When it is missing,
 //   the page says plainly that answers are not sent (development preview).
+// - PUBLIC_TURNSTILE_SITE_KEY (build time, public): Cloudflare Turnstile site
+//   key. The widget's token is sent with the answers and verified by the
+//   Apps Script with the secret key (never in this repository or the page).
 // - The booking URL lives in src/data/booking.ts.
 import Button from '../components/Button.astro';
 import FormField from '../components/FormField.astro';
@@ -24,10 +27,17 @@ import PageLayout from '../layouts/PageLayout.astro';
 const isHttps = (url: string) => /^https:\/\/\S+$/.test(url);
 const endpoint = (import.meta.env.PUBLIC_INQUIRY_ENDPOINT ?? '').trim();
 const endpointReady = isHttps(endpoint);
+const turnstileSiteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '').trim();
+const turnstileReady = /^[0-9A-Za-z_-]+$/.test(turnstileSiteKey);
 
 if (import.meta.env.PROD && !endpointReady) {
   console.warn(
     '[discovery-call] Not live yet: PUBLIC_INQUIRY_ENDPOINT missing. Answers will not be sent; the page shows development-preview notices.',
+  );
+}
+if (import.meta.env.PROD && endpointReady && !turnstileReady) {
+  console.warn(
+    '[discovery-call] PUBLIC_TURNSTILE_SITE_KEY missing: submissions carry no Turnstile token, so an inquiry service that requires verification will reject them.',
   );
 }
 
@@ -49,6 +59,7 @@ const stepCount = inquirySteps.length;
         class="inquiry__form"
         novalidate
         data-endpoint={endpointReady ? endpoint : ''}
+        data-turnstile-sitekey={endpointReady && turnstileReady ? turnstileSiteKey : ''}
         data-step-count={stepCount}
       >
         <!-- Progress (question steps only) -->
@@ -251,6 +262,16 @@ const stepCount = inquirySteps.length;
             Your answers are sent to Watershell Media and used only to prepare for your discovery call.
             <Placeholder label="link to the privacy policy" />
           </p>
+          <!-- Cloudflare Turnstile: usually invisible; shows a check only if Cloudflare needs one -->
+          <div class="turnstile" data-turnstile></div>
+          {
+            endpointReady && !turnstileReady && (
+              <p class="notice" data-turnstile-notice>
+                <strong>Development preview:</strong> spam protection isn't set up, so submissions carry no verification
+                token. Set <code>PUBLIC_TURNSTILE_SITE_KEY</code> before the inquiry service starts requiring verification.
+              </p>
+            )
+          }
           {
             !endpointReady && (
               <p class="notice" data-dev-notice>
@@ -350,7 +371,7 @@ const stepCount = inquirySteps.length;
         const data: Data = {};
         const fd = new FormData(form);
         for (const [key, value] of fd.entries()) {
-          if (key === 'website_hp') continue;
+          if (key === 'website_hp' || key === 'cf-turnstile-response') continue;
           const text = String(value).trim();
           if (key === 'goals') {
             (data.goals ??= [] as string[]);
@@ -623,6 +644,89 @@ const stepCount = inquirySteps.length;
         bookingFrame.src = bookingFrame.dataset.src!;
       };
 
+      // ---------- Turnstile (spam protection) ----------
+      // Loaded only when the review step opens. The token is single-use and
+      // expires after 300 s, so the widget refreshes it automatically and is
+      // reset after every send attempt. The Apps Script verifies it with
+      // Cloudflare; this page never sees the secret key.
+      type TurnstileApi = {
+        render: (el: HTMLElement, options: Record<string, unknown>) => string;
+        reset: (id: string) => void;
+      };
+      const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      const siteKey = form.dataset.turnstileSitekey ?? '';
+      const turnstileBox = form.querySelector<HTMLElement>('[data-turnstile]')!;
+      const TOKEN_WAIT_MS = 15000;
+      let turnstileToken = '';
+      let turnstileWidget: string | undefined;
+      let turnstileScript: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+      let tokenWaiters: ((token: string) => void)[] = [];
+
+      const settleToken = (token: string) => {
+        turnstileToken = token;
+        if (token) tokenWaiters.splice(0).forEach((resolve) => resolve(token));
+      };
+
+      const renderTurnstile = () => {
+        const api = turnstileApi();
+        if (!api || turnstileWidget !== undefined) return;
+        turnstileWidget = api.render(turnstileBox, {
+          sitekey: siteKey,
+          action: 'discovery_call', // must match TURNSTILE_ACTION in Code.gs
+          appearance: 'interaction-only',
+          theme: 'light',
+          size: turnstileBox.clientWidth < 300 ? 'compact' : 'normal',
+          'response-field': false, // keep the token out of the form and the saved draft
+          'refresh-expired': 'auto',
+          callback: (token: string) => settleToken(token),
+          'expired-callback': () => settleToken(''),
+          'error-callback': () => settleToken(''),
+        });
+      };
+
+      const loadTurnstile = () => {
+        if (!siteKey || !endpoint) return;
+        if (turnstileScript === 'ready') return renderTurnstile();
+        if (turnstileScript !== 'idle') return;
+        turnstileScript = 'loading';
+        (window as unknown as Record<string, unknown>).onWatershellTurnstile = () => {
+          turnstileScript = 'ready';
+          renderTurnstile();
+        };
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onWatershellTurnstile';
+        script.async = true;
+        script.onerror = () => {
+          turnstileScript = 'failed';
+          tokenWaiters.splice(0).forEach((resolve) => resolve(''));
+        };
+        document.head.append(script);
+      };
+
+      /** The current token, waiting briefly for the widget if needed; '' if none. */
+      const getTurnstileToken = (): Promise<string> => {
+        if (turnstileToken) return Promise.resolve(turnstileToken);
+        if (turnstileScript === 'failed') return Promise.resolve('');
+        loadTurnstile();
+        return new Promise((resolve) => {
+          const timer = window.setTimeout(() => {
+            tokenWaiters = tokenWaiters.filter((waiter) => waiter !== done);
+            resolve('');
+          }, TOKEN_WAIT_MS);
+          const done = (token: string) => {
+            window.clearTimeout(timer);
+            resolve(token);
+          };
+          tokenWaiters.push(done);
+        });
+      };
+
+      const resetTurnstile = () => {
+        turnstileToken = '';
+        const api = turnstileApi();
+        if (api && turnstileWidget !== undefined) api.reset(turnstileWidget);
+      };
+
       const show = (id: string, { focus = true } = {}) => {
         current = id;
         steps.forEach((s) => (s.hidden = s.dataset.step !== id));
@@ -644,7 +748,10 @@ const stepCount = inquirySteps.length;
           else if (editingFromReview) nextBtn.textContent = 'Back to review';
           else nextBtn.textContent = 'Continue';
         }
-        if (id === 'review') renderReview();
+        if (id === 'review') {
+          renderReview();
+          loadTurnstile();
+        }
         if (id === 'done') loadBooking();
         // The confirmation step widens the panel so the scheduler has room.
         form.closest('.inquiry-page')?.classList.toggle('is-booking', id === 'done');
@@ -681,6 +788,9 @@ const stepCount = inquirySteps.length;
       };
 
       // ---------- Submission ----------
+      // Owner-approved wording.
+      const VERIFICATION_MESSAGE = "We couldn't verify this submission. Please try again.";
+
       const setSubmitting = (value: boolean) => {
         submitting = value;
         nextBtn.disabled = value;
@@ -711,7 +821,7 @@ const stepCount = inquirySteps.length;
         }
 
         const data = getData();
-        const payload = {
+        const payload: Record<string, unknown> = {
           ...data,
           source,
           page: location.pathname,
@@ -734,12 +844,20 @@ const stepCount = inquirySteps.length;
         }
 
         setSubmitting(true);
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 20000);
         // Messages for failures the backend reports; anything else (network,
         // CORS, timeout) gets a generic message below.
         class SubmitError extends Error {}
+        // Turnstile could not produce a token, or the backend rejected it.
+        class VerificationError extends Error {}
+        let timeout = 0;
         try {
+          if (siteKey) {
+            const token = await getTurnstileToken();
+            if (!token) throw new VerificationError();
+            payload.turnstileToken = token;
+          }
+          const controller = new AbortController();
+          timeout = window.setTimeout(() => controller.abort(), 20000);
           // Apps Script specifics:
           // - text/plain is a "simple" request, so there is no CORS preflight
           //   (Apps Script can't answer OPTIONS).
@@ -759,6 +877,7 @@ const stepCount = inquirySteps.length;
           const result = (await response.json().catch(() => null)) as { ok?: unknown; error?: unknown } | null;
           if (!response.ok || result?.ok !== true) {
             const reason = result?.error;
+            if (reason === 'verification') throw new VerificationError();
             throw new SubmitError(
               reason === 'rate_limited'
                 ? 'You just sent an inquiry. Please wait a minute before trying again.'
@@ -773,6 +892,11 @@ const stepCount = inquirySteps.length;
           show('done');
         } catch (error) {
           setSubmitting(false);
+          if (error instanceof VerificationError) {
+            showSubmitError(VERIFICATION_MESSAGE);
+            status.textContent = VERIFICATION_MESSAGE;
+            return;
+          }
           const detail =
             error instanceof DOMException && error.name === 'AbortError'
               ? 'The connection timed out.'
@@ -785,6 +909,8 @@ const stepCount = inquirySteps.length;
           status.textContent = 'Your answers could not be sent. They are still here; please try again.';
         } finally {
           window.clearTimeout(timeout);
+          // Tokens are single-use: any retry needs a fresh one.
+          if (siteKey) resetTurnstile();
         }
       };
 
@@ -1249,6 +1375,16 @@ const stepCount = inquirySteps.length;
 
   .booking__fallback a {
     color: var(--text);
+  }
+
+  /* ---------- Turnstile ---------- */
+  /* Cloudflare's widget, unstyled; it only takes space when it shows a check */
+  .turnstile {
+    max-width: 100%;
+  }
+
+  .turnstile:not(:empty) {
+    margin-top: var(--space-sm);
   }
 
   /* ---------- Notices ---------- */

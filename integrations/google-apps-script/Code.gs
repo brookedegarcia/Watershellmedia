@@ -10,10 +10,13 @@
  * - Validates every field on the server: required fields, types, lengths
  *   and allowed values. Unknown fields are ignored.
  * - Drops honeypot submissions silently and rate-limits repeat senders.
+ * - Requires a Cloudflare Turnstile token and verifies it with Cloudflare
+ *   (Siteverify) before anything is saved or emailed. See verifyTurnstile_.
  * - Guards against spreadsheet formula injection.
  * - Adds one row to the "Website Inquiries" tab of the Client Inquiries &
  *   Lead Tracker workbook, then emails the owner.
- * - Replies { ok: true } or { ok: false, error: "<code>" }.
+ * - Replies { ok: true } or { ok: false, error: "<code>" }, where <code> is
+ *   "invalid", "rate_limited", "verification" or "server".
  *
  * Writing to the sheet (see writeInquiry_):
  * - Columns are found by their header text, not position, so reordering or
@@ -32,6 +35,11 @@
  *   from the workbook's own Extensions > Apps Script menu.
  * - SHEET_NAME (optional): defaults to "Website Inquiries".
  * - INITIAL_STATUS (optional): defaults to "New".
+ * - TURNSTILE_SECRET_KEY (required): the Turnstile widget's secret key.
+ * - ALLOWED_HOSTNAMES (required): comma-separated website hostnames the
+ *   widget may be used on, e.g. "watershellmedia.co" or the exact Codespaces
+ *   preview hostname. Compared with the hostname Cloudflare reports.
+ * Without the last two, every submission is rejected (fail closed).
  *
  * Keep the allowed values below in sync with src/data/inquiry.ts.
  */
@@ -119,6 +127,11 @@ var EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0
 var MAX_BODY = 20000;
 var RATE_LIMIT_SECONDS = 60;
 
+// Turnstile: must match the widget's `action` in src/pages/discovery-call.astro.
+var TURNSTILE_ACTION = 'discovery_call';
+var SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+var MAX_TOKEN_LENGTH = 2048; // Cloudflare's documented maximum
+
 /** Health check: open the /exec URL in a browser to confirm the deployment. */
 function doGet() {
   return json_({ ok: true, service: 'watershell-inquiry' });
@@ -144,10 +157,18 @@ function doPost(e) {
     if (!result.ok) return json_({ ok: false, error: 'invalid', fields: result.fields });
     var data = result.data;
 
+    // Cheap checks first, so junk never costs a call to Cloudflare.
+    var token = typeof input.turnstileToken === 'string' ? input.turnstileToken : '';
+    if (!token || token.length > MAX_TOKEN_LENGTH) return json_({ ok: false, error: 'verification' });
+
     // Rate limit by email address (Apps Script cannot see the visitor's IP).
     var cache = CacheService.getScriptCache();
     var rateKey = 'rate:' + Utilities.base64EncodeWebSafe(data.email.toLowerCase());
     if (cache.get(rateKey)) return json_({ ok: false, error: 'rate_limited' });
+
+    // Nothing is saved or emailed unless Cloudflare confirms the token.
+    var verdict = verifyTurnstile_(token);
+    if (verdict !== 'ok') return json_({ ok: false, error: verdict });
 
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -224,6 +245,64 @@ function validate_(input) {
   data.source = SUPPORT_OPTIONS.hasOwnProperty(source) ? 'Package button: ' + SUPPORT_OPTIONS[source] : 'Website';
 
   return bad.length ? { ok: false, fields: unique_(bad) } : { ok: true, data: data };
+}
+
+// ---------- Turnstile ----------
+
+/**
+ * Verifies a Turnstile token with Cloudflare's Siteverify API. Returns 'ok',
+ * 'verification' (token rejected or Cloudflare unreachable) or 'server'
+ * (this script is missing its configuration). Fails closed in every case.
+ *
+ * Only Cloudflare's own response is trusted: success, the action the widget
+ * was rendered with, and the hostname the widget was solved on. Nothing the
+ * browser sends (such as the page address) is used for this decision.
+ * Tokens are single-use and expire after 300 seconds; Siteverify rejects
+ * reused or expired ones ("timeout-or-duplicate").
+ */
+function verifyTurnstile_(token) {
+  var props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty('TURNSTILE_SECRET_KEY');
+  var allowed = (props.getProperty('ALLOWED_HOSTNAMES') || '')
+    .split(',')
+    .map(function (h) { return h.trim().toLowerCase(); })
+    .filter(function (h) { return h; });
+  if (!secret || !allowed.length) {
+    console.error('Turnstile is not configured: set TURNSTILE_SECRET_KEY and ALLOWED_HOSTNAMES.');
+    return 'server';
+  }
+
+  var outcome;
+  try {
+    var response = UrlFetchApp.fetch(SITEVERIFY_URL, {
+      method: 'post',
+      payload: { secret: secret, response: token, idempotency_key: Utilities.getUuid() },
+      muteHttpExceptions: true,
+    });
+    if (response.getResponseCode() !== 200) {
+      console.error('Siteverify HTTP ' + response.getResponseCode());
+      return 'verification';
+    }
+    outcome = JSON.parse(response.getContentText());
+  } catch (error) {
+    console.error('Siteverify request failed: ' + error);
+    return 'verification';
+  }
+
+  if (!outcome || outcome.success !== true) {
+    console.error('Turnstile rejected: ' + JSON.stringify((outcome && outcome['error-codes']) || []));
+    return 'verification';
+  }
+  if (outcome.action !== TURNSTILE_ACTION) {
+    console.error('Turnstile action mismatch: ' + outcome.action);
+    return 'verification';
+  }
+  var hostname = String(outcome.hostname || '').toLowerCase();
+  if (allowed.indexOf(hostname) === -1) {
+    console.error('Turnstile hostname not allowed: ' + hostname);
+    return 'verification';
+  }
+  return 'ok';
 }
 
 // ---------- Sheet ----------

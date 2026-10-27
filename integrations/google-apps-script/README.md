@@ -146,6 +146,9 @@ ever create a new schedule, copy the `src` from Google Calendar's
 - **Honeypot:** a hidden `website_hp` field. Submissions that fill it are
   dropped silently.
 - **Rate limit:** one submission per email address per 60 seconds.
+- **Cloudflare Turnstile:** every submission needs a token from the
+  widget, verified with Cloudflare before anything is saved or emailed (see
+  [Spam protection](#spam-protection-cloudflare-turnstile)).
 - **Formula injection:** values starting with `=`, `+`, `-` or `@` are saved
   as text.
 - **Email safety:** every value is HTML-escaped in the email. The subject
@@ -178,18 +181,133 @@ instead.
 - **Total inquiries:** `=COUNTA('Website Inquiries'!A2:A)` (from row 2, so
   the header isn't counted)
 
+## Spam protection: Cloudflare Turnstile
+
+### How it works
+
+1. On the review step the page loads Cloudflare's Turnstile widget (only
+   when `PUBLIC_INQUIRY_ENDPOINT` and `PUBLIC_TURNSTILE_SITE_KEY` are both
+   set). It is invisible for most visitors and shows a check box only when
+   Cloudflare needs one. It produces a one-time token.
+2. The form sends the token with the answers as `turnstileToken`.
+3. The script (`verifyTurnstile_` in `Code.gs`) sends the token and the
+   **secret key** to Cloudflare's Siteverify API. It accepts the inquiry only
+   if Cloudflare's reply says `success: true`, the action is
+   `discovery_call`, and the hostname the widget was solved on is listed in
+   `ALLOWED_HOSTNAMES`. The hostname comes only from Cloudflare's reply,
+   never from anything the browser sends.
+4. Otherwise it replies `{ "ok": false, "error": "verification" }` and
+   nothing is saved or emailed. The visitor sees "We couldn't verify this
+   submission. Please try again.", keeps their answers and can retry (the
+   widget gets a fresh token; each token works once and expires after
+   5 minutes).
+
+The Apps Script URL stays public, but a direct request without a valid
+token is rejected. Missing configuration (`TURNSTILE_SECRET_KEY` or
+`ALLOWED_HOSTNAMES`) rejects every submission (fail closed). Turnstile is
+free; no Cloudflare website, DNS or domain is needed.
+
+### Settings
+
+| Where | Setting | Value |
+| --- | --- | --- |
+| Cloudflare dashboard > Turnstile > **Add widget** | Widget mode | **Managed** |
+| | Hostnames | The exact hostnames the form runs on (see [Codespaces hostname](#when-the-codespaces-hostname-changes)); later `watershellmedia.co` |
+| | Gives you | a **site key** (public) and a **secret key** (private) |
+| GitHub > repository Settings > Secrets and variables > **Codespaces** | `PUBLIC_TURNSTILE_SITE_KEY` | the site key |
+| Apps Script > Project Settings > **Script properties** | `TURNSTILE_SECRET_KEY` | the secret key (only ever here) |
+| | `ALLOWED_HOSTNAMES` | the same hostnames as the widget, comma-separated, e.g. `friendly-space-abc123-4321.app.github.dev` |
+| Cloudflare Pages (later, when the site is hosted) | `PUBLIC_TURNSTILE_SITE_KEY` | the site key |
+
+Never put the secret key in GitHub, a Codespaces secret, `.env` or the
+website: it belongs only in the Apps Script's Script properties.
+
+### Order of operations
+
+The deployed script version decides whether tokens are required. The
+website change is safe on its own: the current script ignores the extra
+token, so the form keeps working until step 5.
+
+1. **Cloudflare:** create the widget (Managed) with your current Codespaces
+   hostname. Copy the site key and the secret key.
+2. **GitHub:** add the Codespaces secret `PUBLIC_TURNSTILE_SITE_KEY`. In the
+   Codespace, run **Rebuild Container** (Command Palette) so the site is
+   rebuilt with the key. The review step no longer shows the "spam
+   protection isn't set up" notice. Submissions now carry a token, and the
+   current script still accepts them.
+3. **Apps Script:** add the Script properties `TURNSTILE_SECRET_KEY` and
+   `ALLOWED_HOSTNAMES`. The deployed version doesn't read them yet, so this
+   changes nothing.
+4. **Apps Script:** replace `Code.gs` with this folder's version and
+   **Save**. Saving does not change the live web app; it keeps running the
+   deployed version.
+5. **⚠ From this step on, tokens are required.** **Deploy > Manage
+   deployments > Edit (pencil) > Version: New version > Deploy.** Approve
+   the new permission ("Connect to an external service", used for
+   Siteverify). The `/exec` URL stays the same.
+6. **Test** in the Codespace:
+   - One real submission: the row and the email arrive, then delete the
+     test row.
+   - One rejection, which sends nothing: set the Codespaces secret
+     `PUBLIC_TURNSTILE_SITE_KEY` to Cloudflare's always-fail test key
+     `2x00000000000000000000AB`, rebuild the container and submit. Expect
+     "We couldn't verify this submission. Please try again." with no row and
+     no email. Then set the real site key back and rebuild.
+   - If anything fails, check **Executions** in Apps Script; the script logs
+     the reason (never the token or the secret).
+
+### When the Codespaces hostname changes
+
+Each new Codespace has a new address, such as
+`https://friendly-space-abc123-4321.app.github.dev/`. Its hostname is that
+address without `https://` and without any path. Before testing in a new
+Codespace:
+
+1. Cloudflare > Turnstile > your widget > **Hostname management**: add the
+   new hostname.
+2. Apps Script > Script properties > `ALLOWED_HOSTNAMES`: add the same
+   hostname (comma-separated). This takes effect immediately; no redeploy.
+3. When you're done with the old Codespace, remove its hostname from both.
+
+Always add exact hostnames. Never add `app.github.dev` itself: that would let
+anyone's Codespace use your widget. Until a new hostname is in both lists,
+submissions from it get the verification message; nothing is saved.
+
+At launch, add `watershellmedia.co` (and `www.watershellmedia.co` if used)
+to both lists and remove the Codespaces hostnames.
+
+### Rollback
+
+- **Stop requiring tokens:** Apps Script > **Deploy > Manage deployments >
+  Edit > Version:** choose the previous version > **Deploy**. Same URL;
+  takes effect immediately. The website needs no change (the previous
+  script ignores tokens).
+- **Remove the widget from the website:** delete the Codespaces secret
+  `PUBLIC_TURNSTILE_SITE_KEY` and rebuild the container. Do this **only
+  after** the rollback above; with the new script deployed, submissions
+  without a token are all rejected.
+- Don't roll back by deleting `TURNSTILE_SECRET_KEY` or `ALLOWED_HOSTNAMES`:
+  the new script then rejects everything (fail closed).
+
+### Limits
+
+- Apps Script can't see the visitor's IP address, so it isn't sent to
+  Siteverify and there is no per-IP limit.
+- Rejected requests still count as Apps Script executions. Requests that
+  carry a token-like value also use a Siteverify call from the daily
+  `UrlFetchApp` quota (about 20,000 a day on a consumer account, 100,000 on
+  Workspace). If spam ever threatens that, the next step is a small
+  Cloudflare proxy in front of the script.
+- Cloudflare processes visitor signals for Turnstile; mention it in the
+  privacy policy.
+
 ## Recommended before public launch
 
-- **Cloudflare Turnstile** (CLAUDE.md requires it): add the widget to the
-  review step, send its token with the answers, and verify it in `doPost`
-  with `UrlFetchApp` against
-  `https://challenges.cloudflare.com/turnstile/v0/siteverify`. Store the
-  secret key as a Script property (`TURNSTILE_SECRET`), never in the repo.
-  Put the public site key in a `PUBLIC_TURNSTILE_SITE_KEY` build variable.
-- **Privacy policy:** publish one and replace the placeholder link on the
-  review step.
+- **Privacy policy:** publish one (mentioning Cloudflare Turnstile) and
+  replace the placeholder link on the review step.
 - **Content Security Policy:** if a CSP is added to `public/_headers`, allow
-  `connect-src https://script.google.com https://script.googleusercontent.com`
-  and `frame-src https://calendar.google.com` (the embedded scheduler).
+  `connect-src https://script.google.com https://script.googleusercontent.com`,
+  `frame-src https://calendar.google.com https://challenges.cloudflare.com`
+  and `script-src https://challenges.cloudflare.com`.
 - **Daily email quota:** consumer Gmail sends about 100 emails a day from
   Apps Script, Workspace about 1,500. That is plenty for inquiries.
