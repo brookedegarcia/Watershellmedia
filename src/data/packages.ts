@@ -6,10 +6,11 @@
  * unpriced ("Quoted on request") until the owner supplies a price.
  *
  * Higher tiers build on lower tiers: each package's first item is
- * "Everything in <previous package>". Items a package already gets through
- * that line (publishing, 3 posts/week, Instagram and Facebook, monthly
- * review call) are not repeated. Wording is shortened for scanning; the
- * scope is unchanged from the owner's brief.
+ * "Everything in <previous package>, plus:". Items a package already gets
+ * through that line are not repeated. Wording is concise per the owner;
+ * operational details (first-hour engagement window, guiding prospects
+ * toward booking, escalating complex sales questions) are explained on
+ * the discovery call rather than listed. Scope is otherwise unchanged.
  */
 
 export interface ServicePackage {
@@ -40,32 +41,30 @@ export const packages: ServicePackage[] = [
     audience: 'Strategy and planning for businesses that create and publish their own content.',
     included: [
       'Initial social media audit',
-      'Monthly strategy and plan',
+      'Monthly social media strategy',
       'Monthly content calendar',
-      'Post concepts, hooks, creative direction',
-      'Script or content outlines, as needed',
-      'Caption writing',
-      'Shot suggestions, recording examples',
-      'Monthly review call: performance and next steps',
+      'Post ideas, concepts, and hooks',
+      'Captions',
+      'Creative direction',
+      'Scripts and content outlines, as needed',
+      'Shot suggestions and recording examples',
+      'Monthly review call',
     ],
     notIncluded: ['Publishing and scheduling', 'Community management'],
-    note: 'You record, edit, and publish.',
+    note: 'You create, edit, and publish the content.',
   },
   {
     id: 'content-studio',
     name: 'Content Studio',
     price: 1000,
     startingAt: true,
-    audience: 'For businesses that supply footage and want editing and publishing handled.',
+    audience: 'For businesses that need content editing and publishing handled for them.',
     included: [
-      'Everything in Blueprint',
-      'Uses your footage',
-      'Recording guidance and examples',
+      'Everything in Content Blueprint, plus:',
       'Video and content editing',
-      'Captions and post preparation',
-      'Publishing and scheduling',
-      '3 posts/week per platform',
+      'Publishing and scheduling: 3 posts/week per platform',
       'Instagram and Facebook',
+      'Recording guidance',
     ],
     notIncluded: ['On-site filming', 'Community management'],
     note: 'You record and supply the footage.',
@@ -75,12 +74,12 @@ export const packages: ServicePackage[] = [
     name: 'Content Production',
     price: 1800,
     startingAt: true,
-    audience: 'For businesses that want footage created and production handled.',
+    audience: 'For businesses that want professional content filmed, edited, and published.',
     included: [
-      'Everything in Studio',
-      '1 half-day on-site filming session/month',
-      'Professional content capture',
-      'Editing and preparation of captured footage',
+      'Everything in Content Studio, plus:',
+      'Monthly on-site filming session (half-day)',
+      'Video content creation',
+      'Editing and publishing of filmed content',
     ],
     notIncluded: ['Community management'],
     note: 'Extra filming sessions: paid add-on.',
@@ -90,17 +89,13 @@ export const packages: ServicePackage[] = [
     name: 'Full Service',
     price: 2500,
     startingAt: true,
-    audience: 'For businesses that want everything handled, from content creation to daily engagement.',
+    audience: 'For businesses that want their social media content and community managed.',
     included: [
-      'Everything in Production',
-      'Community management',
-      'Daily account check-in',
-      'Engagement window in the first hour after each post',
-      'Replies to comments and DMs',
-      'Guiding prospects toward booking or next step',
-      'Complex sales questions escalated to you',
-      'Proactive engagement with relevant accounts',
-      '1 event coverage session/month, up to 2 hours (subject to location and scheduling)',
+      'Everything in Content Production, plus:',
+      'Daily community management',
+      'Comment and DM responses',
+      'External account engagement',
+      'Monthly event coverage (1 session, up to 2 hours, subject to location and scheduling)',
     ],
     notIncluded: [],
     note: 'Extra event coverage: paid add-on.',
