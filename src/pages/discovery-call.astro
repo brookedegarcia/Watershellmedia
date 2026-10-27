@@ -309,491 +309,491 @@ const stepCount = inquirySteps.length;
       </form>
     </div>
   </Section>
-</PageLayout>
 
-<script>
-  import { goalOptions, inquirySteps, supportOptions } from '../data/inquiry';
+  <script>
+    import { goalOptions, inquirySteps, supportOptions } from '../data/inquiry';
 
-  type Data = Record<string, string | string[]>;
+    type Data = Record<string, string | string[]>;
 
-  const form = document.getElementById('inquiry') as HTMLFormElement | null;
+    const form = document.getElementById('inquiry') as HTMLFormElement | null;
 
-  if (form) {
-    const STORAGE_KEY = 'watershell-inquiry-draft';
-    const order = ['welcome', ...inquirySteps.map((s) => s.id), 'done'];
-    const questionSteps: string[] = inquirySteps.map((s) => s.id);
-    const endpoint = form.dataset.endpoint ?? '';
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (form) {
+      const STORAGE_KEY = 'watershell-inquiry-draft';
+      const order = ['welcome', ...inquirySteps.map((s) => s.id), 'done'];
+      const questionSteps: string[] = inquirySteps.map((s) => s.id);
+      const endpoint = form.dataset.endpoint ?? '';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-step]'));
-    const progress = form.querySelector<HTMLElement>('[data-progress]')!;
-    const stepLabel = form.querySelector<HTMLElement>('[data-step-label]')!;
-    const stepsLeft = form.querySelector<HTMLElement>('[data-steps-left]')!;
-    const bar = form.querySelector<HTMLElement>('[data-bar]')!;
-    const status = form.querySelector<HTMLElement>('[data-status]')!;
-    const nav = form.querySelector<HTMLElement>('[data-nav]')!;
-    const backBtn = form.querySelector<HTMLButtonElement>('[data-back]')!;
-    const nextBtn = form.querySelector<HTMLButtonElement>('[data-next]')!;
-    const review = form.querySelector<HTMLElement>('[data-review]')!;
-    const submitError = form.querySelector<HTMLElement>('[data-submit-error]')!;
-    const unsentNotice = form.querySelector<HTMLElement>('[data-unsent-notice]')!;
-    const honeypot = form.querySelector<HTMLInputElement>('[name="website_hp"]')!;
+      const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-step]'));
+      const progress = form.querySelector<HTMLElement>('[data-progress]')!;
+      const stepLabel = form.querySelector<HTMLElement>('[data-step-label]')!;
+      const stepsLeft = form.querySelector<HTMLElement>('[data-steps-left]')!;
+      const bar = form.querySelector<HTMLElement>('[data-bar]')!;
+      const status = form.querySelector<HTMLElement>('[data-status]')!;
+      const nav = form.querySelector<HTMLElement>('[data-nav]')!;
+      const backBtn = form.querySelector<HTMLButtonElement>('[data-back]')!;
+      const nextBtn = form.querySelector<HTMLButtonElement>('[data-next]')!;
+      const review = form.querySelector<HTMLElement>('[data-review]')!;
+      const submitError = form.querySelector<HTMLElement>('[data-submit-error]')!;
+      const unsentNotice = form.querySelector<HTMLElement>('[data-unsent-notice]')!;
+      const honeypot = form.querySelector<HTMLInputElement>('[name="website_hp"]')!;
 
-    let current = 'welcome';
-    let editingFromReview = false;
-    let submitting = false;
-    let startedAt = 0;
-    const source = new URLSearchParams(location.search).get('package') ?? '';
+      let current = 'welcome';
+      let editingFromReview = false;
+      let submitting = false;
+      let startedAt = 0;
+      const source = new URLSearchParams(location.search).get('package') ?? '';
 
-    // ---------- Data ----------
-    const getData = (): Data => {
-      const data: Data = {};
-      const fd = new FormData(form);
-      for (const [key, value] of fd.entries()) {
-        if (key === 'website_hp') continue;
-        const text = String(value).trim();
-        if (key === 'goals') {
-          (data.goals ??= [] as string[]);
-          (data.goals as string[]).push(text);
-        } else {
-          data[key] = text;
-        }
-      }
-      data.goals ??= [];
-      return data;
-    };
-
-    const saveDraft = () => {
-      try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(getData()));
-      } catch {
-        /* storage unavailable: the form still works */
-      }
-    };
-
-    const restoreDraft = (): boolean => {
-      let saved: Data | null = null;
-      try {
-        saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-      } catch {
-        saved = null;
-      }
-      if (!saved) return false;
-      for (const [key, value] of Object.entries(saved)) {
-        const controls = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${key}"]`);
-        controls.forEach((control) => {
-          if (control instanceof HTMLInputElement && (control.type === 'radio' || control.type === 'checkbox')) {
-            control.checked = Array.isArray(value) ? value.includes(control.value) : control.value === value;
-          } else if (typeof value === 'string') {
-            control.value = value;
+      // ---------- Data ----------
+      const getData = (): Data => {
+        const data: Data = {};
+        const fd = new FormData(form);
+        for (const [key, value] of fd.entries()) {
+          if (key === 'website_hp') continue;
+          const text = String(value).trim();
+          if (key === 'goals') {
+            (data.goals ??= [] as string[]);
+            (data.goals as string[]).push(text);
+          } else {
+            data[key] = text;
           }
-        });
-      }
-      return true;
-    };
-
-    const clearDraft = () => {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        /* ignore */
-      }
-    };
-
-    // ---------- Conditional questions ----------
-    const updateConditionals = () => {
-      form.querySelectorAll<HTMLElement>('[data-when]').forEach((block) => {
-        const rule = block.dataset.when ?? '';
-        let show = false;
-        if (rule.includes('=')) {
-          const [name, value] = rule.split('=');
-          show = !!form.querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]:checked`);
-        } else if (rule.includes(':')) {
-          const [name, value] = rule.split(':');
-          show = !!form.querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]:checked`);
         }
-        block.hidden = !show;
-        // Answers to hidden questions are kept on screen but not sent.
-        block.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((control) => {
-          control.disabled = !show;
-        });
-      });
-    };
-
-    // ---------- Validation ----------
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    const normaliseUrl = (value: string): string | null => {
-      if (!value) return '';
-      const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-      try {
-        const url = new URL(withScheme);
-        return url.hostname.includes('.') ? url.href : null;
-      } catch {
-        return null;
-      }
-    };
-
-    const setFieldError = (control: HTMLElement, message: string) => {
-      const field = control.closest<HTMLElement>('[data-field], [data-group]');
-      const error = field?.querySelector<HTMLElement>('[data-error]');
-      if (error) {
-        error.textContent = message;
-        error.hidden = !message;
-      }
-      const targets = field?.matches('[data-group]')
-        ? Array.from(field.querySelectorAll<HTMLInputElement>('input'))
-        : [control];
-      targets.forEach((t) => (message ? t.setAttribute('aria-invalid', 'true') : t.removeAttribute('aria-invalid')));
-    };
-
-    const validateStep = (id: string): HTMLElement[] => {
-      const step = form.querySelector<HTMLElement>(`[data-step="${id}"]`)!;
-      const invalid: HTMLElement[] = [];
-
-      step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.field__input').forEach((control) => {
-        if (control.closest('[hidden]')) return;
-        const value = control.value.trim();
-        let message = '';
-        if (control.required && !value) {
-          message = 'Please fill in this field.';
-        } else if (control.dataset.kind === 'email' && value && !emailPattern.test(value)) {
-          message = 'Please enter a valid email address, like name@example.com.';
-        } else if (control.dataset.kind === 'url' && value) {
-          const url = normaliseUrl(value);
-          if (url === null) message = 'Please enter a valid web address, like instagram.com/yourbusiness.';
-          else control.value = url;
-        }
-        setFieldError(control, message);
-        if (message) invalid.push(control);
-      });
-
-      step.querySelectorAll<HTMLFieldSetElement>('[data-group]').forEach((group) => {
-        const inputs = Array.from(group.querySelectorAll<HTMLInputElement>('input'));
-        const checked = inputs.filter((i) => i.checked).length;
-        const needsOne = inputs.some((i) => i.required) || group.dataset.min === '1';
-        const message = needsOne && checked === 0 ? (inputs[0].type === 'checkbox' ? 'Please choose at least one.' : 'Please choose an option.') : '';
-        setFieldError(inputs[0], message);
-        if (message) invalid.push(inputs[0]);
-      });
-
-      const summary = step.querySelector<HTMLElement>('[data-step-error]');
-      if (summary) {
-        summary.textContent = invalid.length
-          ? invalid.length === 1
-            ? 'Please check the highlighted answer before continuing.'
-            : `Please check the ${invalid.length} highlighted answers before continuing.`
-          : '';
-        summary.hidden = !invalid.length;
-      }
-      return invalid;
-    };
-
-    // ---------- Review ----------
-    const labelFor = (options: { value: string; label: string }[], value: string) =>
-      options.find((o) => o.value === value)?.label ?? value;
-
-    const renderReview = () => {
-      const d = getData();
-      const goals = (d.goals as string[]).map((g) => labelFor(goalOptions, g));
-      const groups: { step: string; title: string; rows: [string, string][] }[] = [
-        {
-          step: 'contact',
-          title: 'Contact information',
-          rows: [
-            ['Full name', d.fullName as string],
-            ['Email address', d.email as string],
-            ['Phone number', d.phone as string],
-            ['Business name', d.businessName as string],
-          ],
-        },
-        {
-          step: 'business',
-          title: 'Your business and online presence',
-          rows: [
-            ['What your business does', d.businessDescription as string],
-            ['Website', d.website as string],
-            ['Instagram', d.instagram as string],
-            ['Facebook', d.facebook as string],
-            ['Other profiles', d.otherProfiles as string],
-          ],
-        },
-        {
-          step: 'history',
-          title: 'Social media support so far',
-          rows: [
-            ['Hired someone before', d.hiredBefore === 'yes' ? 'Yes' : d.hiredBefore === 'no' ? 'No' : ''],
-            ...((d.hiredBefore === 'yes'
-              ? [
-                  ['What worked well', d.workedWell as string],
-                  ['What should be different', d.differentThisTime as string],
-                ]
-              : []) as [string, string][]),
-          ],
-        },
-        {
-          step: 'goals',
-          title: 'Goals and challenges',
-          rows: [
-            ['Goals', goals.join(', ')],
-            ...((goals.includes('Other') ? [['Other goal', d.goalOther as string]] : []) as [string, string][]),
-            ['Biggest challenge', d.challenge as string],
-          ],
-        },
-        {
-          step: 'support',
-          title: 'Type of support',
-          rows: [['Interested in', labelFor(supportOptions, d.supportType as string)]],
-        },
-        {
-          step: 'details',
-          title: 'Anything else',
-          rows: [['Notes for the call', d.additionalInfo as string]],
-        },
-      ];
-
-      review.replaceChildren();
-      for (const group of groups) {
-        const section = document.createElement('div');
-        section.className = 'review__group';
-        const head = document.createElement('div');
-        head.className = 'review__head';
-        const h3 = document.createElement('h3');
-        h3.className = 'review__title';
-        h3.textContent = group.title;
-        const edit = document.createElement('button');
-        edit.type = 'button';
-        edit.className = 'review__edit';
-        edit.dataset.edit = group.step;
-        edit.innerHTML = 'Edit<span class="visually-hidden"></span>';
-        edit.querySelector('span')!.textContent = ` ${group.title.toLowerCase()}`;
-        head.append(h3, edit);
-        const dl = document.createElement('dl');
-        dl.className = 'review__list';
-        for (const [label, value] of group.rows) {
-          const row = document.createElement('div');
-          row.className = 'review__row';
-          const dt = document.createElement('dt');
-          dt.textContent = label;
-          const dd = document.createElement('dd');
-          dd.textContent = value || 'Not provided';
-          if (!value) dd.className = 'review__empty';
-          row.append(dt, dd);
-          dl.append(row);
-        }
-        section.append(head, dl);
-        review.append(section);
-      }
-    };
-
-    // ---------- Step display ----------
-    const focusHeading = (id: string) => {
-      const heading = form.querySelector<HTMLElement>(`[data-step="${id}"] [tabindex="-1"]`);
-      heading?.focus({ preventScroll: true });
-      const panel = form.closest('.inquiry') ?? form;
-      panel.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
-    };
-
-    const show = (id: string, { focus = true } = {}) => {
-      current = id;
-      steps.forEach((s) => (s.hidden = s.dataset.step !== id));
-      const index = questionSteps.indexOf(id);
-      const isQuestion = index >= 0;
-
-      progress.hidden = !isQuestion;
-      nav.hidden = !isQuestion;
-      if (isQuestion) {
-        const total = questionSteps.length;
-        const left = total - (index + 1);
-        stepLabel.textContent = `Step ${index + 1} of ${total}`;
-        stepsLeft.textContent = left === 0 ? 'Last step' : `${left} ${left === 1 ? 'step' : 'steps'} remaining`;
-        bar.style.width = `${((index + 1) / total) * 100}%`;
-        status.textContent = `Step ${index + 1} of ${total}: ${inquirySteps[index].title}. ${stepsLeft.textContent}.`;
-
-        backBtn.hidden = false;
-        if (id === 'review') nextBtn.textContent = submitting ? 'Sending…' : 'Submit answers';
-        else if (editingFromReview) nextBtn.textContent = 'Back to review';
-        else nextBtn.textContent = 'Continue';
-      }
-      if (id === 'review') renderReview();
-      if (focus) focusHeading(id);
-    };
-
-    const goNext = async () => {
-      if (current === 'review') {
-        await submit();
-        return;
-      }
-      const invalid = validateStep(current);
-      if (invalid.length) {
-        invalid[0].focus();
-        status.textContent = form.querySelector<HTMLElement>(`[data-step="${current}"] [data-step-error]`)?.textContent ?? '';
-        return;
-      }
-      saveDraft();
-      if (editingFromReview) {
-        editingFromReview = false;
-        show('review');
-        return;
-      }
-      show(order[order.indexOf(current) + 1]);
-    };
-
-    const goBack = () => {
-      if (editingFromReview) {
-        editingFromReview = false;
-        show('review');
-        return;
-      }
-      show(order[order.indexOf(current) - 1]);
-    };
-
-    // ---------- Submission ----------
-    const setSubmitting = (value: boolean) => {
-      submitting = value;
-      nextBtn.disabled = value;
-      backBtn.disabled = value;
-      nextBtn.textContent = value ? 'Sending…' : 'Submit answers';
-      form.setAttribute('aria-busy', String(value));
-    };
-
-    const showSubmitError = (message: string) => {
-      submitError.textContent = message;
-      submitError.hidden = false;
-      submitError.focus?.();
-    };
-
-    const submit = async () => {
-      if (submitting) return;
-      submitError.hidden = true;
-
-      // Re-check every step before sending.
-      for (const id of questionSteps.slice(0, -1)) {
-        const invalid = validateStep(id);
-        if (invalid.length) {
-          editingFromReview = true;
-          show(id);
-          invalid[0].focus();
-          return;
-        }
-      }
-
-      const data = getData();
-      const payload = {
-        ...data,
-        source,
-        page: location.pathname,
-        submittedAt: new Date().toISOString(),
-        elapsedSeconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null,
-        website_hp: honeypot.value,
+        data.goals ??= [];
+        return data;
       };
 
-      // Bot filled the hidden field: do not send, but don't tell the bot.
-      if (honeypot.value) {
-        show('done');
-        return;
-      }
-
-      // Development preview: nothing is sent. Say so plainly; keep the answers.
-      if (!endpoint) {
-        unsentNotice.hidden = false;
-        show('done');
-        return;
-      }
-
-      setSubmitting(true);
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 20000);
-      try {
-        // text/plain avoids a CORS preflight, which Apps Script can't answer.
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          signal: controller.signal,
-        });
-        const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-        if (!response.ok || !result?.ok) {
-          const reason = result?.error;
-          throw new Error(
-            reason === 'rate_limited'
-              ? 'You just sent an inquiry. Please wait a minute before trying again.'
-              : reason === 'invalid'
-                ? 'Some answers could not be accepted. Please check them and try again.'
-                : 'Your answers could not be sent.',
-          );
+      const saveDraft = () => {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(getData()));
+        } catch {
+          /* storage unavailable: the form still works */
         }
-        clearDraft();
-        unsentNotice.hidden = true;
-        setSubmitting(false);
-        show('done');
-      } catch (error) {
-        setSubmitting(false);
-        const detail =
-          error instanceof DOMException && error.name === 'AbortError'
-            ? 'The connection timed out.'
-            : error instanceof Error && error.message !== 'Failed to fetch'
-              ? error.message
-              : 'The connection failed.';
-        showSubmitError(
-          `${detail} Nothing has been lost: your answers are still here. Please check your connection and select "Submit answers" to try again.`,
-        );
-        status.textContent = 'Your answers could not be sent. They are still here; please try again.';
-      } finally {
-        window.clearTimeout(timeout);
+      };
+
+      const restoreDraft = (): boolean => {
+        let saved: Data | null = null;
+        try {
+          saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+        } catch {
+          saved = null;
+        }
+        if (!saved) return false;
+        for (const [key, value] of Object.entries(saved)) {
+          const controls = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${key}"]`);
+          controls.forEach((control) => {
+            if (control instanceof HTMLInputElement && (control.type === 'radio' || control.type === 'checkbox')) {
+              control.checked = Array.isArray(value) ? value.includes(control.value) : control.value === value;
+            } else if (typeof value === 'string') {
+              control.value = value;
+            }
+          });
+        }
+        return true;
+      };
+
+      const clearDraft = () => {
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } catch {
+          /* ignore */
+        }
+      };
+
+      // ---------- Conditional questions ----------
+      const updateConditionals = () => {
+        form.querySelectorAll<HTMLElement>('[data-when]').forEach((block) => {
+          const rule = block.dataset.when ?? '';
+          let show = false;
+          if (rule.includes('=')) {
+            const [name, value] = rule.split('=');
+            show = !!form.querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]:checked`);
+          } else if (rule.includes(':')) {
+            const [name, value] = rule.split(':');
+            show = !!form.querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]:checked`);
+          }
+          block.hidden = !show;
+          // Answers to hidden questions are kept on screen but not sent.
+          block.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((control) => {
+            control.disabled = !show;
+          });
+        });
+      };
+
+      // ---------- Validation ----------
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      const normaliseUrl = (value: string): string | null => {
+        if (!value) return '';
+        const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+        try {
+          const url = new URL(withScheme);
+          return url.hostname.includes('.') ? url.href : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const setFieldError = (control: HTMLElement, message: string) => {
+        const field = control.closest<HTMLElement>('[data-field], [data-group]');
+        const error = field?.querySelector<HTMLElement>('[data-error]');
+        if (error) {
+          error.textContent = message;
+          error.hidden = !message;
+        }
+        const targets = field?.matches('[data-group]')
+          ? Array.from(field.querySelectorAll<HTMLInputElement>('input'))
+          : [control];
+        targets.forEach((t) => (message ? t.setAttribute('aria-invalid', 'true') : t.removeAttribute('aria-invalid')));
+      };
+
+      const validateStep = (id: string): HTMLElement[] => {
+        const step = form.querySelector<HTMLElement>(`[data-step="${id}"]`)!;
+        const invalid: HTMLElement[] = [];
+
+        step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.field__input').forEach((control) => {
+          if (control.closest('[hidden]')) return;
+          const value = control.value.trim();
+          let message = '';
+          if (control.required && !value) {
+            message = 'Please fill in this field.';
+          } else if (control.dataset.kind === 'email' && value && !emailPattern.test(value)) {
+            message = 'Please enter a valid email address, like name@example.com.';
+          } else if (control.dataset.kind === 'url' && value) {
+            const url = normaliseUrl(value);
+            if (url === null) message = 'Please enter a valid web address, like instagram.com/yourbusiness.';
+            else control.value = url;
+          }
+          setFieldError(control, message);
+          if (message) invalid.push(control);
+        });
+
+        step.querySelectorAll<HTMLFieldSetElement>('[data-group]').forEach((group) => {
+          const inputs = Array.from(group.querySelectorAll<HTMLInputElement>('input'));
+          const checked = inputs.filter((i) => i.checked).length;
+          const needsOne = inputs.some((i) => i.required) || group.dataset.min === '1';
+          const message = needsOne && checked === 0 ? (inputs[0].type === 'checkbox' ? 'Please choose at least one.' : 'Please choose an option.') : '';
+          setFieldError(inputs[0], message);
+          if (message) invalid.push(inputs[0]);
+        });
+
+        const summary = step.querySelector<HTMLElement>('[data-step-error]');
+        if (summary) {
+          summary.textContent = invalid.length
+            ? invalid.length === 1
+              ? 'Please check the highlighted answer before continuing.'
+              : `Please check the ${invalid.length} highlighted answers before continuing.`
+            : '';
+          summary.hidden = !invalid.length;
+        }
+        return invalid;
+      };
+
+      // ---------- Review ----------
+      const labelFor = (options: { value: string; label: string }[], value: string) =>
+        options.find((o) => o.value === value)?.label ?? value;
+
+      const renderReview = () => {
+        const d = getData();
+        const goals = (d.goals as string[]).map((g) => labelFor(goalOptions, g));
+        const groups: { step: string; title: string; rows: [string, string][] }[] = [
+          {
+            step: 'contact',
+            title: 'Contact information',
+            rows: [
+              ['Full name', d.fullName as string],
+              ['Email address', d.email as string],
+              ['Phone number', d.phone as string],
+              ['Business name', d.businessName as string],
+            ],
+          },
+          {
+            step: 'business',
+            title: 'Your business and online presence',
+            rows: [
+              ['What your business does', d.businessDescription as string],
+              ['Website', d.website as string],
+              ['Instagram', d.instagram as string],
+              ['Facebook', d.facebook as string],
+              ['Other profiles', d.otherProfiles as string],
+            ],
+          },
+          {
+            step: 'history',
+            title: 'Social media support so far',
+            rows: [
+              ['Hired someone before', d.hiredBefore === 'yes' ? 'Yes' : d.hiredBefore === 'no' ? 'No' : ''],
+              ...((d.hiredBefore === 'yes'
+                ? [
+                    ['What worked well', d.workedWell as string],
+                    ['What should be different', d.differentThisTime as string],
+                  ]
+                : []) as [string, string][]),
+            ],
+          },
+          {
+            step: 'goals',
+            title: 'Goals and challenges',
+            rows: [
+              ['Goals', goals.join(', ')],
+              ...((goals.includes('Other') ? [['Other goal', d.goalOther as string]] : []) as [string, string][]),
+              ['Biggest challenge', d.challenge as string],
+            ],
+          },
+          {
+            step: 'support',
+            title: 'Type of support',
+            rows: [['Interested in', labelFor(supportOptions, d.supportType as string)]],
+          },
+          {
+            step: 'details',
+            title: 'Anything else',
+            rows: [['Notes for the call', d.additionalInfo as string]],
+          },
+        ];
+
+        review.replaceChildren();
+        for (const group of groups) {
+          const section = document.createElement('div');
+          section.className = 'review__group';
+          const head = document.createElement('div');
+          head.className = 'review__head';
+          const h3 = document.createElement('h3');
+          h3.className = 'review__title';
+          h3.textContent = group.title;
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'review__edit';
+          edit.dataset.edit = group.step;
+          edit.innerHTML = 'Edit<span class="visually-hidden"></span>';
+          edit.querySelector('span')!.textContent = ` ${group.title.toLowerCase()}`;
+          head.append(h3, edit);
+          const dl = document.createElement('dl');
+          dl.className = 'review__list';
+          for (const [label, value] of group.rows) {
+            const row = document.createElement('div');
+            row.className = 'review__row';
+            const dt = document.createElement('dt');
+            dt.textContent = label;
+            const dd = document.createElement('dd');
+            dd.textContent = value || 'Not provided';
+            if (!value) dd.className = 'review__empty';
+            row.append(dt, dd);
+            dl.append(row);
+          }
+          section.append(head, dl);
+          review.append(section);
+        }
+      };
+
+      // ---------- Step display ----------
+      const focusHeading = (id: string) => {
+        const heading = form.querySelector<HTMLElement>(`[data-step="${id}"] [tabindex="-1"]`);
+        heading?.focus({ preventScroll: true });
+        const panel = form.closest('.inquiry') ?? form;
+        panel.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      };
+
+      const show = (id: string, { focus = true } = {}) => {
+        current = id;
+        steps.forEach((s) => (s.hidden = s.dataset.step !== id));
+        const index = questionSteps.indexOf(id);
+        const isQuestion = index >= 0;
+
+        progress.hidden = !isQuestion;
+        nav.hidden = !isQuestion;
+        if (isQuestion) {
+          const total = questionSteps.length;
+          const left = total - (index + 1);
+          stepLabel.textContent = `Step ${index + 1} of ${total}`;
+          stepsLeft.textContent = left === 0 ? 'Last step' : `${left} ${left === 1 ? 'step' : 'steps'} remaining`;
+          bar.style.width = `${((index + 1) / total) * 100}%`;
+          status.textContent = `Step ${index + 1} of ${total}: ${inquirySteps[index].title}. ${stepsLeft.textContent}.`;
+
+          backBtn.hidden = false;
+          if (id === 'review') nextBtn.textContent = submitting ? 'Sending…' : 'Submit answers';
+          else if (editingFromReview) nextBtn.textContent = 'Back to review';
+          else nextBtn.textContent = 'Continue';
+        }
+        if (id === 'review') renderReview();
+        if (focus) focusHeading(id);
+      };
+
+      const goNext = async () => {
+        if (current === 'review') {
+          await submit();
+          return;
+        }
+        const invalid = validateStep(current);
+        if (invalid.length) {
+          invalid[0].focus();
+          status.textContent = form.querySelector<HTMLElement>(`[data-step="${current}"] [data-step-error]`)?.textContent ?? '';
+          return;
+        }
+        saveDraft();
+        if (editingFromReview) {
+          editingFromReview = false;
+          show('review');
+          return;
+        }
+        show(order[order.indexOf(current) + 1]);
+      };
+
+      const goBack = () => {
+        if (editingFromReview) {
+          editingFromReview = false;
+          show('review');
+          return;
+        }
+        show(order[order.indexOf(current) - 1]);
+      };
+
+      // ---------- Submission ----------
+      const setSubmitting = (value: boolean) => {
+        submitting = value;
+        nextBtn.disabled = value;
+        backBtn.disabled = value;
+        nextBtn.textContent = value ? 'Sending…' : 'Submit answers';
+        form.setAttribute('aria-busy', String(value));
+      };
+
+      const showSubmitError = (message: string) => {
+        submitError.textContent = message;
+        submitError.hidden = false;
+        submitError.focus?.();
+      };
+
+      const submit = async () => {
+        if (submitting) return;
+        submitError.hidden = true;
+
+        // Re-check every step before sending.
+        for (const id of questionSteps.slice(0, -1)) {
+          const invalid = validateStep(id);
+          if (invalid.length) {
+            editingFromReview = true;
+            show(id);
+            invalid[0].focus();
+            return;
+          }
+        }
+
+        const data = getData();
+        const payload = {
+          ...data,
+          source,
+          page: location.pathname,
+          submittedAt: new Date().toISOString(),
+          elapsedSeconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null,
+          website_hp: honeypot.value,
+        };
+
+        // Bot filled the hidden field: do not send, but don't tell the bot.
+        if (honeypot.value) {
+          show('done');
+          return;
+        }
+
+        // Development preview: nothing is sent. Say so plainly; keep the answers.
+        if (!endpoint) {
+          unsentNotice.hidden = false;
+          show('done');
+          return;
+        }
+
+        setSubmitting(true);
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 20000);
+        try {
+          // text/plain avoids a CORS preflight, which Apps Script can't answer.
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            signal: controller.signal,
+          });
+          const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+          if (!response.ok || !result?.ok) {
+            const reason = result?.error;
+            throw new Error(
+              reason === 'rate_limited'
+                ? 'You just sent an inquiry. Please wait a minute before trying again.'
+                : reason === 'invalid'
+                  ? 'Some answers could not be accepted. Please check them and try again.'
+                  : 'Your answers could not be sent.',
+            );
+          }
+          clearDraft();
+          unsentNotice.hidden = true;
+          setSubmitting(false);
+          show('done');
+        } catch (error) {
+          setSubmitting(false);
+          const detail =
+            error instanceof DOMException && error.name === 'AbortError'
+              ? 'The connection timed out.'
+              : error instanceof Error && error.message !== 'Failed to fetch'
+                ? error.message
+                : 'The connection failed.';
+          showSubmitError(
+            `${detail} Nothing has been lost: your answers are still here. Please check your connection and select "Submit answers" to try again.`,
+          );
+          status.textContent = 'Your answers could not be sent. They are still here; please try again.';
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      };
+
+      // ---------- Wiring ----------
+      form.querySelector('[data-start]')?.addEventListener('click', () => {
+        startedAt ||= Date.now();
+        show('contact');
+      });
+      nextBtn.addEventListener('click', goNext);
+      backBtn.addEventListener('click', goBack);
+
+      // Enter in a one-line field moves forward (the form has no submit
+      // button, so browsers would otherwise ignore it). Textareas keep Enter
+      // for new lines; buttons, radios and checkboxes keep their own keys.
+      form.addEventListener('submit', (event) => event.preventDefault());
+      form.addEventListener('keydown', (event) => {
+        const target = event.target as HTMLElement;
+        if (event.key !== 'Enter' || event.isComposing || !(target instanceof HTMLInputElement)) return;
+        if (!['text', 'email', 'tel'].includes(target.type)) return;
+        event.preventDefault();
+        if (current !== 'welcome' && current !== 'done' && current !== 'review') goNext();
+      });
+
+      review.addEventListener('click', (event) => {
+        const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-edit]');
+        if (!target) return;
+        editingFromReview = true;
+        show(target.dataset.edit!);
+      });
+
+      form.addEventListener('input', (event) => {
+        const control = event.target as HTMLElement;
+        if (control.getAttribute('aria-invalid') === 'true') setFieldError(control, '');
+        updateConditionals();
+        saveDraft();
+      });
+      form.addEventListener('change', () => {
+        updateConditionals();
+        saveDraft();
+      });
+
+      // ---------- Start ----------
+      const restored = restoreDraft();
+      const preselect = supportOptions.some((o) => o.value === source) ? source : '';
+      if (preselect && !form.querySelector('[name="supportType"]:checked')) {
+        const radio = form.querySelector<HTMLInputElement>(`[name="supportType"][value="${preselect}"]`);
+        if (radio) radio.checked = true;
       }
-    };
-
-    // ---------- Wiring ----------
-    form.querySelector('[data-start]')?.addEventListener('click', () => {
-      startedAt ||= Date.now();
-      show('contact');
-    });
-    nextBtn.addEventListener('click', goNext);
-    backBtn.addEventListener('click', goBack);
-
-    // Enter in a one-line field moves forward (the form has no submit
-    // button, so browsers would otherwise ignore it). Textareas keep Enter
-    // for new lines; buttons, radios and checkboxes keep their own keys.
-    form.addEventListener('submit', (event) => event.preventDefault());
-    form.addEventListener('keydown', (event) => {
-      const target = event.target as HTMLElement;
-      if (event.key !== 'Enter' || event.isComposing || !(target instanceof HTMLInputElement)) return;
-      if (!['text', 'email', 'tel'].includes(target.type)) return;
-      event.preventDefault();
-      if (current !== 'welcome' && current !== 'done' && current !== 'review') goNext();
-    });
-
-    review.addEventListener('click', (event) => {
-      const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-edit]');
-      if (!target) return;
-      editingFromReview = true;
-      show(target.dataset.edit!);
-    });
-
-    form.addEventListener('input', (event) => {
-      const control = event.target as HTMLElement;
-      if (control.getAttribute('aria-invalid') === 'true') setFieldError(control, '');
+      if (restored || preselect) saveDraft();
       updateConditionals();
-      saveDraft();
-    });
-    form.addEventListener('change', () => {
-      updateConditionals();
-      saveDraft();
-    });
-
-    // ---------- Start ----------
-    const restored = restoreDraft();
-    const preselect = supportOptions.some((o) => o.value === source) ? source : '';
-    if (preselect && !form.querySelector('[name="supportType"]:checked')) {
-      const radio = form.querySelector<HTMLInputElement>(`[name="supportType"][value="${preselect}"]`);
-      if (radio) radio.checked = true;
+      show('welcome', { focus: false });
     }
-    if (restored || preselect) saveDraft();
-    updateConditionals();
-    show('welcome', { focus: false });
-  }
-</script>
+  </script>
+</PageLayout>
 
 <style>
   /* ---------- Page and panel ---------- */
