@@ -29,7 +29,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Portfolio video | YouTube/Vimeo with a click-to-load facade, or Bunny Stream | Planned; provider undecided |
 | Questionnaire | Custom multi-step form at `/discovery-call/` with conditional questions and a progress indicator, then a direct handoff to booking | Built (Step 4) |
 | Form backend | Google Apps Script web app → Google Sheet + email notification (`integrations/google-apps-script/`) | Script written; **not deployed**. `PUBLIC_INQUIRY_ENDPOINT` |
-| Booking | Google Calendar appointment schedule (owner's Google Workspace), linked from the questionnaire's confirmation screen | Waiting for the owner's URL. `PUBLIC_DISCOVERY_CALL_URL` |
+| Booking | Google Calendar appointment schedule (owner's Google Workspace), embedded in an iframe on the questionnaire's confirmation step; URL in `src/data/booking.ts` | Done (embed supplied by the owner) |
 | SEO | `robots.txt` blocks crawlers before launch; pages can opt into `noindex` via `BaseLayout` | Switch to allow + sitemap at launch |
 
 ## Brand guidelines
@@ -160,9 +160,10 @@ No "How We Work" section (owner decision); the discovery-call questionnaire will
 
 `src/pages/discovery-call.astro`; options and step list in `src/data/inquiry.ts`; server in `integrations/google-apps-script/` (`Code.gs` + setup `README.md`).
 
-- **Flow:** welcome (owner's copy, "Let's get started.") → A contact → B business and profiles → C hired someone before (Yes reveals two optional questions) → D goals (at least one; "Other" reveals a text field) + biggest challenge → E type of support (one choice; preselected from `?package=`) → F anything else → review (edit any section, which returns to review) → confirmation ("Your next step: choose a time." + "Choose Your Call Time." to the booking page). No budget question (owner decision).
-- **Owner copy is verbatim:** welcome headline, body and button; confirmation headline, body and button; questions and options. Do not reword.
-- **Configuration (build time, public URLs, see `.env.example`):** `PUBLIC_INQUIRY_ENDPOINT` (Apps Script `/exec` URL) and `PUBLIC_DISCOVERY_CALL_URL` (booking page). Never invent either. When missing, the page shows "Development preview" notices: answers are not sent, and no booking button is rendered. The build prints a warning. Never claim answers were saved or emailed unless the endpoint is configured and tested.
+- **Flow:** welcome (owner's copy, "Let's get started.") → A contact → B business and profiles → C hired someone before (Yes reveals two optional questions) → D goals (at least one; "Other" reveals a text field) + biggest challenge → E type of support (one choice; preselected from `?package=`) → F anything else → review (edit any section, which returns to review) → confirmation ("Your next step: choose a time.", the owner's supporting copy, and the Google Calendar scheduler embedded below it; the panel widens to content width on this step). No budget question (owner decision).
+- **Owner copy is verbatim:** welcome headline, body and button; confirmation headline and body; questions and options. Do not reword.
+- **Configuration:** `PUBLIC_INQUIRY_ENDPOINT` (build time, public Apps Script `/exec` URL, see `.env.example`). When missing, the page shows "Development preview" notices saying answers are not sent, and the build prints a warning. Never claim answers were saved or emailed unless the endpoint is configured and tested. Never invent it.
+- **Booking embed:** the owner's appointment-schedule URL lives only in `src/data/booking.ts` (`BOOKING_PAGE_URL`; the iframe uses `BOOKING_EMBED_URL` = that + `?gv=true`). The iframe (title "Book your Watershell Media discovery call") gets its `src` only when the confirmation step opens. A status line says it is loading, then prompts a choice. A "Open the booking page in a new tab" fallback link is always shown, because a cross-origin frame can't report whether Google rendered. Never restyle Google's interface. The confirmation step is reached only after a successful send, or in development preview with the not-sent notice; a failed send stays on review.
 - **Behaviour:** one step visible at a time; progress "Step n of 7" with steps remaining; Back/Continue; per-step validation with an error summary and the first invalid field focused; focus moves to each step's heading; answers to hidden conditional questions are not sent; answers are kept in `sessionStorage` during the visit and cleared after a successful send. On send failure, a clear error appears, answers are kept, and the visitor can retry. Honeypot field `website_hp`.
 - **Server contract:** POST `text/plain` JSON; reply `{ ok: true }` or `{ ok: false, error: "invalid" | "rate_limited" | "server" }`. Allowed values in `Code.gs` must match `src/data/inquiry.ts`.
 - **Before launch:** deploy the script, set both variables, test end to end, add Cloudflare Turnstile, and publish the privacy policy (replace the placeholder on the review step).
@@ -218,7 +219,7 @@ npm test         # check + build; run before every push
 2. Logo files (SVG preferred), favicon, social sharing image.
 3. Hero video and still image: one overhead or high-angle subject with dark surroundings, 10–20 s loop, 16:9 for desktop plus a 9:16 phone crop, under ~5 MB per file. Also the portfolio video hosting provider.
 4. Google Workspace plan tier, which decides the available appointment-schedule features.
-5. Discovery-call questionnaire backend: deploy the Apps Script, set `PUBLIC_INQUIRY_ENDPOINT` and `PUBLIC_DISCOVERY_CALL_URL` (owner supplies the booking URL), test end to end, and add Turnstile (see `integrations/google-apps-script/README.md`).
+5. Discovery-call questionnaire backend: deploy the Apps Script, set `PUBLIC_INQUIRY_ENDPOINT`, test end to end (including a test booking in the embedded calendar), and add Turnstile (see `integrations/google-apps-script/README.md`).
 6. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 7. Privacy policy and any legal pages.
 8. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.

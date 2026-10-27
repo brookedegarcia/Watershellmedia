@@ -1,35 +1,33 @@
 ---
 // Discovery-call inquiry questionnaire (/discovery-call/).
 // Every "Book a Discovery Call" button leads here. Visitors answer a short,
-// multi-step questionnaire, review it, submit it, then continue to the
-// owner's Google Calendar appointment schedule to pick a 30-minute call.
+// multi-step questionnaire, review it, submit it, then pick a 30-minute call
+// in the owner's Google Calendar appointment schedule, embedded on the
+// confirmation step so they stay on the site.
 //
 // Welcome and confirmation copy, questions and options are the owner's.
 //
-// Configuration (public URLs, set at build time; see .env.example):
-// - PUBLIC_INQUIRY_ENDPOINT: Google Apps Script web app that saves answers to
-//   a Google Sheet and emails the owner (integrations/google-apps-script).
-// - PUBLIC_DISCOVERY_CALL_URL: the Google Calendar appointment schedule.
-// When either is missing, the page says so plainly (development preview)
-// instead of pretending to send answers or linking to a broken URL.
+// Configuration:
+// - PUBLIC_INQUIRY_ENDPOINT (build time, public URL; see .env.example):
+//   Google Apps Script web app that saves answers to a Google Sheet and
+//   emails the owner (integrations/google-apps-script). When it is missing,
+//   the page says plainly that answers are not sent (development preview).
+// - The booking URL lives in src/data/booking.ts.
 import Button from '../components/Button.astro';
 import FormField from '../components/FormField.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Section from '../components/Section.astro';
+import { BOOKING_EMBED_URL, BOOKING_PAGE_URL } from '../data/booking';
 import { goalOptions, inquirySteps, supportOptions } from '../data/inquiry';
 import PageLayout from '../layouts/PageLayout.astro';
 
 const isHttps = (url: string) => /^https:\/\/\S+$/.test(url);
 const endpoint = (import.meta.env.PUBLIC_INQUIRY_ENDPOINT ?? '').trim();
-const bookingUrl = (import.meta.env.PUBLIC_DISCOVERY_CALL_URL ?? '').trim();
 const endpointReady = isHttps(endpoint);
-const bookingReady = isHttps(bookingUrl);
 
-if (import.meta.env.PROD && (!endpointReady || !bookingReady)) {
+if (import.meta.env.PROD && !endpointReady) {
   console.warn(
-    `[discovery-call] Not live yet: ${!endpointReady ? 'PUBLIC_INQUIRY_ENDPOINT ' : ''}${
-      !bookingReady ? 'PUBLIC_DISCOVERY_CALL_URL ' : ''
-    }missing. The page will show development-preview notices.`,
+    '[discovery-call] Not live yet: PUBLIC_INQUIRY_ENDPOINT missing. Answers will not be sent; the page shows development-preview notices.',
   );
 }
 
@@ -276,22 +274,25 @@ const stepCount = inquirySteps.length;
             Thanks for sharing a little about your business. Now choose a convenient time for your 30-minute discovery
             call using the calendar below.
           </p>
-          {
-            bookingReady ? (
-              <div class="step__start">
-                <Button href={bookingUrl} size="lg" target="_blank" rel="noopener">
-                  Choose Your Call Time.
-                  <span class="visually-hidden"> (opens Google Calendar in a new tab)</span>
-                </Button>
-              </div>
-            ) : (
-              <p class="notice">
-                <strong>Development preview:</strong> the Google Calendar booking link isn't configured yet. Set{' '}
-                <code>PUBLIC_DISCOVERY_CALL_URL</code> to the appointment schedule's booking page to show the "Choose
-                Your Call Time." button.
-              </p>
-            )
-          }
+          <!-- Booking: Google's scheduler, embedded. The iframe src is set when this step opens. -->
+          <div class="booking" data-booking>
+            <p class="booking__status" aria-live="polite" data-booking-status>Loading the calendar…</p>
+            <div class="booking__frame">
+              <iframe
+                title="Book your Watershell Media discovery call"
+                data-src={BOOKING_EMBED_URL}
+                width="100%"
+                height="700"
+                referrerpolicy="strict-origin-when-cross-origin"
+                data-booking-frame></iframe>
+            </div>
+            <p class="booking__fallback">
+              Calendar not showing?{' '}
+              <a href={BOOKING_PAGE_URL} target="_blank" rel="noopener">
+                Open the booking page in a new tab<span class="visually-hidden"> (Google Calendar)</span>
+              </a>
+            </p>
+          </div>
           <p class="step__aside"><a href="/services/">Back to services and packages</a></p>
         </section>
 
@@ -593,6 +594,33 @@ const stepCount = inquirySteps.length;
         panel.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
       };
 
+      // ---------- Booking calendar ----------
+      // Loaded only once the confirmation step opens. A cross-origin frame
+      // can't report whether Google rendered, so the fallback link is always
+      // shown, and the status line suggests it if loading takes too long.
+      const bookingFrame = form.querySelector<HTMLIFrameElement>('[data-booking-frame]')!;
+      const bookingStatus = form.querySelector<HTMLElement>('[data-booking-status]')!;
+      const loadBooking = () => {
+        if (bookingFrame.getAttribute('src')) return;
+        const slow = window.setTimeout(() => {
+          bookingStatus.textContent =
+            'The calendar is taking a while to load. You can also open the booking page in a new tab (link below).';
+        }, 12000);
+        bookingFrame.addEventListener(
+          'load',
+          () => {
+            window.clearTimeout(slow);
+            // The owner's copy above already says to use the calendar, so
+            // the status is kept for screen readers only once it loads.
+            bookingStatus.textContent = 'The calendar has loaded.';
+            bookingStatus.classList.add('visually-hidden');
+            bookingFrame.closest('.booking__frame')?.classList.add('is-loaded');
+          },
+          { once: true },
+        );
+        bookingFrame.src = bookingFrame.dataset.src!;
+      };
+
       const show = (id: string, { focus = true } = {}) => {
         current = id;
         steps.forEach((s) => (s.hidden = s.dataset.step !== id));
@@ -615,6 +643,9 @@ const stepCount = inquirySteps.length;
           else nextBtn.textContent = 'Continue';
         }
         if (id === 'review') renderReview();
+        if (id === 'done') loadBooking();
+        // The confirmation step widens the panel so the scheduler has room.
+        form.closest('.inquiry-page')?.classList.toggle('is-booking', id === 'done');
         if (focus) focusHeading(id);
       };
 
@@ -807,8 +838,10 @@ const stepCount = inquirySteps.length;
   }
 
   .inquiry {
+    --panel-pad: clamp(var(--space-lg), 5vw, var(--space-2xl));
+
     position: relative;
-    padding: clamp(var(--space-lg), 5vw, var(--space-2xl));
+    padding: var(--panel-pad);
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--line);
@@ -1104,6 +1137,104 @@ const stepCount = inquirySteps.length;
     margin-top: var(--space-md);
     color: var(--text-muted);
     font-size: var(--text-sm);
+  }
+
+  /* ---------- Booking calendar (confirmation step) ---------- */
+  /* Wider panel for the scheduler; text keeps a comfortable line length */
+  :global(.inquiry-page.is-booking > .section__inner) {
+    max-width: calc(var(--width-content) + 2 * var(--gutter));
+  }
+
+  .step--done > :not(.booking) {
+    max-width: var(--width-prose);
+  }
+
+  /*
+   * Google's scheduler is shown as is (never restyled). The frame runs edge
+   * to edge across the cream panel, cancelling its padding, so the
+   * scheduler gets every pixel of width on phones; thin lines set it apart.
+   */
+  .booking {
+    margin-top: var(--space-lg);
+  }
+
+  .step--done .notice + p {
+    margin-top: var(--space-md);
+  }
+
+  .booking__status {
+    margin: 0 0 var(--space-sm);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .booking__frame {
+    position: relative;
+    margin-inline: calc(-1 * var(--panel-pad));
+    border-block: 1px solid var(--line);
+    background: var(--color-paper);
+  }
+
+  /* Quiet loading cue behind the frame until Google's page paints over it */
+  .booking__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--copper-metal-line);
+    transform-origin: left;
+    animation: booking-load 1.6s var(--ease-out, ease-out) infinite;
+  }
+
+  .booking__frame.is-loaded::before {
+    display: none;
+  }
+
+  @keyframes booking-load {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .booking__frame::before {
+      animation: none;
+    }
+  }
+
+  .booking__frame iframe {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    /* Room for the day list and times without cramped inner scrolling */
+    height: 760px;
+    border: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .booking__frame {
+      border-inline: 1px solid var(--line);
+      margin-inline: 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .booking__frame iframe {
+      height: 700px;
+    }
+  }
+
+  .booking__fallback {
+    margin: var(--space-sm) 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .booking__fallback a {
+    color: var(--text);
   }
 
   /* ---------- Notices ---------- */

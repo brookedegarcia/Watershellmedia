@@ -2,15 +2,16 @@
 
 The questionnaire at `/discovery-call/` sends answers to a Google Apps Script
 web app (`Code.gs` in this folder). The script saves each inquiry as a row in
-a Google Sheet and emails a notification. Then the visitor goes on to the
-Google Calendar appointment schedule to pick a time.
+a Google Sheet and emails a notification. Then the confirmation step shows
+the Google Calendar appointment schedule, embedded on the page, so the
+visitor can pick a time.
 
 **Until these steps are done, nothing is saved or sent.** The questionnaire
 shows a "Development preview: your answers were not sent" notice instead of
 claiming success.
 
-No secrets live in the website. The two values the website needs are public
-URLs; the notification address lives only in the script's Script properties.
+No secrets live in the website. The one value the website needs is a public
+URL; the notification address lives only in the script's Script properties.
 
 ## 1. Create the Sheet and the script
 
@@ -41,36 +42,34 @@ URLs; the notification address lives only in the script's Script properties.
 When you change `Code.gs` later, use **Deploy > Manage deployments > Edit
 (pencil) > Version: New version** so the URL stays the same.
 
-## 3. Create the appointment schedule
+## 3. Give the website the web app URL
 
-1. In Google Calendar: **Create > Appointment schedule**.
-2. Duration **30 minutes**, your availability, and **Google Meet video
-   conferencing** as the location.
-3. Save, then **Open booking page** and copy its link
-   (`https://calendar.app.google/…` or `https://calendar.google.com/calendar/appointments/schedules/…`).
+Set `PUBLIC_INQUIRY_ENDPOINT` to the web app URL ending in `/exec` (step 2).
 
-## 4. Give the website both URLs
-
-| Variable | Value |
-| --- | --- |
-| `PUBLIC_INQUIRY_ENDPOINT` | The web app URL ending in `/exec` (step 2) |
-| `PUBLIC_DISCOVERY_CALL_URL` | The booking page link (step 3) |
-
-- **Locally:** copy `.env.example` to `.env`, fill both in, then run
+- **Locally:** copy `.env.example` to `.env`, fill it in, then run
   `npm run build`, or restart `npm run dev`.
 - **Cloudflare Pages (when connected):** go to **Settings > Environment
-  variables** and add both values for Production (and Preview if wanted).
-  Then redeploy. The values are read at build time, so changing them always
-  needs a rebuild.
+  variables** and add it for Production (and Preview if wanted). Then
+  redeploy. The value is read at build time, so changing it always needs a
+  rebuild.
 
-`npm run build` prints `[discovery-call] Not live yet: …` while either
-value is missing or is not an `https://` URL.
+`npm run build` prints `[discovery-call] Not live yet: …` while the value is
+missing or is not an `https://` URL.
+
+## 4. The booking calendar (already set up)
+
+The 30-minute appointment schedule (with Google Meet) is embedded on the
+confirmation step. Its URL lives in one place: `src/data/booking.ts`. If you
+ever create a new schedule, copy the `src` from Google Calendar's
+**Booking page > Share > Website embed** code, and put the part before
+`?gv=true` into `BOOKING_PAGE_URL`.
 
 ## 5. Test before relying on it
 
 1. Complete the questionnaire on the built site with your own details.
-2. The confirmation screen should appear without the development notice, and
-   **Choose Your Call Time** should open your booking page.
+2. The confirmation screen should appear without the development notice,
+   with the calendar embedded. Book a test slot and check that it lands in
+   Google Calendar with a Meet link (then cancel it).
 3. A new row should appear in the Sheet, and an email should arrive at
    `NOTIFY_EMAIL`. **Reply** should go to the visitor's address.
 4. Submit again with the same email within a minute: the form should say to
@@ -100,6 +99,7 @@ value is missing or is not an `https://` URL.
 - **Privacy policy:** publish one and replace the placeholder link on the
   review step.
 - **Content Security Policy:** if a CSP is added to `public/_headers`, allow
-  `connect-src https://script.google.com https://script.googleusercontent.com`.
+  `connect-src https://script.google.com https://script.googleusercontent.com`
+  and `frame-src https://calendar.google.com` (the embedded scheduler).
 - **Daily email quota:** consumer Gmail sends about 100 emails a day from
   Apps Script, Workspace about 1,500. That is plenty for inquiries.
