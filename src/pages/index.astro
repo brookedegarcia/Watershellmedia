@@ -412,14 +412,21 @@ const services = [
     border-bottom: 1px solid var(--line);
   }
 
+  /*
+   * Point headings sized in proportion to their supporting line: about 2x
+   * the text on desktop and 1.5x on phones, so the pair reads as one unit.
+   */
   .value-list dt {
-    font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+    font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem);
+    font-weight: var(--display-weight-small);
   }
 
   .value-list dd {
     margin: 0;
     max-width: 30rem;
     color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
   }
 
   @media (min-width: 52rem) {
