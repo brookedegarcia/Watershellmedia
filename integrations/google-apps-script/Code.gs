@@ -36,12 +36,15 @@
  * Keep the allowed values below in sync with src/data/inquiry.ts.
  */
 
+// Website value -> the workbook's Interested Package dropdown values (exact).
+// The form shows "I'm not sure yet / I'd like guidance" for not-sure; the
+// workbook records it as "Undecided".
 var SUPPORT_OPTIONS = {
   'content-blueprint': 'Content Blueprint',
   'content-studio': 'Content Studio',
   'content-production': 'Content Production',
   'full-service': 'Full Service',
-  'not-sure': "I'm not sure yet; I'd like guidance",
+  'not-sure': 'Undecided',
 };
 
 var GOAL_OPTIONS = {
@@ -320,7 +323,7 @@ function dropdownOptions_(cell) {
 /**
  * Picks the dropdown option that matches `wanted` (ignoring case), then one
  * containing `hint`; otherwise keeps `wanted`. Keeps the workbook's own
- * wording (e.g. "Not Sure Yet") when its dropdown differs slightly.
+ * wording (e.g. "Full service") when its dropdown differs slightly.
  */
 function matchOption_(options, wanted, hint) {
   if (!options || !options.length) return wanted;
@@ -333,13 +336,13 @@ function matchOption_(options, wanted, hint) {
   return wanted;
 }
 
-/** Package names as dropdown hints; "not sure" matches e.g. "Not sure yet". */
+/** Fallback hints if a dropdown's wording ever differs from SUPPORT_OPTIONS. */
 var PACKAGE_HINTS = {
   'content-blueprint': 'blueprint',
   'content-studio': 'studio',
   'content-production': 'production',
   'full-service': 'full service',
-  'not-sure': 'not sure',
+  'not-sure': 'undecided',
 };
 
 function writeInquiry_(d) {

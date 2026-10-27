@@ -48,7 +48,7 @@ reason.
 | What Worked Well Previously?, What Should Be Different? | Only when the answer above is Yes |
 | Business Goals | Chosen goals, comma-separated; "Other: …" includes their text |
 | Biggest Social Media Challenge | Step D answer |
-| Interested Package | Step E choice |
+| Interested Package | Step E choice ("I'm not sure yet" is saved as `Undecided`) |
 | Additional Information | Step F answer |
 | Inquiry Status | `New` (or `INITIAL_STATUS`) |
 | Discovery Call Date, Notes | **Never written**: yours to fill in |
@@ -63,10 +63,10 @@ reason.
   so it can't become a formula, number, date or TRUE/FALSE.
 - **Dropdowns:** if Previously Hired, Interested Package or Inquiry Status
   has a dropdown, the script uses the dropdown's own wording when it
-  matches (ignoring case). For example, "Not sure yet" matches the
-  "I'm not sure yet" choice, and "New Inquiry" matches the status `New`.
-  Make sure the Interested Package dropdown includes Content Blueprint,
-  Content Studio, Content Production, Full Service and a "not sure" option.
+  matches (ignoring case); for example, "New Inquiry" matches the status
+  `New`. The Interested Package dropdown's values are Content Blueprint,
+  Content Studio, Content Production, Full Service and Undecided. The
+  website's "I'm not sure yet" choice is recorded as **Undecided**.
 - **Don't** put `ARRAYFORMULA`s in the columns above: a value written into
   their range would break them. Formulas belong in other tabs or columns.
 - **Lead Pipeline and Dashboard** are never written. Copy promising
