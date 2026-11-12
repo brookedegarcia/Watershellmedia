@@ -31,7 +31,8 @@ const { label, block = false, ratio } = Astro.props;
     padding: 0.1em 0.4em;
     border: 1px dashed currentColor;
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    /* A faint ink wash: it can only darken the surface, so text contrast only rises */
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
     color: var(--text);
     font-family: var(--font-body);
     font-size: 0.9em;

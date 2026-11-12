@@ -2,10 +2,11 @@
 /**
  * Full-width page section with a centred container.
  * The tone sets background, text and accent colors for everything inside.
- * Homepage sections use only navy, cream or copper (brand rule).
+ * Section backgrounds use the brand tones: beige (primary neutral), powder
+ * (secondary), blue (prominent brand sections) and gold (call to action).
  */
 interface Props {
-  tone?: 'navy' | 'cream' | 'copper' | 'navy-raised' | 'paper';
+  tone?: 'beige' | 'powder' | 'blue' | 'gold';
   width?: 'narrow' | 'content' | 'wide';
   spacing?: 'default' | 'compact' | 'none';
   id?: string;
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const {
-  tone = 'navy',
+  tone = 'beige',
   width = 'content',
   spacing = 'default',
   id,

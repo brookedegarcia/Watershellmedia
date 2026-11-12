@@ -96,14 +96,14 @@ const inputType = kind === 'url' ? 'text' : kind === 'textarea' ? undefined : ki
     margin: 0;
   }
 
-  /* Field boundary: slate on cream is 8.4:1 (well above the 3:1 minimum) */
+  /* Field boundary: --field is 3.86:1 on beige (above the 3:1 minimum) */
   .field__input {
     width: 100%;
     min-height: 2.875rem;
     padding: 0.65em 0.85em;
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--color-slate);
+    border: 1px solid var(--field);
     border-radius: var(--radius-sm);
     font: inherit;
     line-height: 1.4;

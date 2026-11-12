@@ -6,7 +6,7 @@ import { primaryCta, primaryNav } from '../data/navigation';
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer" data-tone="navy">
+<footer class="site-footer" data-tone="blue">
   <div class="site-footer__inner">
     <div class="site-footer__brand">
       <Wordmark />
@@ -46,13 +46,13 @@ const year = new Date().getFullYear();
     padding-top: var(--space-2xl);
   }
 
-  /* Metallic hairline across the top edge */
+  /* Soft Gold hairline across the top edge */
   .site-footer::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 1px;
-    background: var(--copper-metal-line);
+    height: 2px;
+    background: var(--decor);
   }
 
   .site-footer__inner,
@@ -83,6 +83,7 @@ const year = new Date().getFullYear();
     margin-bottom: var(--space-sm);
     font-family: var(--font-body);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
     color: var(--accent);

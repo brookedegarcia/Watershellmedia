@@ -5,7 +5,7 @@
 // prices or deliverables. Copy marked DRAFT here was written for review.
 //
 // Positioning: clients choose their level of support. Full Service gets only
-// a restrained emphasis (polished-copper top edge); no "recommended" labels.
+// a restrained emphasis (Soft Gold top edge and border); no "recommended" labels.
 import Button from '../components/Button.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PackageCard from '../components/PackageCard.astro';
@@ -23,17 +23,17 @@ const heroSupport =
   title="Services and Packages | Watershell Media"
   description="Compare Watershell Media's social media packages, from content strategy to full-service management, with starting monthly prices and optional add-ons."
 >
-  <!-- 1–2. Hero and supporting copy (navy; DRAFT copy) -->
-  <Section tone="navy" labelledby="services-hero-title" class="services-hero">
+  <!-- 1–2. Hero and supporting copy (Classic Blue; DRAFT copy) -->
+  <Section tone="blue" labelledby="services-hero-title" class="services-hero">
     <p class="caption">Services</p>
     <h1 id="services-hero-title" class="services-hero__title">{heroTitle}</h1>
-    <span class="copper-rule" aria-hidden="true"></span>
+    <span class="accent-rule" aria-hidden="true"></span>
     <p class="services-hero__lead">{heroSupport}</p>
     <Button href="#packages" variant="text">Compare packages</Button>
   </Section>
 
-  <!-- 3. Package comparison (cream) -->
-  <Section tone="cream" id="packages" labelledby="packages-title" width="wide">
+  <!-- 3. Package comparison (beige) -->
+  <Section tone="beige" id="packages" labelledby="packages-title" width="wide">
     <div class="packages-head">
       <div>
         <p class="caption">Packages</p>
@@ -61,8 +61,8 @@ const heroSupport =
     </div>
   </Section>
 
-  <!-- 4. Optional add-ons (navy) -->
-  <Section tone="navy" id="add-ons" labelledby="add-ons-title">
+  <!-- 4. Optional add-ons (powder blue) -->
+  <Section tone="powder" id="add-ons" labelledby="add-ons-title">
     <div class="packages-head">
       <div>
         <p class="caption">Optional add-ons</p>
@@ -143,8 +143,8 @@ const heroSupport =
     max-width: 14em;
     margin-bottom: var(--space-md);
     font-size: clamp(2.75rem, 1.6rem + 5vw, 6.25rem);
-    font-weight: 500;
-    line-height: 0.92;
+    font-weight: var(--display-weight);
+    line-height: 1.02;
   }
 
   .services-hero__lead {
@@ -217,15 +217,15 @@ const heroSupport =
     padding-inline-start: 1.25em;
   }
 
-  /* Decorative copper marker (on cream, copper is decoration only) */
+  /* Decorative marker in the tone's decor color (Dusty Rose on beige) */
   .rules__list li::before {
     content: '';
     position: absolute;
     top: 0.7em;
     left: 0;
     width: 0.5em;
-    height: 1px;
-    background: var(--copper-metal-line);
+    height: 2px;
+    background: var(--decor);
   }
 
   .rules__note {
@@ -278,9 +278,8 @@ const heroSupport =
   }
 
   .add-ons__price {
-    color: var(--accent); /* copper on navy: 6.16:1 */
+    color: var(--accent); /* deep Classic Blue on powder: 5.09:1 (stays small on phones) */
     font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
     font-size: var(--text-xl);
     line-height: 1;
   }
@@ -288,6 +287,7 @@ const heroSupport =
   .add-ons__quote {
     color: var(--text-muted);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
   }

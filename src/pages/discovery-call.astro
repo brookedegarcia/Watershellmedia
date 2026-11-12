@@ -48,12 +48,12 @@ const stepCount = inquirySteps.length;
   title="Book a Discovery Call | Watershell Media"
   description="Tell Watershell Media about your business and goals, then choose a time for a 30-minute discovery call."
 >
-  <Section tone="navy" width="narrow" class="inquiry-page" labelledby="inquiry-page-title">
+  <Section tone="powder" width="narrow" class="inquiry-page" labelledby="inquiry-page-title">
     <!-- One page heading that stays while the steps change; each step has an h2 -->
     <h1 id="inquiry-page-title" class="visually-hidden">Book a Discovery Call</h1>
     <p class="inquiry-back"><a href="/services/">Back to services and packages</a></p>
 
-    <div class="inquiry" data-tone="cream">
+    <div class="inquiry" data-tone="beige">
       <form
         id="inquiry"
         class="inquiry__form"
@@ -987,8 +987,8 @@ const stepCount = inquirySteps.length;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.22),
-      0 24px 44px -24px rgb(0 0 0 / 0.55);
+      0 1px 2px rgb(34 38 43 / 0.12),
+      0 24px 44px -24px rgb(34 38 43 / 0.35);
     scroll-margin-top: calc(var(--header-height) + var(--space-md));
   }
 
@@ -996,9 +996,9 @@ const stepCount = inquirySteps.length;
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 2px;
+    height: 3px;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
-    background: var(--copper-metal-line);
+    background: var(--decor);
   }
 
   .inquiry__form {
@@ -1009,8 +1009,8 @@ const stepCount = inquirySteps.length;
   .inquiry__title {
     margin-bottom: var(--space-md);
     font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
-    font-weight: 500;
-    line-height: 0.95;
+    font-weight: var(--display-weight);
+    line-height: 1.05;
   }
 
   .inquiry__title:focus,
@@ -1027,6 +1027,7 @@ const stepCount = inquirySteps.length;
     max-width: none;
     margin: 0 0 var(--space-xs);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
   }
@@ -1035,7 +1036,7 @@ const stepCount = inquirySteps.length;
     color: var(--text-muted);
   }
 
-  /* Track in a navy/cream mix; fill in polished copper (decorative; text carries the meaning) */
+  /* Track in the divider color; fill in Classic Blue (decorative; text carries the meaning) */
   .progress__bar {
     height: 4px;
     overflow: hidden;
@@ -1047,7 +1048,7 @@ const stepCount = inquirySteps.length;
     display: block;
     width: 0;
     height: 100%;
-    background: var(--copper-metal-line);
+    background: var(--indicator);
     transition: width var(--duration-slow) var(--ease-out);
   }
 
@@ -1136,7 +1137,7 @@ const stepCount = inquirySteps.length;
     gap: var(--space-xs);
     min-height: 2.875rem;
     padding: var(--space-xs) var(--space-sm);
-    border: 1px solid var(--color-slate);
+    border: 1px solid var(--field);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition:
@@ -1148,7 +1149,7 @@ const stepCount = inquirySteps.length;
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: var(--color-navy);
+    accent-color: var(--color-blue);
     cursor: pointer;
   }
 
@@ -1170,11 +1171,11 @@ const stepCount = inquirySteps.length;
     font-size: var(--text-sm);
   }
 
-  /* Selected: heavier navy border and a faint navy wash (brand mix) */
+  /* Selected: heavier Classic Blue border (3.99:1) and a faint Classic Blue wash */
   .choice:has(input:checked) {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
-    background: color-mix(in srgb, var(--color-navy) 6%, var(--color-cream));
+    border-color: var(--indicator);
+    box-shadow: inset 0 0 0 1px var(--indicator);
+    background: color-mix(in srgb, var(--color-blue) 8%, var(--color-beige));
   }
 
   .choice:has(input:focus-visible) {
@@ -1228,6 +1229,7 @@ const stepCount = inquirySteps.length;
     color: var(--text);
     font: inherit;
     font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-wide);
     text-decoration: underline;
     text-transform: uppercase;
@@ -1291,7 +1293,7 @@ const stepCount = inquirySteps.length;
 
   /*
    * Google's scheduler is shown as is (never restyled). The frame runs edge
-   * to edge across the cream panel, cancelling its padding, so the
+   * to edge across the beige panel, cancelling its padding, so the
    * scheduler gets every pixel of width on phones; thin lines set it apart.
    */
   .booking {
@@ -1312,7 +1314,7 @@ const stepCount = inquirySteps.length;
     position: relative;
     margin-inline: calc(-1 * var(--panel-pad));
     border-block: 1px solid var(--line);
-    background: var(--color-paper);
+    background: var(--color-white);
   }
 
   /* Quiet loading cue behind the frame until Google's page paints over it */
@@ -1321,7 +1323,7 @@ const stepCount = inquirySteps.length;
     position: absolute;
     inset: 0 0 auto;
     height: 2px;
-    background: var(--copper-metal-line);
+    background: var(--indicator);
     transform-origin: left;
     animation: booking-load 1.6s var(--ease-out, ease-out) infinite;
   }

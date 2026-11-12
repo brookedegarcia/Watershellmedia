@@ -35,74 +35,71 @@ Guidance for Claude Code (and any developer) working in this repository.
 
 ## Brand guidelines
 
-### Colors
+### Colors (official brand palette, updated November 2026)
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `--color-navy` | `#111D2B` | Primary (deep navy) |
-| `--color-cream` | `#FBF3DA` | Warm cream |
-| `--color-copper` | `#BD9468` | Copper |
-| `--copper-metal` | polished metal gradient | Metallic copper for selected frames and small surfaces (via `.copper-surface`) |
-| `--copper-metal-line` | polished metal gradient | Metallic copper for selected 1–3px rules and edges |
-| `--copper-metal-text` | polished metal gradient | Metallic copper for large display text only (via `.metal-text`) |
+| `--color-beige` | `#EFE7DE` | Warm Beige: primary neutral background |
+| `--color-blue` | `#4173B0` | Classic Blue: primary brand color, buttons, prominent sections, large headings |
+| `--color-powder` | `#C3D7EA` | Powder Blue: secondary backgrounds, supporting panels |
+| `--color-rose` | `#EABCB5` | Dusty Rose: warm accent (rules on beige, card edges, portrait frame) |
+| `--color-gold` | `#EDCE7A` | Soft Gold: highlights (CTA band, emphasised headline words, accents on blue) |
 
-**Strict brand colour rule (owner decision):** section backgrounds use only exact navy `#111D2B`, exact cream `#FBF3DA`, or solid copper `#BD9468` (the call-to-action band). No other navy, blue-black or tinted section colours, and no vignettes or atmospheric overlays that change the navy. Overlays on footage use the exact navy at varying opacity. Secondary text and dividers are mixes of the brand colours (below). Buttons use solid copper, navy or cream; metallic copper is never a button background.
+The previous navy/cream/copper palette and the metallic copper finish are retired. Do not reintroduce them.
 
-Supporting colours (all contrast-checked): `--color-cream-muted` #CCC8B7 (80% cream + 20% navy; secondary text on navy, 10.14:1), `--color-slate` #40484E (80% navy + 20% cream; secondary text on cream, 8.40:1), `--color-navy-line` #343D45 and `--color-cream-line` #D8D3C0 (dividers; 85/15 mixes). Legacy tokens kept only for the design-system preview and cards, never as section backgrounds: `--color-navy-raised` #1A2A3D, `--color-paper` #FFFBEF, `--color-copper-light` #D4B089, `--color-copper-deep` #7E5A38.
+**Supporting neutrals (for readability only):** `--color-ink` #22262B (text), `--color-ink-muted` #4B4D4F (secondary text), `--color-white`, `--color-field` #747373 (form borders), `--color-line` #C2BDB7 / `--color-line-powder` #A8B7C4 / `--color-line-blue` #7A9DC8 (dividers), and `--color-blue-deep` #315684 (75% Classic Blue + 25% black): the one derived blue, used only for links and other small blue text and for the button hover state, because Classic Blue itself is too light for small text on beige or powder. Don't add other shades of blue, pink or beige without a design reason.
 
-Contrast (WCAG 2.2):
+**Usage and restraint:** sections use Warm Beige (most content), Powder Blue (secondary), Classic Blue (hero, About, footer, Services hero) and one Soft Gold call-to-action band. Not every section needs all five colors. Overlays on footage use Classic Blue at varying opacity, solid behind text.
 
-- Navy on cream / cream on navy: about **15:1**. Passes for all text.
-- Copper on navy: about **6.2:1**. Passes for all text.
-- Copper on cream: about **2.5:1**. **Fails, even for large text.** Never use copper for text, form borders or meaningful icons on cream. On cream it is decorative only.
-- **Metallic copper is decorative**, with one exception: large display text via `.metal-text`, whose darkest stop (#C46A35) is 4.42:1 on navy. Never use metallic copper for body text, behind text, or as text on cream. Text and buttons otherwise use the solid colours.
+Contrast (WCAG 2.2; the five brand colors are 1.0–1.4:1 against each other, so they never carry text on one another):
 
-### Metallic copper (approved finish: smooth, polished)
+- Ink on beige 12.43:1, on powder 10.31:1, on gold 9.93:1. Ink muted on beige 6.94:1, powder 5.75:1, gold 5.54:1.
+- White on Classic Blue: **4.88:1**. Passes for all text (buttons, blue sections). No lighter tint passes, so secondary text on blue is also white.
+- Classic Blue on beige **3.99:1**, on powder **3.31:1**: large text (24px+), buttons, borders, focus rings and indicators only; **never small text**. Small blue text uses `--color-blue-deep` (6.14:1 beige, 5.09:1 powder, 4.91:1 gold).
+- Soft Gold on Classic Blue **3.19:1**: large display text only (the emphasised headline words).
+- Dusty Rose and Soft Gold are decorative on beige and powder (never text, never meaningful icons).
 
-Smooth, polished, reflective copper catching soft studio light: rich warm copper, burnt-orange highlights, deeper reddish-brown shadows and soft, elongated reflections. **No** wrinkles, crinkles, foil texture, rocky texture or noisy grain (the earlier crinkled-foil finish was rejected by the owner), and not a flat orange gradient. Restrained and intentional.
+### Accents
 
-- Built from layered CSS gradients over a fixed metal ramp: `--metal-shadow` #7A3518, `--metal-deep` #9C4A22, `--metal-body` #B8622F, `--metal-burnt` #D9803F, `--metal-glow` #EFA868, `--metal-spec` #FBDCB6. These are for building the effect only, not for text or UI colours.
-- `--copper-metal`: one broad, elongated reflection with soft studio light from the upper left. Apply with `.copper-surface`. Use for selected frames (the About portrait frame) and small decorative areas.
-- `--copper-metal-line`: a single soft reflection along the line, for a few selected rules and edges (`.copper-rule`, services separators, hero bottom edge and scroll cue, CTA band edges, featured card edge, current nav item, footer edge).
-- `--copper-metal-text` with `.metal-text`: polished lettering lit from above, with a darker reflected band and one elongated diagonal glint, for the emphasised line of a **large display headline only** ("BROUGHT TO LIFE."). Darkest stop #C46A35 is 4.42:1 on navy; verified ≥3.5:1 even over pure-white footage under the hero overlay. Falls back to solid copper where `background-clip: text` is unsupported and to the system text colour in forced-colours mode. Never use on cream or for body text.
-- **Solid copper `#BD9468`** for buttons and other interactive elements, where a predictable background matters.
-- Warm materials and light in the **photography** should provide most of the copper on the page; metallic copper is an accent. Do not overuse it.
-- No animated shine. The metal is static.
+- `.accent-rule`: the short rule under headings, in the tone's `--decor` color (Dusty Rose on beige, Classic Blue on powder and gold, Soft Gold on blue).
+- `.accent-text`: emphasised words in large display headlines, in the tone's `--highlight` color (Soft Gold on Classic Blue). Large text only.
+- `.accent-frame`: solid Dusty Rose frame for selected images (the About portrait).
+- Edges and thin lines (hero bottom edge and scroll cue, card and package top edges, CTA band edges, footer edge) use `--decor`; the current navigation item and progress bar use `--indicator` (3:1 or better). All accents are solid colors: no gradients, metallic effects or animated shine.
 
 ### Typography
 
-- **Display (headlines and section titles): Noto Serif ExtraCondensed**, uppercase. This is the Noto Serif variable font at its narrowest width (`font-stretch: 62.5%`, Google's "ExtraCondensed" instance), self-hosted via `@fontsource-variable/noto-serif@5.3.0` (width + weight variable file). The package's CSS also defines Cyrillic, Greek, Vietnamese and math subsets; browsers download each only if those characters appear (`unicode-range`). Licence: SIL Open Font License 1.1, © The Noto Project Authors. Weight 300 for large headlines, 400 for smaller titles, 500 for the hero headline (`--display-weight`, `--display-weight-small`). Uppercase is applied with `text-transform`; keep the source text in normal case for screen readers and search engines. Do not substitute another display face.
-- **Body, navigation, buttons, captions and labels: Didact Gothic** (SIL Open Font License), self-hosted through `@fontsource/didact-gothic` (Latin and Latin Extended subsets, `font-display: swap`). Do not hotlink Google Fonts. Didact Gothic has only one weight (400), so use size, spacing and color for hierarchy, not bold. **Exception (owner request):** button labels and card cues are thickened with a fine stroke in the text colour (`-webkit-text-stroke: 0.025em currentColor`, 0.02em for cues) to read as a clean semibold without the browser's faux bold or a second typeface. Use it only for these interactive labels.
-- `.caption`: the quiet, muted, letter-spaced Didact Gothic label used above headings (like "Font:" in the reference).
+- **Display (headings, section titles, hero, featured text): Black Mango.** A licensed font supplied by the owner and self-hosted: put the files in `src/assets/fonts/black-mango/` (WOFF2 preferred; names like `BlackMango-Regular.woff2`, `BlackMango-Medium.woff2`; see the README there). `src/lib/black-mango.ts` declares `@font-face` only for files that exist, preloads the Regular WOFF2 and serves them with hashed names from `/_astro/`. **Until the files are added, headings fall back to Georgia and the build warns** (`[fonts] Black Mango not found`). Never load it from an unlicensed source or swap in another display face. Headings use the source text's own case (no forced uppercase); `--display-weight` / `--display-weight-small` are 400 and can be tuned once the real font's weights are known. The wordmark stays uppercase as a logo treatment.
+- **Body, navigation, buttons, forms, captions, subheadings and footer: Quicksand** (SIL Open Font License 1.1), self-hosted via `@fontsource-variable/quicksand@5.3.0` (one variable file, weights 300–700; Latin Extended and Vietnamese subsets download only if used). Do not hotlink Google Fonts. Weights: 400 body, 500 subheadings and desktop navigation, 600 (`--weight-semibold`) for buttons, card cues, eyebrows, captions and other small uppercase labels.
+- `.caption`: the quiet, muted, letter-spaced Quicksand label used above headings.
 
 ### Tone
 
-Dark, cinematic, editorial, refined: a boutique creative studio, not a social media agency template. The final voice comes from the owner's copy.
+Modern, warm, creative, refined, approachable, professional and editorial: a boutique creative studio, not a social media agency template, and never childish, overly feminine or generic. The final voice comes from the owner's copy.
 
-**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep metallic copper to the emphasised headline line, a few thin rules and selected frames, and use motion only where it adds meaning.
+**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep Soft Gold and Dusty Rose to the emphasised headline line, a few thin rules, edges and selected frames, and use motion only where it adds meaning.
 
 ## Design system (Step 2)
 
-**Surface tones.** Set `data-tone="navy" | "cream" | "copper"` (plus legacy `navy-raised` and `paper`, preview only) on a wrapper (the `Section` component does this). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--line`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
+**Surface tones.** Set `data-tone="beige" | "powder" | "blue" | "gold"` on a wrapper (the `Section` component does this; `:root` is beige). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent` (links), `--accent-hover`, `--highlight`, `--decor`, `--indicator`, `--line`, `--field`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
 
 **Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
 
-**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.metal-text`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.copper-rule`, `.visually-hidden`.
+**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.accent-text`, `.accent-frame`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.accent-rule`, `.visually-hidden`.
 
 **Components** (`src/components/`):
 
 | Component | Purpose |
 | --- | --- |
-| `Section` | Full-width section with tone (`navy`, `cream`, `copper`), width (`narrow`, `content`, `wide`) and spacing |
-| `SectionHeading` | Eyebrow, title, optional copper rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
-| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>`. Primary buttons are raised (cream top highlight, navy bottom edge, soft shadow): hover lifts 2px and deepens the shadow, press moves down 1px and compresses it, focus shows a 3px ring in the surface's text colour |
-| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable (the title is the accessible link); `surface="cream"` gives a cream card on a navy section; `edge` adds a polished-copper top edge; `cue` adds a label with a directional arrow. Linked cards have a fine border and restrained shadow, rise 4px on hover and keyboard focus (copper focus ring), and press down on click or tap |
+| `Section` | Full-width section with tone (`beige`, `powder`, `blue`, `gold`), width (`narrow`, `content`, `wide`) and spacing |
+| `SectionHeading` | Eyebrow, title, optional accent rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
+| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>`. Labels in Quicksand semibold. Primary buttons are solid Classic Blue with white text (white with Classic Blue text on blue sections), raised (light top highlight, deeper bottom edge, soft shadow): hover lifts 2px, deepens the shadow and darkens the fill to `--color-blue-deep`, press moves down 1px and compresses it, focus shows a 3px ring in the surface's text colour |
+| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable (the title is the accessible link); `surface="beige"` gives a beige card on a powder section; `edge` adds a top edge in the tone's decor color; `cue` adds a label with a directional arrow. Linked cards have a fine border and restrained shadow, rise 4px on hover and keyboard focus (Classic Blue focus ring), and press down on click or tap |
 | `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 60rem; without JS the menu stays visible |
 | `SiteFooter` | Footer with navigation and placeholder contact details |
 | `Wordmark` | **Placeholder** typeset logo until logo files arrive |
-| `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), exact-navy overlay (≥90% behind the headline), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
-| `PackageCard` | One package column for the Services comparison: navy panel (own tone, so its CTA is solid copper), name, price, audience, "Book a Discovery Call", checklist with accessible "Included:" / "Not included" text, note. Rows align across columns with CSS subgrid. Not a link, so resting shadow only |
-| `CtaBand` | Closing copper call-to-action band (polished-copper edges, navy text and button). Used on the Services page; the homepage keeps its own equivalent markup |
+| `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), Classic Blue overlay (solid behind the text), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
+| `PackageCard` | One package column for the Services comparison: Powder Blue panel (own tone; Classic Blue CTA, Classic Blue price), name, price, audience, "Book a Discovery Call", checklist with accessible "Included:" / "Not included" text, note. Rows align across columns with CSS subgrid. Not a link, so resting shadow only |
+| `CtaBand` | Closing Soft Gold call-to-action band (thin Classic Blue edges, ink text, Classic Blue button). Used on the Services page; the homepage keeps its own equivalent markup |
 | `FormField` | Labelled text input or textarea for forms: "(optional)" marker, hint and error linked with `aria-describedby`, `data-kind` drives validation |
 | `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
 
@@ -119,18 +116,18 @@ Dark, cinematic, editorial, refined: a boutique creative studio, not a social me
 
 ## Homepage: "Still Water" (approved art direction)
 
-Built from the owner's reference image: cinematic, editorial, generous negative space, strong typography, warm materials in the photography, and copper used to draw attention to important content and actions, not everywhere.
+Built from the owner's reference image: editorial, generous negative space, strong typography and warm photography. Updated to the November 2026 brand identity (layout unchanged): Classic Blue draws attention to important content and actions, with Soft Gold and Dusty Rose as restrained accents.
 
 **Positioning (owner decision):** lead with done-for-you social media management (we take the work off the owner's plate), supported by the creative differentiator: strategic, compelling content that brings the business to life online. Clients choose their level of support, from planning to content creation to fully managed social media. Never position the business as full-service only, and never push every visitor toward the highest-priced package. Keep copy concise and scannable, and don't repeat the same benefit in every section.
 
 `src/pages/index.astro`, sections in order (tones alternate for an editorial rhythm):
 
-1. **Hero** (navy over full-width video). **Approved headline**, two unbroken lines: "YOUR BUSINESS," in cream and "BROUGHT TO LIFE." in polished metallic copper (`.metal-text`), Noto Serif ExtraCondensed at weight 500, the dominant element. Source text stays "Your business, brought to life." (with a real space between the lines for screen readers). **Approved supporting copy:** "Social media management and content creation that takes work off your plate and helps your business stand out." Solid copper "Book a Discovery Call" button. Layered directly over the video, anchored bottom-left; the navy overlay is ≥90% behind the headline (verified ≥3.5:1 for the metallic text's darkest point even over pure-white footage) and lighter toward the upper right so the footage shows. Desktop headline size 6.4vw keeps it inside the overlay's darkest zone (left 55%); phones size it to fill the width. Media via the `media` prop. Scroll cue targets `#value`.
-2. **Value proposition** (cream, `#value`). **Approved heading:** "You run the business. We'll bring it to life online." A short intro, then three points, one each for convenience, strategy and creativity, as large display terms with one short line each; polished-copper rule under the heading.
-3. **Services overview** (navy, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked cream cards (`Card` with `surface="cream"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. The cards link to `SERVICES_DETAILS_HREF` (`/services/#packages`), the package comparison on the Services page.
-4. **Portfolio preview** (cream, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Labelled placeholders only ("not yet supplied") until real work is supplied. Never add invented clients, results, testimonials or case studies, never imply placeholders are real projects, and never use stock imagery that could be mistaken for the owner's work.
-5. **About Brooke** (navy, `#about`): 4:5 portrait in a thin polished-copper frame, plus the founder story. No approved founder story exists in the project yet, so placeholders stay until the owner supplies the story (first-person voice) and portrait.
-6. **Final CTA** (solid copper band with polished-copper edges, `#book-a-call`). **Approved heading:** "Let's bring your business to life." Navy text, navy "Book a Discovery Call" button with cream text.
+1. **Hero** (Classic Blue over full-width video). **Approved headline**, two unbroken lines: "Your business," in white and "brought to life." in Soft Gold (`.accent-text`), Black Mango, the dominant element. Source text stays "Your business, brought to life." (with a real space between the lines for screen readers). **Approved supporting copy:** "Social media management and content creation that takes work off your plate and helps your business stand out." White "Book a Discovery Call" button with Classic Blue text. Layered directly over the video, anchored bottom-left; the Classic Blue overlay is solid behind the text (white 4.88:1, gold 3.19:1 whatever the footage) and lighter toward the upper right so the footage shows. Desktop headline size 5.6vw keeps it inside the overlay's solid zone (left 55%); phones size it to the width with headroom for a wide display face (re-check once Black Mango is installed). Media via the `media` prop. Scroll cue targets `#value`.
+2. **Value proposition** (beige, `#value`). **Approved heading:** "You run the business. We'll bring it to life online." A short intro, then three points, one each for convenience, strategy and creativity, as large display terms with one short line each; Dusty Rose accent rule under the heading.
+3. **Services overview** (powder blue, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked beige cards (`Card` with `surface="beige"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. The cards link to `SERVICES_DETAILS_HREF` (`/services/#packages`), the package comparison on the Services page.
+4. **Portfolio preview** (beige, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Labelled placeholders only ("not yet supplied") until real work is supplied. Never add invented clients, results, testimonials or case studies, never imply placeholders are real projects, and never use stock imagery that could be mistaken for the owner's work.
+5. **About Brooke** (Classic Blue, `#about`): 4:5 portrait in a thin Dusty Rose frame, plus the founder story. No approved founder story exists in the project yet, so placeholders stay until the owner supplies the story (first-person voice) and portrait.
+6. **Final CTA** (Soft Gold band with thin Classic Blue edges, `#book-a-call`). **Approved heading:** "Let's bring your business to life." Ink text, Classic Blue "Book a Discovery Call" button with white text.
 
 **Draft copy awaiting owner approval** (marked `DRAFT` in the source): the value-proposition intro and the three points ("Time back", "A clear plan", "Content that stands out", with their lines); the services heading "Choose your level of support", its intro, the three area descriptions and the card cue "Service details"; the final CTA intro; the hero's secondary link label "Explore services". The hero caption is just "Watershell Media".
 
@@ -142,16 +139,16 @@ Built from the owner's reference image: cinematic, editorial, generous negative 
 
 `src/pages/services.astro`, sections in order:
 
-1. **Hero** (navy): heading and supporting copy about choosing the right level of support (DRAFT), "Compare packages" link to `#packages`.
-2. **Package comparison** (cream, `#packages`): four `PackageCard` columns: four across from 75rem, two across from 46rem, and a **2 x 2 grid on phones** (owner decision: Blueprint | Studio, then Production | Full Service; never one long column, never scrolling sideways). On phones cards use compact sizing (11–13px text, 16–20px names, 40px buttons). Then "Good to know": the shared package rules and which packages are "managed".
-3. **Optional add-ons** (navy, `#add-ons`): monthly add-ons with known prices, and quoted add-ons without published prices.
-4. **Final CTA** (`CtaBand`, copper): approved heading "Let's bring your business to life." and "Book a Discovery Call" (DRAFT intro).
+1. **Hero** (Classic Blue): heading and supporting copy about choosing the right level of support (DRAFT), "Compare packages" link to `#packages`.
+2. **Package comparison** (beige, `#packages`): four `PackageCard` columns: four across from 75rem, two across from 46rem, and a **2 x 2 grid on phones** (owner decision: Blueprint | Studio, then Production | Full Service; never one long column, never scrolling sideways). On phones cards use compact sizing (11–13px text, 16–20px names, 40px buttons). Then "Good to know": the shared package rules and which packages are "managed".
+3. **Optional add-ons** (powder blue, `#add-ons`): monthly add-ons with known prices, and quoted add-ons without published prices.
+4. **Final CTA** (`CtaBand`, Soft Gold): approved heading "Let's bring your business to life." and "Book a Discovery Call" (DRAFT intro).
 
 No "How We Work" section (owner decision); the discovery-call questionnaire will explain the next step.
 
 **Package content (owner's current working scope), in `src/data/packages.ts`:** Content Blueprint $500/month; Content Studio starting at $1,000/month; Content Production starting at $1,800/month; Full Service starting at $2,500/month, with the owner's audience lines and inclusion lists verbatim. Higher tiers build on lower tiers ("Everything in …"). "Not included" rows only mark meaningful differences: publishing/scheduling and community management for Blueprint; on-site filming and community management for Studio; community management for Production. Known add-ons: TikTok and LinkedIn repurposing +$250/month, platform-specific TikTok and LinkedIn content +$400/month, five posts per week on Instagram and Facebook +$400/month. **Unpriced (never invent a price):** additional filming sessions, additional event coverage, blogging ("Quoted on request"), a single additional platform ("Quoted separately"), more than five posts per week ("Custom quote"). Starting prices are marked "Starting at"; final scope is confirmed on the discovery call. Card wording is deliberately concise (owner request): short phrases, "Everything in Content Blueprint/Studio/Production, plus:", and items already covered by that line are not repeated in higher tiers. Operational details (first-hour engagement window, guiding prospects toward booking, escalating complex sales questions) are explained on the discovery call, not listed. Keep frequencies, platforms, quantities and limitations ("per platform", "as needed", "subject to location and scheduling") when editing. Do not add services, prices or deliverables.
 
-**Emphasis:** every package has a solid copper top edge; Full Service alone gets the polished-copper edge and a faint copper border. No "recommended" or "most popular" labels (positioning: don't push the highest tier).
+**Emphasis:** every package has a Classic Blue top edge; Full Service alone gets a Soft Gold edge and border. No "recommended" or "most popular" labels (positioning: don't push the highest tier).
 
 **Draft copy awaiting owner approval:** the Services hero heading "Choose the right level of support" and its supporting copy; "Compare packages" and its intro; "Good to know" and the managed-packages note; "Add what you need" and its intro; the group labels "Monthly add-ons" and "Quoted add-ons"; the final CTA intro "Not sure which package fits? We'll confirm the right scope with you on a discovery call."; the meta description.
 

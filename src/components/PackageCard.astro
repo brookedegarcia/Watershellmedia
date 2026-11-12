@@ -6,8 +6,8 @@ import { formatPrice, type ServicePackage } from '../data/packages';
 /**
  * One package column in the Services comparison.
  *
- * A navy panel (its own data-tone, so the CTA is solid copper with navy
- * text) on a cream section. Rows line up across columns via CSS subgrid
+ * A Powder Blue panel (its own data-tone, so the CTA is Classic Blue with
+ * white text) on a Warm Beige section. Rows line up across columns via CSS subgrid
  * when the parent grid provides it: name, price, audience, CTA, checklist,
  * note. The panel itself is not a link, so it has a resting shadow only;
  * the button carries the interaction.
@@ -24,7 +24,7 @@ const { pkg } = Astro.props;
 const headingId = `${pkg.id}-title`;
 ---
 
-<article class:list={['package', { 'package--emphasis': pkg.emphasis }]} data-tone="navy" aria-labelledby={headingId}>
+<article class:list={['package', { 'package--emphasis': pkg.emphasis }]} data-tone="powder" aria-labelledby={headingId}>
   <h3 id={headingId} class="package__name">{pkg.name}</h3>
 
   <p class="package__price">
@@ -84,8 +84,8 @@ const headingId = `${pkg.id}-title`;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     box-shadow:
-      0 1px 2px rgb(17 29 43 / 0.18),
-      0 22px 44px -26px rgb(17 29 43 / 0.55);
+      0 1px 2px rgb(34 38 43 / 0.12),
+      0 22px 44px -26px rgb(34 38 43 / 0.4);
   }
 
   /* Parent grid provides shared row tracks so prices, CTAs and lists align */
@@ -96,35 +96,33 @@ const headingId = `${pkg.id}-title`;
     }
   }
 
-  /* Solid copper top edge on every package; polished copper on Full Service */
+  /* Classic Blue top edge on every package; a Soft Gold edge and border on Full Service */
   .package::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
-    height: 2px;
+    height: 3px;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
-    background: var(--color-copper);
+    background: var(--decor);
   }
 
   .package--emphasis::before {
-    height: 3px;
-    background: var(--copper-metal-line);
+    height: 4px;
+    background: var(--color-gold);
   }
 
   .package--emphasis {
-    border-color: rgb(189 148 104 / 0.55);
+    border-color: var(--color-gold);
   }
 
   /* Display face, as for card titles elsewhere */
   .package__name {
     margin: 0;
     font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
     font-size: clamp(1.75rem, 1.3rem + 1.1vw, 2.25rem);
     font-weight: var(--display-weight-small);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
-    text-transform: uppercase;
   }
 
   .package__price {
@@ -139,14 +137,14 @@ const headingId = `${pkg.id}-title`;
     margin-bottom: var(--space-3xs);
     color: var(--text-muted);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
   }
 
   .package__amount {
-    color: var(--accent); /* copper on navy: 6.16:1 */
+    color: var(--highlight); /* Classic Blue on powder: 3.31:1, large text only (26px and up) */
     font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
     font-size: clamp(2.75rem, 2rem + 2vw, 3.5rem);
     font-weight: var(--display-weight-small);
     line-height: 1;
@@ -215,6 +213,7 @@ const headingId = `${pkg.id}-title`;
     display: block;
     margin-top: 0.15em;
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
   }
@@ -239,8 +238,8 @@ const headingId = `${pkg.id}-title`;
       padding: 14px 10px 12px;
       border-radius: var(--radius-sm);
       box-shadow:
-        0 1px 2px rgb(17 29 43 / 0.18),
-        0 12px 22px -14px rgb(17 29 43 / 0.5);
+        0 1px 2px rgb(34 38 43 / 0.12),
+        0 12px 22px -14px rgb(34 38 43 / 0.35);
     }
 
     .package::before {

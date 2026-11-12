@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { blackMangoCss, blackMangoFaces, blackMangoPreload } from '../lib/black-mango';
 
 interface Props {
   title: string;
@@ -10,6 +11,11 @@ interface Props {
 
 const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Display font: only declared for the Black Mango files that exist.
+const fontFaces = blackMangoFaces();
+const fontCss = blackMangoCss(fontFaces);
+const fontPreload = blackMangoPreload(fontFaces);
 ---
 
 <!doctype html>
@@ -21,7 +27,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#111d2b" />
+    <meta name="theme-color" content="#efe7de" />
+    {fontPreload && <link rel="preload" href={fontPreload} as="font" type="font/woff2" crossorigin />}
+    {fontCss && <style is:inline set:html={fontCss} />}
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>

@@ -13,7 +13,7 @@ const current = Astro.url.pathname;
 const isCurrent = (href: string) => !href.includes('#') && (current === href || current.startsWith(href));
 ---
 
-<header class="site-header" data-tone="navy" data-site-header>
+<header class="site-header" data-tone="beige" data-site-header>
   <div class="site-header__inner">
     <Wordmark />
 
@@ -114,10 +114,11 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     min-height: 2.75rem;
     padding: 0 var(--space-xs);
     background: transparent;
-    border: 1px solid var(--line);
+    border: 1px solid var(--field);
     border-radius: var(--radius-sm);
     color: var(--text);
     font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     cursor: pointer;
@@ -243,18 +244,18 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       position: relative;
       padding-block: var(--space-2xs);
       font-size: var(--text-sm);
+      font-weight: var(--weight-medium);
       letter-spacing: var(--tracking-wide);
       text-transform: uppercase;
     }
 
-    /* Metallic underline marks the current page */
-    /* Underline that draws in on hover and keyboard focus (solid copper) */
+    /* Underline that draws in on hover and keyboard focus (Classic Blue, 3.99:1 on beige) */
     .site-header__link::after {
       content: '';
       position: absolute;
       inset: auto 0 0;
       height: 2px;
-      background: var(--color-copper);
+      background: var(--indicator);
       transform: scaleX(0);
       transform-origin: left;
       transition: transform var(--duration-base) var(--ease-out);
@@ -264,9 +265,8 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       transform: scaleX(1);
     }
 
-    /* The current page keeps a polished-copper line */
+    /* The current page keeps the line */
     .site-header__link[aria-current='page']::after {
-      background: var(--copper-metal-line);
       transform: none;
     }
   }

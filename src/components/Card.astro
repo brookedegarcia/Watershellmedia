@@ -3,10 +3,10 @@
  * Content card for services, portfolio items and similar content.
  * - href makes the whole card clickable through its title link (the title is
  *   the accessible name; the arrow cue is visual).
- * - surface sets the card's own tone, e.g. a cream card on a navy section.
- * - edge adds a polished-copper top edge (the card's small highlight).
+ * - surface sets the card's own tone, e.g. a beige card on a powder section.
+ * - edge adds an accent top edge in the tone's decor color (the card's small highlight).
  * - cue shows a label with a directional arrow at the bottom of linked cards.
- * - featured is kept for compatibility and also adds the copper edge.
+ * - featured is kept for compatibility and also adds the accent edge.
  * Slots: "media" (image or video above), default (body), "footer" (actions).
  *
  * Linked cards are tangible: a fine border and restrained shadow at rest;
@@ -18,7 +18,7 @@ interface Props {
   eyebrow?: string;
   level?: 2 | 3 | 4;
   href?: string;
-  surface?: 'cream' | 'navy';
+  surface?: 'beige' | 'powder' | 'blue' | 'gold';
   edge?: boolean;
   cue?: string;
   featured?: boolean;
@@ -100,14 +100,14 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     background: var(--surface);
   }
 
-  /* Polished-copper top edge: the card's small highlight */
+  /* Accent top edge in the tone's decor color: the card's small highlight */
   .card--edge::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
-    height: 2px;
-    background: var(--copper-metal-line);
+    height: 3px;
+    background: var(--decor);
   }
 
   .card__media :global(img),
@@ -129,6 +129,7 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     margin-bottom: var(--space-md);
     color: var(--text-muted);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
   }
@@ -136,12 +137,10 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
   .card__title {
     margin-bottom: var(--space-sm);
     font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
     font-weight: var(--display-weight-small);
     font-size: var(--text-2xl);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
-    text-transform: uppercase;
   }
 
   .card__link {
@@ -173,11 +172,11 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     align-items: center;
     gap: 0.5em;
     margin-top: var(--space-lg);
-    color: var(--text);
+    color: var(--accent);
     font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
-    -webkit-text-stroke: 0.02em currentColor;
   }
 
   .card__arrow {
@@ -198,22 +197,22 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
   .card--linked {
     cursor: pointer;
     box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.22),
-      0 12px 24px -14px rgb(0 0 0 / 0.5);
+      0 1px 2px rgb(34 38 43 / 0.12),
+      0 12px 24px -14px rgb(34 38 43 / 0.3);
   }
 
   .card__link:focus-visible {
     outline: none;
   }
 
-  /* Focus: copper ring outside the card (6.2:1 on navy) and the same lift as hover */
+  /* Focus: Classic Blue ring outside the card (3.31:1 on powder, 3.99:1 on beige) and the same lift as hover */
   .card--linked:has(.card__link:focus-visible) {
     --lift: -4px;
-    outline: 3px solid var(--color-copper);
+    outline: 3px solid var(--color-blue);
     outline-offset: 4px;
     box-shadow:
-      0 2px 4px rgb(0 0 0 / 0.25),
-      0 22px 38px -18px rgb(0 0 0 / 0.65);
+      0 2px 4px rgb(34 38 43 / 0.14),
+      0 22px 38px -18px rgb(34 38 43 / 0.4);
   }
 
   .card--linked:has(.card__link:focus-visible) .card__arrow {
@@ -224,8 +223,8 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
     .card--linked:hover {
       --lift: -4px;
       box-shadow:
-        0 2px 4px rgb(0 0 0 / 0.25),
-        0 22px 38px -18px rgb(0 0 0 / 0.65);
+        0 2px 4px rgb(34 38 43 / 0.14),
+        0 22px 38px -18px rgb(34 38 43 / 0.4);
     }
 
     .card--linked:hover .card__arrow {
@@ -237,8 +236,8 @@ const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
   .card--linked:active {
     --lift: -1px;
     box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.25),
-      0 6px 12px -8px rgb(0 0 0 / 0.5);
+      0 1px 2px rgb(34 38 43 / 0.14),
+      0 6px 12px -8px rgb(34 38 43 / 0.3);
     transition-duration: var(--duration-fast);
   }
 

@@ -12,9 +12,9 @@
 // Clients choose their level of support; do not push every visitor toward
 // full service or the highest-priced package.
 //
-// Brand rule: sections alternate exact navy and exact cream, with one solid
-// copper call-to-action band. Polished metallic copper is used for the
-// emphasised headline line, a few dividers and the portrait frame only.
+// Brand: Classic Blue (hero, about), Warm Beige and Powder Blue sections,
+// and one Soft Gold call-to-action band. Soft Gold also marks the emphasised
+// headline line; Dusty Rose is a warm accent (rules, portrait frame).
 import Button from '../components/Button.astro';
 import Hero from '../components/Hero.astro';
 import Placeholder from '../components/Placeholder.astro';
@@ -60,13 +60,13 @@ const services = [
 ---
 
 <PageLayout title="Watershell Media | Social Media Management and Content Creation" description={heroSupport}>
-  <!-- 1. Hero (navy over full-width video). Approved headline, supporting copy and CTA. -->
+  <!-- 1. Hero (Classic Blue over full-width video). Approved headline, supporting copy and CTA. -->
   <Hero labelledby="hero-title" scrollTarget="#value">
     <div class="hero-copy">
       <p class="caption">Watershell Media</p>
       <h1 id="hero-title" class="hero-title">
         <span class="hero-title__line">Your business,</span>{' '}
-        <span class="hero-title__line metal-text">brought to life.</span>
+        <span class="hero-title__line accent-text">brought to life.</span>
       </h1>
       <p class="hero-lead">{heroSupport}</p>
       <div class="cluster hero-actions">
@@ -76,12 +76,12 @@ const services = [
     </div>
   </Hero>
 
-  <!-- 2. Value proposition (cream). Approved heading; DRAFT intro and points. -->
-  <Section tone="cream" id="value" labelledby="value-title">
+  <!-- 2. Value proposition (beige). Approved heading; DRAFT intro and points. -->
+  <Section tone="beige" id="value" labelledby="value-title">
     <div class="value-head">
       <p class="caption">Why Watershell Media</p>
       <h2 id="value-title" class="section-title">You run the business. We'll bring it to life online.</h2>
-      <span class="copper-rule" aria-hidden="true"></span>
+      <span class="accent-rule" aria-hidden="true"></span>
       <p class="muted value-head__intro">
         Consistent, good-looking social media takes time most owners do not have. Hand it to a professional and get back
         to the work only you can do.
@@ -100,8 +100,8 @@ const services = [
     </dl>
   </Section>
 
-  <!-- 3. Services overview (navy). Approved area names; DRAFT heading, intro and descriptions. -->
-  <Section tone="navy" id="services" labelledby="services-title">
+  <!-- 3. Services overview (powder blue). Approved area names; DRAFT heading, intro and descriptions. -->
+  <Section tone="powder" id="services" labelledby="services-title">
     <div class="split-head">
       <div>
         <p class="caption">Services</p>
@@ -120,7 +120,7 @@ const services = [
               title={service.title}
               eyebrow={`0${i + 1}`}
               href={SERVICES_DETAILS_HREF}
-              surface="cream"
+              surface="beige"
               edge
               cue="Service details"
             >
@@ -132,8 +132,8 @@ const services = [
     </ul>
   </Section>
 
-  <!-- 4. Portfolio preview (cream). Placeholders only; never invented work. -->
-  <Section tone="cream" id="portfolio" labelledby="portfolio-title" width="wide">
+  <!-- 4. Portfolio preview (beige). Placeholders only; never invented work. -->
+  <Section tone="beige" id="portfolio" labelledby="portfolio-title" width="wide">
     <div class="split-head">
       <div>
         <p class="caption">Portfolio</p>
@@ -167,10 +167,10 @@ const services = [
     </div>
   </Section>
 
-  <!-- 5. About Brooke (navy). No approved founder story in the project yet: placeholders only. -->
-  <Section tone="navy" id="about" labelledby="about-title">
+  <!-- 5. About Brooke (Classic Blue). No approved founder story in the project yet: placeholders only. -->
+  <Section tone="blue" id="about" labelledby="about-title">
     <div class="about">
-      <div class="about__portrait copper-surface">
+      <div class="about__portrait accent-frame">
         <Placeholder block ratio="4 / 5" label="portrait of Brooke, 4:5" />
       </div>
       <div class="about__text">
@@ -182,9 +182,9 @@ const services = [
   </Section>
 
   <!--
-    6. Final call to action (solid copper band). Approved heading; DRAFT intro.
+    6. Final call to action (Soft Gold band). Approved heading; DRAFT intro.
   -->
-  <Section tone="copper" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
+  <Section tone="gold" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
     <div class="cta">
       <p class="caption">Discovery call</p>
       <h2 id="cta-title" class="section-title cta__title">Let's bring your business to life.</h2>
@@ -230,21 +230,20 @@ const services = [
   }
 
   /*
-   * The dominant element: two unbroken lines, uppercase, Noto Serif
-   * ExtraCondensed. The longer line ("BROUGHT TO LIFE.") is about 7.7em wide
-   * at this weight, so:
-   * - phones/tablets: sized to fill the width between the gutters;
-   * - desktop: 6.4vw keeps both lines inside the overlay's darkest zone
+   * The dominant element: two unbroken lines in Black Mango. The longer line
+   * ("brought to life.") is about 6.7em wide in a wide serif such as Georgia;
+   * the sizes below allow about 8.4em so a wider display face still fits:
+   * - phones/tablets: sized to the width between the gutters;
+   * - desktop: 5.6vw keeps both lines inside the overlay's solid zone
    *   (the left 55% of the frame).
+   * Re-check once the Black Mango files are installed.
    */
   .hero-title {
     margin-bottom: var(--space-lg);
-    font-size: calc((100vw - 2 * var(--gutter)) / 7.9);
-    font-weight: 500;
-    line-height: 0.92;
-    letter-spacing: 0.01em;
-    /* Extra separation from bright footage */
-    filter: drop-shadow(0 0.02em 0.06em rgb(17 29 43 / 0.6));
+    font-size: calc((100vw - 2 * var(--gutter)) / 8.4);
+    font-weight: var(--display-weight);
+    line-height: 1.02;
+    letter-spacing: 0;
   }
 
   .hero-title__line {
@@ -254,7 +253,7 @@ const services = [
 
   @media (min-width: 64rem) {
     .hero-title {
-      font-size: clamp(4rem, 6.4vw, 9rem);
+      font-size: clamp(3.75rem, 5.6vw, 8rem);
     }
   }
 
@@ -270,7 +269,7 @@ const services = [
     margin-top: var(--space-lg);
   }
 
-  /* ---------- Services: three cream cards on navy ---------- */
+  /* ---------- Services: three beige cards on powder blue ---------- */
   .service-cards {
     display: grid;
     gap: var(--space-md);
@@ -306,7 +305,7 @@ const services = [
   .work-item :global(.placeholder--block) {
     max-width: 100%;
     border-radius: var(--radius-sm);
-    box-shadow: 0 18px 36px -24px rgb(17 29 43 / 0.45);
+    box-shadow: 0 18px 36px -24px rgb(34 38 43 / 0.35);
   }
 
   .work-caption {
@@ -421,7 +420,7 @@ const services = [
     }
   }
 
-  /* Thin polished-copper frame around the portrait */
+  /* Thin Dusty Rose frame around the portrait */
   .about__portrait {
     max-width: 28rem;
     padding: 4px;
@@ -431,27 +430,27 @@ const services = [
   .about__portrait :global(.placeholder--block) {
     max-width: 100%;
     border-radius: 1px;
-    background-color: var(--color-navy);
+    background-color: var(--surface);
   }
 
   .about__text .section-title {
     margin-bottom: var(--space-lg);
   }
 
-  /* ---------- Final CTA (solid copper band) ---------- */
+  /* ---------- Final CTA (Soft Gold band) ---------- */
   :global(.cta-band) {
     position: relative;
   }
 
-  /* Polished-copper edges frame the band */
+  /* Thin Classic Blue edges frame the band */
   :global(.cta-band)::before,
   :global(.cta-band)::after {
     content: '';
     position: absolute;
     right: 0;
     left: 0;
-    height: 3px;
-    background: var(--copper-metal-line);
+    height: 2px;
+    background: var(--decor);
   }
 
   :global(.cta-band)::before {

@@ -1,6 +1,6 @@
 ---
 /**
- * Section heading block: optional eyebrow, title, optional copper rule and
+ * Section heading block: optional eyebrow, title, optional accent rule and
  * an intro paragraph passed in the default slot.
  * `level` sets the semantic heading; `size` sets the visual size.
  */
@@ -32,7 +32,7 @@ const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
 <header class:list={['section-heading', `section-heading--${align}`, className]}>
   {eyebrow && <span class="eyebrow">{eyebrow}</span>}
   <Heading id={id} class={`title-${size}`}>{title}</Heading>
-  {rule && <span class="copper-rule" aria-hidden="true"></span>}
+  {rule && <span class="accent-rule" aria-hidden="true"></span>}
   {
     Astro.slots.has('default') && (
       <div class="section-heading__intro">
@@ -53,7 +53,7 @@ const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
     text-align: center;
   }
 
-  .section-heading--center .copper-rule,
+  .section-heading--center .accent-rule,
   .section-heading--center :global(p) {
     margin-inline: auto;
   }

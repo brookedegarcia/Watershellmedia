@@ -4,110 +4,53 @@
  * rather than hard-coded values. Contrast ratios are WCAG 2.2 figures.
  */
 :root {
-  /* ---------- Brand colors ---------- */
-  --color-navy: #111d2b; /* primary */
-  --color-cream: #fbf3da;
-  --color-copper: #bd9468;
+  /* ---------- Brand colors (official) ---------- */
+  --color-beige: #efe7de; /* Warm Beige: primary neutral background */
+  --color-blue: #4173b0; /* Classic Blue: primary brand color, buttons, prominent elements */
+  --color-powder: #c3d7ea; /* Powder Blue: secondary backgrounds, supporting elements */
+  --color-rose: #eabcb5; /* Dusty Rose: warm accent */
+  --color-gold: #edce7a; /* Soft Gold: highlights and decorative accents */
 
   /*
-   * ---------- Supporting colors ----------
-   * Brand rule: section backgrounds use only exact navy, exact cream or
-   * solid copper. Secondary text and dividers are mixes of the brand colors
-   * (no separate navy or blue-black shades).
+   * ---------- Supporting neutrals (for readability) ----------
+   * The five brand colors are close in lightness to one another (1.0–1.4:1),
+   * so they never carry text on each other. Text uses these neutrals.
+   * Contrast ratios are WCAG 2.2.
    */
-  --color-navy-raised: #1a2a3d; /* card surfaces only (design-system preview); never a section background */
-  --color-navy-line: #343d45; /* dividers on navy: 85% navy + 15% cream */
-  --color-paper: #fffbef; /* card surfaces only (design-system preview); never a section background */
-  --color-cream-line: #d8d3c0; /* dividers on cream: 85% cream + 15% navy */
-  --color-cream-muted: #ccc8b7; /* secondary text on navy: 80% cream + 20% navy */
-  --color-slate: #40484e; /* secondary text on cream: 80% navy + 20% cream */
-  --color-copper-light: #d4b089; /* hover on navy: 8.40:1 */
-  --color-copper-deep: #7e5a38; /* copper text on cream: 5.56:1 */
-
+  --color-white: #ffffff;
+  --color-ink: #22262b; /* text: 12.43:1 on beige, 10.31:1 powder, 9.93:1 gold */
+  --color-ink-muted: #4b4d4f; /* secondary text (ink 80% + beige): 6.94:1 beige, 5.75:1 powder, 5.54:1 gold */
+  --color-line: #c2bdb7; /* dividers on beige (ink 22% + beige); decorative */
+  --color-line-powder: #a8b7c4; /* dividers on powder blue; decorative */
+  --color-field: #747373; /* form field borders: 3.86:1 on beige (UI minimum 3:1) */
+  --color-line-blue: #7a9dc8; /* dividers on Classic Blue (white 30% + blue); decorative */
   /*
-   * Metallic copper: smooth, polished copper catching soft studio light.
-   * Burnt-orange highlights, deeper reddish-brown shadows and a few soft,
-   * elongated reflections. No texture, grain or crinkle. Decorative accents
-   * only (selected rules, frames and the emphasised headline line); buttons
-   * and other interactive elements use solid --color-copper.
+   * Classic Blue is 3.99:1 on beige and 3.31:1 on powder: fine for large text,
+   * buttons and borders (3:1), too light for small text (4.5:1). Small blue
+   * text (links) and the button hover state use this deeper shade of the same
+   * blue (75% Classic Blue + 25% black): 6.14:1 beige, 5.09:1 powder, 4.91:1 gold.
    */
-  --metal-shadow: #7a3518; /* deep reddish-brown */
-  --metal-deep: #9c4a22;
-  --metal-body: #b8622f;
-  --metal-burnt: #d9803f; /* burnt-orange */
-  --metal-glow: #efa868;
-  --metal-spec: #fbdcb6; /* soft highlight */
-
-  /*
-   * Surfaces and frames: one broad, elongated reflection across the metal,
-   * with soft studio light from the upper left.
-   */
-  --copper-metal:
-    linear-gradient(172deg, rgb(255 236 214 / 0.2) 0%, transparent 38%, rgb(70 24 8 / 0.26) 100%),
-    linear-gradient(
-      100deg,
-      var(--metal-shadow) 0%,
-      var(--metal-deep) 12%,
-      var(--metal-body) 25%,
-      var(--metal-burnt) 35%,
-      var(--metal-glow) 42%,
-      var(--metal-spec) 47%,
-      var(--metal-glow) 53%,
-      var(--metal-burnt) 60%,
-      var(--metal-body) 71%,
-      var(--metal-deep) 83%,
-      var(--metal-body) 93%,
-      var(--metal-burnt) 100%
-    );
-
-  /* Thin rules and edges (1–3px): a single soft reflection along the line. */
-  --copper-metal-line: linear-gradient(
-    90deg,
-    var(--metal-deep) 0%,
-    var(--metal-body) 18%,
-    var(--metal-burnt) 32%,
-    var(--metal-glow) 42%,
-    var(--metal-spec) 47%,
-    var(--metal-glow) 52%,
-    var(--metal-burnt) 62%,
-    var(--metal-body) 78%,
-    var(--metal-deep) 100%
-  );
-
-  /*
-   * Large display text (the "BROUGHT TO LIFE." headline): polished lettering
-   * lit from above, with a darker reflected band and one elongated diagonal
-   * glint. The darkest stop (#c46a35) is 4.42:1 on navy, above the 3:1
-   * large-text minimum; the glint only lightens.
-   */
-  --copper-metal-text:
-    linear-gradient(105deg, transparent 28%, rgb(255 230 200 / 0.4) 40%, transparent 52%),
-    linear-gradient(
-      180deg,
-      #f6c494 0%,
-      #e9a466 22%,
-      #d98a4c 40%,
-      #c46a35 52%,
-      #d3814a 64%,
-      #eaa66d 80%,
-      #d48450 100%
-    );
+  --color-blue-deep: #315684;
 
 
   /* ---------- Typography ---------- */
   /*
-   * Display: Noto Serif ExtraCondensed, i.e. the Noto Serif variable font at
-   * its narrowest width (font-stretch 62.5%). SIL OFL 1.1, self-hosted via
-   * @fontsource-variable/noto-serif. Used in uppercase for headlines and
-   * section titles. Fallbacks are condensed where the system has one.
+   * Display: Black Mango, for headings, hero and featured text. It is a
+   * licensed font supplied by the owner and self-hosted from
+   * src/assets/fonts/black-mango/ (see src/lib/black-mango.ts). Until the files
+   * are added, browsers use the serif fallbacks below and the build warns.
    */
-  --font-display: 'Noto Serif Variable', 'Noto Serif', 'Georgia', 'Times New Roman', serif;
-  --display-stretch: 62.5%; /* ExtraCondensed */
-  --display-weight: 300; /* large headlines */
-  --display-weight-small: 400; /* smaller titles, so strokes stay sturdy */
-  --tracking-display: 0.005em;
-  --leading-display: 0.95;
-  --font-body: 'Didact Gothic', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-display: 'Black Mango', 'Georgia', 'Times New Roman', serif;
+  --display-weight: 400; /* large headlines */
+  --display-weight-small: 400; /* smaller titles */
+  --tracking-display: 0;
+  --leading-display: 1.05;
+  /*
+   * Body: Quicksand (SIL OFL 1.1), variable weight 300–700, self-hosted via
+   * @fontsource-variable/quicksand: paragraphs, navigation, buttons, forms,
+   * captions, subheadings and footer.
+   */
+  --font-body: 'Quicksand Variable', 'Quicksand', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
 
   /* Fluid type scale: 320px to 1440px viewports */
   --text-xs: 0.8125rem; /* 13px */
@@ -119,16 +62,18 @@
   --text-3xl: clamp(2.25rem, 1.8rem + 2.25vw, 4rem);
   --text-4xl: clamp(2.75rem, 2rem + 3.75vw, 5.75rem);
 
-  /* Didact Gothic ships one weight (400); avoid faux bold in headings. */
+  /* Quicksand weights (variable font: any value 300–700 works) */
   --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600; /* buttons, card cues, small labels */
 
-  --leading-tight: 1.05;
-  --leading-snug: 1.25;
-  --leading-normal: 1.6;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.65;
 
   --tracking-tight: -0.01em;
   --tracking-wide: 0.08em;
-  --tracking-eyebrow: 0.18em;
+  --tracking-eyebrow: 0.16em;
 
   /* ---------- Spacing ---------- */
   --space-3xs: 0.25rem;
@@ -159,10 +104,10 @@
   --radius-lg: 8px;
   --radius-pill: 999px;
 
-  /* ---------- Shadows (navy-tinted, subtle) ---------- */
-  --shadow-sm: 0 1px 2px rgb(17 29 43 / 0.12);
-  --shadow-md: 0 6px 20px -8px rgb(17 29 43 / 0.28);
-  --shadow-lg: 0 24px 48px -20px rgb(17 29 43 / 0.45);
+  /* ---------- Shadows (ink-tinted, subtle) ---------- */
+  --shadow-sm: 0 1px 2px rgb(34 38 43 / 0.1);
+  --shadow-md: 0 6px 20px -8px rgb(34 38 43 / 0.22);
+  --shadow-lg: 0 24px 48px -20px rgb(34 38 43 / 0.32);
 
   /* ---------- Motion ---------- */
   --duration-fast: 150ms;
@@ -186,84 +131,100 @@
 
 /*
  * Surface tones. Any element with data-tone sets the context colors that
- * components read. Every text/background pair here passes WCAG AA.
+ * components read; components never use raw brand colors for text.
+ * - text, text-muted, accent (links): at least 4.5:1 on the surface.
+ * - highlight: large display text only (at least 3:1).
+ * - indicator, focus-ring, button-bg edges: at least 3:1 (UI).
+ * - decor: purely decorative rules, edges and frames (no contrast need).
  */
 :root,
-[data-tone='navy'] {
-  --surface: var(--color-navy);
-  --surface-raised: var(--color-navy-raised);
-  --text: var(--color-cream); /* 15.34:1 */
-  --text-muted: var(--color-cream-muted); /* ~10:1 */
-  --accent: var(--color-copper); /* 6.16:1 */
-  --accent-hover: var(--color-cream);
-  --line: var(--color-navy-line);
-  --focus-ring: var(--color-copper); /* 6.16:1 */
-  --button-bg: var(--color-copper);
-  --button-text: var(--color-navy); /* 6.16:1 */
-  --button-bg-hover: var(--color-cream);
-  --button-outline: var(--color-cream);
+[data-tone='beige'] {
+  --surface: var(--color-beige);
+  --surface-raised: var(--color-white);
+  --text: var(--color-ink); /* 12.43:1 */
+  --text-muted: var(--color-ink-muted); /* 6.94:1 */
+  --accent: var(--color-blue-deep); /* links: 6.14:1 */
+  --accent-hover: var(--color-ink);
+  --highlight: var(--color-blue); /* large text: 3.99:1 */
+  --decor: var(--color-rose);
+  --indicator: var(--color-blue); /* 3.99:1 */
+  --line: var(--color-line);
+  --field: var(--color-field); /* 3.86:1 */
+  --focus-ring: var(--color-blue); /* 3.99:1 */
+  --button-bg: var(--color-blue);
+  --button-text: var(--color-white); /* 4.88:1 */
+  --button-bg-hover: var(--color-blue-deep);
+  --button-text-hover: var(--color-white); /* 7.51:1 */
+  --button-edge: var(--color-blue-deep);
+  --button-outline: var(--color-blue); /* 3.99:1 */
+  --button-outline-text: var(--color-blue-deep); /* 6.14:1 */
 }
 
-[data-tone='navy-raised'] {
-  --surface: var(--color-navy-raised);
-  --surface-raised: #223449;
-  --text: var(--color-cream);
-  --text-muted: var(--color-cream-muted);
-  --accent: var(--color-copper); /* 5.27:1 */
-  --accent-hover: var(--color-cream);
-  --line: #34496a;
-  --focus-ring: var(--color-copper);
-  --button-bg: var(--color-copper);
-  --button-text: var(--color-navy);
-  --button-bg-hover: var(--color-cream);
-  --button-outline: var(--color-cream);
+/* Secondary background. */
+[data-tone='powder'] {
+  --surface: var(--color-powder);
+  --surface-raised: var(--color-beige);
+  --text: var(--color-ink); /* 10.31:1 */
+  --text-muted: var(--color-ink-muted); /* 5.75:1 */
+  --accent: var(--color-blue-deep); /* 5.09:1 */
+  --accent-hover: var(--color-ink);
+  --highlight: var(--color-blue); /* large text: 3.31:1 */
+  --decor: var(--color-blue);
+  --indicator: var(--color-blue); /* 3.31:1 */
+  --line: var(--color-line-powder);
+  --field: var(--color-field);
+  --focus-ring: var(--color-blue); /* 3.31:1 */
+  --button-bg: var(--color-blue);
+  --button-text: var(--color-white); /* 4.88:1 */
+  --button-bg-hover: var(--color-blue-deep);
+  --button-text-hover: var(--color-white);
+  --button-edge: var(--color-blue-deep);
+  --button-outline: var(--color-blue);
+  --button-outline-text: var(--color-blue-deep); /* 5.09:1 */
 }
 
-[data-tone='cream'] {
-  --surface: var(--color-cream);
-  --surface-raised: var(--color-paper);
-  --text: var(--color-navy); /* 15.34:1 */
-  --text-muted: var(--color-slate); /* 8.40:1 */
-  --accent: var(--color-navy); /* copper fails as text on cream; use navy */
-  --accent-hover: var(--color-navy);
-  --line: var(--color-cream-line);
-  --focus-ring: var(--color-navy);
-  --button-bg: var(--color-navy);
-  --button-text: var(--color-cream); /* 15.34:1 */
-  --button-bg-hover: var(--color-copper);
-  --button-text-hover: var(--color-navy); /* 6.16:1 */
-  --button-outline: var(--color-navy);
+/* Prominent brand sections (hero, about, footer). */
+[data-tone='blue'] {
+  --surface: var(--color-blue);
+  --surface-raised: var(--color-blue);
+  --text: var(--color-white); /* 4.88:1 */
+  --text-muted: var(--color-white); /* no lighter tint passes 4.5:1 on Classic Blue */
+  --accent: var(--color-white);
+  --accent-hover: var(--color-white);
+  --highlight: var(--color-gold); /* large text: 3.19:1 */
+  --decor: var(--color-gold);
+  --indicator: var(--color-gold); /* 3.19:1 */
+  --line: var(--color-line-blue);
+  --field: var(--color-white);
+  --focus-ring: var(--color-white); /* 4.88:1 */
+  --button-bg: var(--color-white);
+  --button-text: var(--color-blue); /* 4.88:1 */
+  --button-bg-hover: var(--color-beige);
+  --button-text-hover: var(--color-blue-deep); /* 6.14:1 */
+  --button-edge: var(--color-powder);
+  --button-outline: var(--color-white);
+  --button-outline-text: var(--color-white);
 }
 
-[data-tone='paper'] {
-  --surface: var(--color-paper);
-  --surface-raised: #ffffff;
-  --text: var(--color-navy);
-  --text-muted: var(--color-slate);
-  --accent: var(--color-navy);
-  --accent-hover: var(--color-navy);
-  --line: var(--color-cream-line);
-  --focus-ring: var(--color-navy);
-  --button-bg: var(--color-navy);
-  --button-text: var(--color-cream);
-  --button-bg-hover: var(--color-copper);
-  --button-text-hover: var(--color-navy);
-  --button-outline: var(--color-navy);
-}
-
-/* Solid copper: the prominent call-to-action band. */
-[data-tone='copper'] {
-  --surface: var(--color-copper);
-  --surface-raised: var(--color-copper);
-  --text: var(--color-navy); /* 6.16:1 */
-  --text-muted: var(--color-navy); /* muted navy would fall below 4.5:1 on copper */
-  --accent: var(--color-navy);
-  --accent-hover: var(--color-navy);
-  --line: rgb(17 29 43 / 0.35);
-  --focus-ring: var(--color-navy);
-  --button-bg: var(--color-navy);
-  --button-text: var(--color-cream); /* 15.34:1 */
-  --button-bg-hover: var(--color-cream);
-  --button-text-hover: var(--color-navy); /* 15.34:1 */
-  --button-outline: var(--color-navy);
+/* Soft Gold: the call-to-action band. */
+[data-tone='gold'] {
+  --surface: var(--color-gold);
+  --surface-raised: var(--color-gold);
+  --text: var(--color-ink); /* 9.93:1 */
+  --text-muted: var(--color-ink-muted); /* 5.54:1 */
+  --accent: var(--color-blue-deep); /* 4.91:1 */
+  --accent-hover: var(--color-ink);
+  --highlight: var(--color-ink);
+  --decor: var(--color-blue);
+  --indicator: var(--color-ink);
+  --line: rgb(34 38 43 / 0.3);
+  --field: var(--color-ink);
+  --focus-ring: var(--color-ink); /* 9.93:1 */
+  --button-bg: var(--color-blue); /* edge 3.19:1 against gold */
+  --button-text: var(--color-white); /* 4.88:1 */
+  --button-bg-hover: var(--color-blue-deep);
+  --button-text-hover: var(--color-white);
+  --button-edge: var(--color-blue-deep);
+  --button-outline: var(--color-ink);
+  --button-outline-text: var(--color-ink);
 }

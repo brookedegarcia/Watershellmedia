@@ -45,13 +45,12 @@ const classes = ['button', `button--${variant}`, `button--${size}`, className];
 
 <style>
   /*
-   * Buttons. Labels use Didact Gothic thickened with a fine stroke in the
-   * text colour: Didact Gothic ships one weight (400), so this gives a clean
-   * semibold without the browser's faux bold or a second typeface.
+   * Buttons. Labels use Quicksand semibold (600).
    *
-   * Primary buttons are raised: a soft cream highlight on the top edge, a
-   * navy shade on the bottom edge and a visible shadow. Hover lifts them and
-   * deepens the shadow; press moves them down and compresses it. Hover
+   * Primary buttons are raised: a soft light highlight on the top edge, a
+   * deeper edge on the bottom (--button-edge) and a visible shadow. Hover
+   * lifts them, deepens the shadow and darkens the fill (Classic Blue to its
+   * deep shade); press moves them down and compresses it. Hover
    * effects only apply on devices that can hover, so touch never sticks;
    * :active gives touch feedback. Under reduced motion nothing moves.
    */
@@ -67,12 +66,12 @@ const classes = ['button', `button--${variant}`, `button--${size}`, className];
     border-radius: var(--radius-sm);
     font-family: var(--font-body);
     font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
     letter-spacing: 0.1em;
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
     text-transform: uppercase;
-    -webkit-text-stroke: 0.025em currentColor;
     cursor: pointer;
     transform: translateY(var(--lift));
     transition:
@@ -96,34 +95,39 @@ const classes = ['button', `button--${variant}`, `button--${size}`, className];
   }
 
   /* ---------- Primary: solid, raised ---------- */
+  /* Top highlight, a bottom edge in the tone's button edge color, soft shadow */
   .button--primary {
     background: var(--button-bg);
     color: var(--button-text);
     box-shadow:
-      inset 0 1px 0 rgb(251 243 218 / 0.5),
-      inset 0 -2px 0 rgb(17 29 43 / 0.22),
-      0 2px 3px rgb(0 0 0 / 0.28),
-      0 10px 22px -10px rgb(0 0 0 / 0.6);
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -2px 0 var(--button-edge),
+      0 2px 3px rgb(34 38 43 / 0.16),
+      0 10px 22px -10px rgb(34 38 43 / 0.4);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .button--primary:hover {
       --lift: -2px;
+      background: var(--button-bg-hover);
+      color: var(--button-text-hover);
       box-shadow:
-        inset 0 1px 0 rgb(251 243 218 / 0.55),
-        inset 0 -2px 0 rgb(17 29 43 / 0.22),
-        0 4px 6px rgb(0 0 0 / 0.3),
-        0 16px 30px -12px rgb(0 0 0 / 0.65);
+        inset 0 1px 0 rgb(255 255 255 / 0.28),
+        inset 0 -2px 0 var(--button-edge),
+        0 4px 6px rgb(34 38 43 / 0.18),
+        0 16px 30px -12px rgb(34 38 43 / 0.45);
     }
   }
 
   .button--primary:active {
     --lift: 1px;
+    background: var(--button-bg-hover);
+    color: var(--button-text-hover);
     box-shadow:
-      inset 0 1px 0 rgb(251 243 218 / 0.35),
-      inset 0 -1px 0 rgb(17 29 43 / 0.22),
-      0 1px 1px rgb(0 0 0 / 0.3),
-      0 3px 8px -4px rgb(0 0 0 / 0.5);
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      inset 0 -1px 0 var(--button-edge),
+      0 1px 1px rgb(34 38 43 / 0.18),
+      0 3px 8px -4px rgb(34 38 43 / 0.35);
     transition-duration: var(--duration-fast);
   }
 
@@ -131,15 +135,14 @@ const classes = ['button', `button--${variant}`, `button--${size}`, className];
   .button--secondary {
     background: transparent;
     border-color: var(--button-outline);
-    color: var(--text);
+    color: var(--button-outline-text);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .button--secondary:hover {
       --lift: -2px;
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.5);
+      border-color: var(--button-outline-text);
+      box-shadow: 0 10px 20px -12px rgb(34 38 43 / 0.35);
     }
   }
 

@@ -4,8 +4,8 @@ import Section from './Section.astro';
 import { primaryCta } from '../data/navigation';
 
 /**
- * Closing call-to-action band: solid copper with polished-copper edges,
- * navy text and a navy "Book a Discovery Call" button. Matches the
+ * Closing call-to-action band: Soft Gold with thin Classic Blue edges, ink
+ * text and a Classic Blue "Book a Discovery Call" button. Matches the
  * homepage's final CTA (which keeps its own markup for now).
  * Default slot: optional short intro under the heading.
  */
@@ -19,7 +19,7 @@ const { title, caption = 'Discovery call', id = 'book-a-call' } = Astro.props;
 const titleId = `${id}-title`;
 ---
 
-<Section tone="copper" id={id} labelledby={titleId} width="narrow" class="cta-band">
+<Section tone="gold" id={id} labelledby={titleId} width="narrow" class="cta-band">
   <div class="cta">
     <p class="caption cta__caption">{caption}</p>
     <h2 id={titleId} class="cta__title">{title}</h2>
@@ -45,8 +45,8 @@ const titleId = `${id}-title`;
     position: absolute;
     right: 0;
     left: 0;
-    height: 3px;
-    background: var(--copper-metal-line);
+    height: 2px;
+    background: var(--decor);
   }
 
   :global(.cta-band)::before {

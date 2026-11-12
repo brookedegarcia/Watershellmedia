@@ -44,16 +44,17 @@ const { link = true, class: className } = Astro.props;
 
   .wordmark__name {
     font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
     font-weight: var(--display-weight-small);
-    font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.625rem);
-    letter-spacing: 0.04em;
+    /* Scales down on narrow phones so it fits beside the menu button (one row at 320px) */
+    font-size: clamp(1rem, 0.6rem + 2vw, 1.625rem);
+    letter-spacing: 0.03em;
     text-transform: uppercase;
   }
 
   .wordmark__sub {
     font-family: var(--font-body);
     font-size: 0.75rem;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
     color: var(--accent);

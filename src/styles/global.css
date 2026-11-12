@@ -3,15 +3,14 @@
  * Component styles live in each component's scoped <style> block.
  */
 
-/* Didact Gothic (SIL OFL), self-hosted via @fontsource. Latin subsets only. */
-@import '@fontsource/didact-gothic/latin-400.css';
-@import '@fontsource/didact-gothic/latin-ext-400.css';
 /*
- * Noto Serif ExtraCondensed (SIL OFL), self-hosted via @fontsource-variable.
- * The width+weight variable file; ExtraCondensed is font-stretch 62.5%.
- * Latin Extended only downloads if accented characters appear.
+ * Quicksand (SIL OFL 1.1), body font, self-hosted via @fontsource-variable:
+ * one variable file, weights 300–700. Latin Extended and Vietnamese subsets
+ * only download if those characters appear (unicode-range).
+ * Black Mango (display) is declared in src/layouts/BaseLayout.astro, only
+ * for the font files that exist in src/assets/fonts/black-mango/.
  */
-@import '@fontsource-variable/noto-serif/wdth.css';
+@import '@fontsource-variable/quicksand/index.css';
 @import './tokens.css';
 
 /* ---------- Reset ---------- */
@@ -85,10 +84,7 @@ h4 {
   text-wrap: balance;
 }
 
-/*
- * Titles: Noto Serif ExtraCondensed, uppercase. The source text keeps its
- * normal case, so screen readers and search engines read it naturally.
- */
+/* Titles: Black Mango, in the source text's own case. */
 h1,
 h2,
 .title-1,
@@ -96,11 +92,9 @@ h2,
 .title-3,
 .display {
   font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
   font-weight: var(--display-weight);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
-  text-transform: uppercase;
 }
 
 .title-3 {
@@ -121,10 +115,11 @@ h2,
   font-size: var(--text-2xl);
 }
 
-/* Subheadings: Didact Gothic */
+/* Subheadings: Quicksand */
 h3,
 .subheading {
   font-family: var(--font-body);
+  font-weight: var(--weight-medium);
   font-size: var(--text-xl);
   line-height: var(--leading-snug);
   letter-spacing: 0;
@@ -132,6 +127,7 @@ h3,
 
 h4 {
   font-family: var(--font-body);
+  font-weight: var(--weight-medium);
   font-size: var(--text-lg);
   line-height: var(--leading-snug);
   letter-spacing: 0;
@@ -148,6 +144,7 @@ p {
   margin: 0 0 var(--space-xs);
   font-family: var(--font-body);
   font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-eyebrow);
   line-height: var(--leading-snug);
   text-transform: uppercase;
@@ -180,7 +177,7 @@ li + li {
 }
 
 li::marker {
-  color: var(--accent);
+  color: var(--highlight);
 }
 
 hr {
@@ -215,8 +212,8 @@ a:hover {
 
 /* ---------- Selection ---------- */
 ::selection {
-  background: var(--color-copper);
-  color: var(--color-navy);
+  background: var(--color-gold);
+  color: var(--color-ink); /* 9.93:1 */
 }
 
 /* ---------- Utilities ---------- */
@@ -257,62 +254,47 @@ a:hover {
   align-items: center;
 }
 
-/* Thin polished-copper rule: the signature accent. Decorative only. */
-.copper-rule {
+/* Short accent rule under headings. Decorative; color follows the tone. */
+.accent-rule {
   display: block;
   width: 4.5rem;
-  height: 2px;
+  height: 3px;
   border: 0;
+  border-radius: var(--radius-pill);
   margin: 0 0 var(--space-md);
-  background: var(--copper-metal-line);
+  background: var(--decor);
 }
 
 /*
- * Polished copper surface for selected frames and small decorative areas
- * (e.g. the portrait frame). Use sparingly. Never place text on it.
+ * Solid accent frame for selected images (e.g. the portrait frame), in
+ * Dusty Rose. Decorative; never place text on it.
  */
-.copper-surface {
-  background: var(--copper-metal);
-  box-shadow:
-    inset 0 1px 0 rgb(255 230 205 / 0.4),
-    inset 0 -1px 0 rgb(60 20 8 / 0.5);
+.accent-frame {
+  background: var(--color-rose);
 }
 
 /*
- * Polished copper text, for large display headlines only (e.g. "BROUGHT TO
- * LIFE."). Its darkest stop is 4.42:1 on navy, above the 3:1 large-text
- * minimum. Falls back to solid copper where background-clip: text is
- * unsupported, and to the system text colour in forced-colours (high
- * contrast) mode. Never use for body text or on cream.
+ * Emphasised words in large display headlines (e.g. "brought to life."):
+ * the tone's highlight color, Soft Gold on Classic Blue (3.19:1, large text
+ * only). Forced-colours mode keeps the system text colour.
  */
-.metal-text {
-  color: var(--color-copper);
-}
-
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .metal-text {
-    background: var(--copper-metal-text);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
+.accent-text {
+  color: var(--highlight);
 }
 
 @media (forced-colors: active) {
-  .metal-text {
-    background: none;
+  .accent-text {
     color: CanvasText;
-    -webkit-text-fill-color: CanvasText;
   }
 }
 
-/* Quiet caption label, e.g. "Services:" — Didact Gothic, muted, spaced. */
+/* Quiet caption label, e.g. "Services:" — Quicksand, muted, spaced. */
 .caption {
   display: block;
   margin: 0 0 var(--space-xs);
   color: var(--text-muted);
   font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-eyebrow);
   line-height: var(--leading-snug);
