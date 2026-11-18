@@ -6,7 +6,7 @@ import { primaryCta, primaryNav } from '../data/navigation';
 /*
  * Site header with primary navigation.
  * Without JavaScript the menu is always visible (stacked on small screens).
- * With JavaScript, small screens get a Menu toggle.
+ * With JavaScript, screens below 64rem (1024px) get a Menu toggle.
  */
 const current = Astro.url.pathname;
 // Section links (containing '#') never mark the current page.
@@ -80,9 +80,21 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       }
     });
 
-    window.matchMedia('(min-width: 60rem)').addEventListener('change', (event) => {
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
       if (event.matches) setOpen(false);
     });
+  }
+
+  // A header taller than a quarter of the screen (e.g. with enlarged text)
+  // stops being sticky, so it never covers the content or the focused
+  // element (WCAG 2.4.11). The open mobile menu is left as it is.
+  if (header) {
+    const updateSticky = () => {
+      if (header.dataset.open === 'true') return;
+      header.dataset.tall = String(header.offsetHeight > window.innerHeight * 0.25);
+    };
+    new ResizeObserver(updateSticky).observe(header);
+    window.addEventListener('resize', updateSticky);
   }
 </script>
 
@@ -93,6 +105,18 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     z-index: 50;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
+  }
+
+  /* Not sticky when it would take too much of the screen (see the script above) */
+  .site-header[data-tall='true'] {
+    position: relative;
+  }
+
+  /* Very short screens (landscape phones, zoomed windows): scroll away normally */
+  @media (max-height: 30rem) {
+    .site-header {
+      position: relative;
+    }
   }
 
   .site-header__inner {
@@ -211,9 +235,14 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     }
   }
 
-  @media (min-width: 60rem) {
+  /* Desktop navigation from 64rem (1024px), where it fits on one row */
+  @media (min-width: 64rem) {
+    /*
+     * One row at normal text sizes. When a visitor enlarges text (e.g. 200%),
+     * the menu and its links wrap instead of overflowing sideways (WCAG 1.4.4).
+     */
     .site-header__inner {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
 
     .site-header__toggle,
@@ -225,15 +254,18 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     .site-header[data-enhanced='true'][data-open='false'] .site-header__menu {
       display: flex;
       flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: center;
-      gap: var(--space-lg);
+      gap: var(--space-xs) var(--space-lg);
       width: auto;
       padding: 0;
     }
 
     .site-header__list {
       flex-direction: row;
-      gap: var(--space-lg);
+      flex-wrap: wrap;
+      gap: var(--space-2xs) var(--space-lg);
     }
 
     .site-header__list li + li {

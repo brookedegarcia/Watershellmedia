@@ -75,6 +75,10 @@ const headingId = `${pkg.id}-title`;
 <style>
   .package {
     position: relative;
+    container-type: inline-size; /* lets the price size against the card (cqi) */
+    min-width: 0; /* stay within the grid column when text is enlarged */
+    grid-template-columns: minmax(0, 1fr); /* contents shrink with the card instead of spilling out */
+    overflow-wrap: break-word; /* only breaks a word that cannot fit at all */
     display: grid;
     grid-template-rows: auto auto auto auto 1fr auto;
     gap: var(--space-md);
@@ -145,7 +149,8 @@ const headingId = `${pkg.id}-title`;
   .package__amount {
     color: var(--highlight); /* Classic Blue on powder: 3.31:1, large text only (26px and up) */
     font-family: var(--font-display);
-    font-size: clamp(2.75rem, 2rem + 2vw, 3.5rem);
+    /* Capped by the card's width (28cqi), so enlarged text never pushes the card wider */
+    font-size: min(clamp(2.75rem, 2rem + 2vw, 3.5rem), 28cqi);
     font-weight: var(--display-weight-small);
     line-height: 1;
   }
@@ -257,7 +262,7 @@ const headingId = `${pkg.id}-title`;
     }
 
     .package__amount {
-      font-size: clamp(1.625rem, 7.6vw, 2.125rem);
+      font-size: min(clamp(1.625rem, 7.6vw, 2.125rem), 28cqi);
     }
 
     .package__per {

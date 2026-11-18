@@ -41,6 +41,7 @@ const year = new Date().getFullYear();
 <style>
   .site-footer {
     position: relative;
+    overflow-wrap: anywhere; /* long emails and links wrap instead of overflowing at large text sizes */
     background: var(--surface);
     color: var(--text);
     padding-top: var(--space-2xl);
@@ -70,7 +71,7 @@ const year = new Date().getFullYear();
 
   @media (min-width: 48rem) {
     .site-footer__inner {
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     }
   }
 
