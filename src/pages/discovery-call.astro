@@ -5,7 +5,11 @@
 // in the owner's Google Calendar appointment schedule, embedded on the
 // confirmation step so they stay on the site.
 //
-// Welcome and confirmation copy, questions and options are the owner's.
+// Welcome and confirmation copy, questions and options are the owner's,
+// except the "What you need" step (DRAFT), which lets visitors choose
+// photography, videography, audio or event coverage as well as social media.
+// The social-media-only steps (history, goals, type of support) are skipped
+// when Social Media is not chosen.
 //
 // Configuration:
 // - PUBLIC_INQUIRY_ENDPOINT (build time, public URL; see .env.example):
@@ -21,7 +25,7 @@ import FormField from '../components/FormField.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Section from '../components/Section.astro';
 import { BOOKING_EMBED_URL, BOOKING_PAGE_URL } from '../data/booking';
-import { goalOptions, inquirySteps, supportOptions } from '../data/inquiry';
+import { goalOptions, inquirySteps, serviceOptions, supportOptions } from '../data/inquiry';
 import PageLayout from '../layouts/PageLayout.astro';
 
 const isHttps = (url: string) => /^https:\/\/\S+$/.test(url);
@@ -48,12 +52,12 @@ const stepCount = inquirySteps.length;
   title="Book a Discovery Call | Watershell Media"
   description="Tell Watershell Media about your business and goals, then choose a time for a 30-minute discovery call."
 >
-  <Section tone="powder" width="narrow" class="inquiry-page" labelledby="inquiry-page-title">
+  <Section tone="stone" width="narrow" class="inquiry-page" labelledby="inquiry-page-title">
     <!-- One page heading that stays while the steps change; each step has an h2 -->
     <h1 id="inquiry-page-title" class="visually-hidden">Book a Discovery Call</h1>
-    <p class="inquiry-back"><a href="/services/">Back to services and packages</a></p>
+    <p class="inquiry-back"><a href="/">Back to the homepage</a></p>
 
-    <div class="inquiry" data-tone="beige">
+    <div class="inquiry" data-tone="light">
       <form
         id="inquiry"
         class="inquiry__form"
@@ -111,6 +115,29 @@ const stepCount = inquirySteps.length;
               autocomplete="organization"
               maxlength={160}
             />
+          </div>
+        </section>
+
+        <!-- Services: what the inquiry is about (DRAFT wording) -->
+        <section class="step" data-step="services" aria-labelledby="step-services-title">
+          <h2 id="step-services-title" class="step__title" tabindex="-1">What you need</h2>
+          <p class="step__error" role="alert" data-step-error hidden></p>
+          <div class="step__fields">
+            <fieldset class="choices" data-group="services" data-min="1" aria-describedby="group-services-hint group-services-error">
+              <legend class="choices__legend">What can we help you with?</legend>
+              <p id="group-services-hint" class="field__hint">Choose all that apply.</p>
+              <div class="choices__list choices__list--grid">
+                {
+                  serviceOptions.map((option) => (
+                    <label class="choice">
+                      <input type="checkbox" name="services" value={option.value} />
+                      <span class="choice__label">{option.label}</span>
+                    </label>
+                  ))
+                }
+              </div>
+              <p id="group-services-error" class="field__error group__error" data-error hidden></p>
+            </fieldset>
           </div>
         </section>
 
@@ -234,7 +261,7 @@ const stepCount = inquirySteps.length;
               </div>
               <p id="group-supportType-error" class="field__error group__error" data-error hidden></p>
             </fieldset>
-            <p class="step__aside"><a href="/services/#packages">Compare packages</a></p>
+            <p class="step__aside"><a href="/social-media/#packages">Compare packages</a></p>
           </div>
         </section>
 
@@ -248,7 +275,7 @@ const stepCount = inquirySteps.length;
               label="Is there anything else you'd like me to know before our call?"
               kind="textarea"
               rows={5}
-              maxlength={2000}
+              maxlength={1800}
             />
           </div>
         </section>
@@ -314,7 +341,7 @@ const stepCount = inquirySteps.length;
               </a>
             </p>
           </div>
-          <p class="step__aside"><a href="/services/">Back to services and packages</a></p>
+          <p class="step__aside"><a href="/">Back to the homepage</a></p>
         </section>
 
         <!-- Spam trap: hidden from people, often filled in by bots -->
@@ -333,7 +360,7 @@ const stepCount = inquirySteps.length;
   </Section>
 
   <script>
-    import { goalOptions, inquirySteps, supportOptions } from '../data/inquiry';
+    import { goalOptions, inquirySteps, serviceOptions, supportOptions } from '../data/inquiry';
 
     type Data = Record<string, string | string[]>;
 
@@ -341,8 +368,12 @@ const stepCount = inquirySteps.length;
 
     if (form) {
       const STORAGE_KEY = 'watershell-inquiry-draft';
-      const order = ['welcome', ...inquirySteps.map((s) => s.id), 'done'];
-      const questionSteps: string[] = inquirySteps.map((s) => s.id);
+      // Steps depend on the chosen services: the social-media-only steps are
+      // skipped unless Social Media is chosen.
+      const wantsSocial = () => !!form.querySelector('[name="services"][value="social"]:checked');
+      const questionSteps = (): string[] =>
+        inquirySteps.filter((s) => !s.socialOnly || wantsSocial()).map((s) => s.id);
+      const order = () => ['welcome', ...questionSteps(), 'done'];
       const endpoint = form.dataset.endpoint ?? '';
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -364,7 +395,9 @@ const stepCount = inquirySteps.length;
       let editingFromReview = false;
       let submitting = false;
       let startedAt = 0;
-      const source = new URLSearchParams(location.search).get('package') ?? '';
+      const params = new URLSearchParams(location.search);
+      const source = params.get('package') ?? '';
+      const serviceParam = params.get('service') ?? '';
 
       // ---------- Data ----------
       const getData = (): Data => {
@@ -373,14 +406,15 @@ const stepCount = inquirySteps.length;
         for (const [key, value] of fd.entries()) {
           if (key === 'website_hp' || key === 'cf-turnstile-response') continue;
           const text = String(value).trim();
-          if (key === 'goals') {
-            (data.goals ??= [] as string[]);
-            (data.goals as string[]).push(text);
+          if (key === 'goals' || key === 'services') {
+            (data[key] ??= [] as string[]);
+            (data[key] as string[]).push(text);
           } else {
             data[key] = text;
           }
         }
         data.goals ??= [];
+        data.services ??= [];
         return data;
       };
 
@@ -531,6 +565,11 @@ const stepCount = inquirySteps.length;
             ],
           },
           {
+            step: 'services',
+            title: 'What you need',
+            rows: [['Services', (d.services as string[]).map((v) => labelFor(serviceOptions, v)).join(', ')]],
+          },
+          {
             step: 'business',
             title: 'Your business and online presence',
             rows: [
@@ -576,7 +615,9 @@ const stepCount = inquirySteps.length;
         ];
 
         review.replaceChildren();
+        const active = questionSteps();
         for (const group of groups) {
+          if (!active.includes(group.step)) continue;
           const section = document.createElement('div');
           section.className = 'review__group';
           const head = document.createElement('div');
@@ -730,18 +771,20 @@ const stepCount = inquirySteps.length;
       const show = (id: string, { focus = true } = {}) => {
         current = id;
         steps.forEach((s) => (s.hidden = s.dataset.step !== id));
-        const index = questionSteps.indexOf(id);
+        const active = questionSteps();
+        const index = active.indexOf(id);
         const isQuestion = index >= 0;
 
         progress.hidden = !isQuestion;
         nav.hidden = !isQuestion;
         if (isQuestion) {
-          const total = questionSteps.length;
+          const total = active.length;
           const left = total - (index + 1);
           stepLabel.textContent = `Step ${index + 1} of ${total}`;
           stepsLeft.textContent = left === 0 ? 'Last step' : `${left} ${left === 1 ? 'step' : 'steps'} remaining`;
           bar.style.width = `${((index + 1) / total) * 100}%`;
-          status.textContent = `Step ${index + 1} of ${total}: ${inquirySteps[index].title}. ${stepsLeft.textContent}.`;
+          const title = inquirySteps.find((s) => s.id === id)?.title ?? '';
+          status.textContent = `Step ${index + 1} of ${total}: ${title}. ${stepsLeft.textContent}.`;
 
           backBtn.hidden = false;
           if (id === 'review') nextBtn.textContent = submitting ? 'Sending…' : 'Submit answers';
@@ -772,10 +815,12 @@ const stepCount = inquirySteps.length;
         saveDraft();
         if (editingFromReview) {
           editingFromReview = false;
-          show('review');
+          // Social Media was just added from review: answer its steps next.
+          const missing = current === 'services' && wantsSocial() && !socialAnswered();
+          show(missing ? order()[order().indexOf(current) + 1] : 'review');
           return;
         }
-        show(order[order.indexOf(current) + 1]);
+        show(order()[order().indexOf(current) + 1]);
       };
 
       const goBack = () => {
@@ -784,7 +829,7 @@ const stepCount = inquirySteps.length;
           show('review');
           return;
         }
-        show(order[order.indexOf(current) - 1]);
+        show(order()[order().indexOf(current) - 1]);
       };
 
       // ---------- Submission ----------
@@ -805,12 +850,45 @@ const stepCount = inquirySteps.length;
         submitError.focus?.();
       };
 
+      // Social-media-only answers are complete (checked without showing errors).
+      const socialAnswered = () =>
+        !!form.querySelector('[name="hiredBefore"]:checked') &&
+        !!form.querySelector('[name="goals"]:checked') &&
+        !!form.querySelector('[name="supportType"]:checked');
+
+      /*
+       * Answers as the deployed Apps Script expects them. It has no field for
+       * the chosen services yet, and requires the social-media answers, so:
+       * - the services go at the top of additionalInfo ("Services requested:
+       *   Photography, Event coverage"), which lands in the workbook's
+       *   Additional Information column and the email;
+       * - without Social Media, its questions were not asked, so they are sent
+       *   as "No" / Other ("Not asked: …") / Undecided, never as real answers.
+       */
+      const buildData = (): Data => {
+        const data = getData();
+        const services = data.services as string[];
+        const labels = services.map((v) => labelFor(serviceOptions, v));
+        const notes = (data.additionalInfo as string | undefined) ?? '';
+        data.additionalInfo = [`Services requested: ${labels.join(', ')}.`, notes].filter(Boolean).join('\n\n').slice(0, 2000);
+        if (!services.includes('social')) {
+          data.hiredBefore = 'no';
+          data.workedWell = '';
+          data.differentThisTime = '';
+          data.goals = ['other'];
+          data.goalOther = 'Not asked: not a social media inquiry';
+          data.challenge = '';
+          data.supportType = 'not-sure';
+        }
+        return data;
+      };
+
       const submit = async () => {
         if (submitting) return;
         submitError.hidden = true;
 
         // Re-check every step before sending.
-        for (const id of questionSteps.slice(0, -1)) {
+        for (const id of questionSteps().slice(0, -1)) {
           const invalid = validateStep(id);
           if (invalid.length) {
             editingFromReview = true;
@@ -820,9 +898,8 @@ const stepCount = inquirySteps.length;
           }
         }
 
-        const data = getData();
         const payload: Record<string, unknown> = {
-          ...data,
+          ...buildData(),
           source,
           page: location.pathname,
           submittedAt: new Date().toISOString(),
@@ -959,7 +1036,13 @@ const stepCount = inquirySteps.length;
         const radio = form.querySelector<HTMLInputElement>(`[name="supportType"][value="${preselect}"]`);
         if (radio) radio.checked = true;
       }
-      if (restored || preselect) saveDraft();
+      // ?service= (service pages) and ?package= (social media packages) preselect the service.
+      const presetService = preselect ? 'social' : serviceOptions.some((o) => o.value === serviceParam) ? serviceParam : '';
+      if (presetService) {
+        const box = form.querySelector<HTMLInputElement>(`[name="services"][value="${presetService}"]`);
+        if (box) box.checked = true;
+      }
+      if (restored || preselect || presetService) saveDraft();
       updateConditionals();
       show('welcome', { focus: false });
     }
@@ -982,23 +1065,11 @@ const stepCount = inquirySteps.length;
 
     position: relative;
     padding: var(--panel-pad);
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    box-shadow:
-      0 1px 2px rgb(34 38 43 / 0.12),
-      0 24px 44px -24px rgb(34 38 43 / 0.35);
     scroll-margin-top: calc(var(--header-height) + var(--space-md));
-  }
-
-  .inquiry::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 3px;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-    background: var(--decor);
   }
 
   .inquiry__form {
@@ -1036,7 +1107,7 @@ const stepCount = inquirySteps.length;
     color: var(--text-muted);
   }
 
-  /* Track in the divider color; fill in Classic Blue (decorative; text carries the meaning) */
+  /* Track in the divider colour; fill in the indicator colour (decorative; text carries the meaning) */
   .progress__bar {
     height: 4px;
     overflow: hidden;
@@ -1149,7 +1220,7 @@ const stepCount = inquirySteps.length;
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: var(--color-blue);
+    accent-color: var(--color-ink);
     cursor: pointer;
   }
 
@@ -1171,11 +1242,11 @@ const stepCount = inquirySteps.length;
     font-size: var(--text-sm);
   }
 
-  /* Selected: heavier Classic Blue border (3.99:1) and a faint Classic Blue wash */
+  /* Selected: heavier ink border and a faint warm wash */
   .choice:has(input:checked) {
     border-color: var(--indicator);
     box-shadow: inset 0 0 0 1px var(--indicator);
-    background: color-mix(in srgb, var(--color-blue) 8%, var(--color-beige));
+    background: var(--color-paper);
   }
 
   .choice:has(input:focus-visible) {

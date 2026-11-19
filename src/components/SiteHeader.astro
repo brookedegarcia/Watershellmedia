@@ -6,14 +6,15 @@ import { primaryCta, primaryNav } from '../data/navigation';
 /*
  * Site header with primary navigation.
  * Without JavaScript the menu is always visible (stacked on small screens).
- * With JavaScript, screens below 64rem (1024px) get a Menu toggle.
+ * With JavaScript, screens below 75rem (1200px) get a Menu toggle.
  */
 const current = Astro.url.pathname;
 // Section links (containing '#') never mark the current page.
-const isCurrent = (href: string) => !href.includes('#') && (current === href || current.startsWith(href));
+const isCurrent = (href: string) =>
+  !href.includes('#') && (href === '/' ? current === '/' : current === href || current.startsWith(href));
 ---
 
-<header class="site-header" data-tone="beige" data-site-header>
+<header class="site-header" data-tone="dark" data-site-header>
   <div class="site-header__inner">
     <Wordmark />
 
@@ -80,7 +81,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       }
     });
 
-    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+    window.matchMedia('(min-width: 75rem)').addEventListener('change', (event) => {
       if (event.matches) setOpen(false);
     });
   }
@@ -104,6 +105,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     top: 0;
     z-index: 50;
     background: var(--surface);
+    color: var(--text);
     border-bottom: 1px solid var(--line);
   }
 
@@ -222,12 +224,12 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
 
   .site-header__link[aria-current='page'],
   .site-header__link:active {
-    color: var(--accent);
+    color: var(--highlight);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .site-header__link:hover {
-      color: var(--accent);
+      color: var(--highlight);
     }
 
     .site-header__link:hover::after {
@@ -235,8 +237,8 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     }
   }
 
-  /* Desktop navigation from 64rem (1024px), where it fits on one row */
-  @media (min-width: 64rem) {
+  /* Desktop navigation from 75rem (1200px), where it fits on one row */
+  @media (min-width: 75rem) {
     /*
      * One row at normal text sizes. When a visitor enlarges text (e.g. 200%),
      * the menu and its links wrap instead of overflowing sideways (WCAG 1.4.4).
@@ -265,7 +267,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     .site-header__list {
       flex-direction: row;
       flex-wrap: wrap;
-      gap: var(--space-2xs) var(--space-lg);
+      gap: var(--space-2xs) var(--space-md);
     }
 
     .site-header__list li + li {
@@ -277,11 +279,9 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       padding-block: var(--space-2xs);
       font-size: var(--text-sm);
       font-weight: var(--weight-medium);
-      letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
     }
 
-    /* Underline that draws in on hover and keyboard focus (Classic Blue, 3.99:1 on beige) */
+    /* Underline that draws in on hover and keyboard focus (brass, 8.27:1 on black) */
     .site-header__link::after {
       content: '';
       position: absolute;

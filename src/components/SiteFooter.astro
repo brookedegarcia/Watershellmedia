@@ -1,36 +1,47 @@
 ---
 import Placeholder from './Placeholder.astro';
-import Wordmark from './Wordmark.astro';
-import { primaryCta, primaryNav } from '../data/navigation';
+import { primaryCta } from '../data/navigation';
+import { serviceList } from '../data/services';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer" data-tone="blue">
+<footer class="site-footer" data-tone="dark">
   <div class="site-footer__inner">
     <div class="site-footer__brand">
-      <Wordmark />
-      <p class="site-footer__summary">
-        <Placeholder label="one-sentence summary of what Watershell Media does" />
+      <p class="site-footer__statement">
+        Social media, photography, videography and audio recording for businesses and events.
       </p>
+      <a class="site-footer__cta" href={primaryCta.href}>{primaryCta.label} <span aria-hidden="true">→</span></a>
     </div>
 
-    <nav class="site-footer__col" aria-labelledby="footer-nav-heading">
-      <h2 id="footer-nav-heading" class="site-footer__heading">Explore</h2>
+    <nav class="site-footer__col" aria-labelledby="footer-services-heading">
+      <h2 id="footer-services-heading" class="site-footer__heading">Services</h2>
       <ul role="list">
-        {primaryNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        {serviceList.map((item) => <li><a href={item.href}>{item.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav class="site-footer__col" aria-labelledby="footer-company-heading">
+      <h2 id="footer-company-heading" class="site-footer__heading">Company</h2>
+      <ul role="list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#about">About</a></li>
         <li><a href={primaryCta.href}>{primaryCta.label}</a></li>
       </ul>
     </nav>
 
     <div class="site-footer__col">
-      <h2 class="site-footer__heading">Connect</h2>
+      <h2 class="site-footer__heading">Contact</h2>
       <ul role="list">
         <li><Placeholder label="business email" /></li>
         <li><Placeholder label="social media links" /></li>
+        <li>Florida</li>
       </ul>
     </div>
   </div>
+
+  <div class="site-footer__mark" aria-hidden="true"></div>
 
   <div class="site-footer__legal">
     <p>&copy; {year} Watershell Media. All rights reserved.</p>
@@ -40,24 +51,17 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    position: relative;
-    overflow-wrap: anywhere; /* long emails and links wrap instead of overflowing at large text sizes */
+    overflow: hidden;
+    overflow-wrap: anywhere; /* long emails and links wrap at large text sizes */
     background: var(--surface);
     color: var(--text);
-    padding-top: var(--space-2xl);
-  }
-
-  /* Soft Gold hairline across the top edge */
-  .site-footer::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 2px;
-    background: var(--decor);
+    padding-top: var(--space-3xl);
+    border-top: 1px solid var(--line);
   }
 
   .site-footer__inner,
-  .site-footer__legal {
+  .site-footer__legal,
+  .site-footer__mark {
     max-width: calc(var(--width-wide) + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
@@ -65,29 +69,52 @@ const year = new Date().getFullYear();
 
   .site-footer__inner {
     display: grid;
-    gap: var(--space-xl);
-    padding-bottom: var(--space-xl);
+    gap: var(--space-xl) var(--space-lg);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: var(--space-2xl);
   }
 
-  @media (min-width: 48rem) {
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 60rem) {
     .site-footer__inner {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    }
+
+    .site-footer__brand {
+      grid-column: auto;
     }
   }
 
-  .site-footer__summary {
-    margin-top: var(--space-md);
-    color: var(--text-muted);
+  .site-footer__statement {
+    max-width: 24ch;
+    margin-bottom: var(--space-md);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.15;
+  }
+
+  .site-footer__cta {
+    color: var(--highlight);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+
+  .site-footer__cta:hover {
+    color: var(--text);
+    text-decoration: underline;
   }
 
   .site-footer__heading {
     margin-bottom: var(--space-sm);
     font-family: var(--font-body);
     font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text-muted);
   }
 
   .site-footer ul {
@@ -106,8 +133,25 @@ const year = new Date().getFullYear();
   }
 
   .site-footer__col a:hover {
-    color: var(--accent);
+    color: var(--highlight);
     text-decoration: underline;
+  }
+
+  /* Oversized name across the bottom: decorative (the name is in the legal line) */
+  .site-footer__mark::before {
+    content: 'Watershell Media';
+  }
+
+  .site-footer__mark {
+    margin-block: 0;
+    container-type: inline-size;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 11.5vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--color-line-dark);
+    overflow-wrap: normal;
   }
 
   .site-footer__legal {

@@ -1,0 +1,423 @@
+---
+// Photography, Videography, Audio and Events pages (one per tab), built from
+// src/data/services.ts. All copy there is DRAFT for the owner's review.
+// No prices are published: these services are quoted after a discovery call.
+import Button from '../components/Button.astro';
+import CtaBand from '../components/CtaBand.astro';
+import MediaFrame from '../components/MediaFrame.astro';
+import Section from '../components/Section.astro';
+import ServiceHero from '../components/ServiceHero.astro';
+import { discoveryCallHref } from '../data/navigation';
+import { process, serviceList, servicePages, type ServicePage } from '../data/services';
+import PageLayout from '../layouts/PageLayout.astro';
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { service: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: ServicePage;
+}
+
+const { page } = Astro.props;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+const others = serviceList.filter((s) => s.id !== page.id);
+const kind = page.id === 'audio' ? 'Audio' : page.id === 'photography' ? 'Photo' : 'Video';
+
+// Events: the three kinds of coverage, each linking to its own page (DRAFT).
+const coverage = [
+  { name: 'Photography', href: '/photography/', text: 'Speakers, guests, details and atmosphere, edited and delivered quickly.' },
+  { name: 'Videography', href: '/videography/', text: 'A highlight film, full session recordings, or both.' },
+  { name: 'Audio', href: '/audio/', text: 'Clean recordings of talks, panels and performances.' },
+];
+---
+
+<PageLayout title={`${page.name} | Watershell Media`} description={page.summary}>
+  <ServiceHero
+    caption={page.eyebrow}
+    title={page.title}
+    intro={page.intro}
+    service={page.id}
+    secondary={{ href: '#offer', label: page.offeringsTitle }}
+  />
+
+  <!-- What we offer -->
+  <Section id="offer" labelledby="offer-title" width="wide">
+    <div class="offer">
+      <div class="offer__head">
+        <p class="caption">{page.name}</p>
+        <h2 id="offer-title" class="section-title">{page.offeringsTitle}</h2>
+      </div>
+      <ol class="offerings" role="list">
+        {
+          page.offerings.map((item, i) => (
+            <li class="offering">
+              <span class="offering__n">{pad(i)}</span>
+              <h3 class="offering__title">{item.title}</h3>
+              <p class="offering__text">{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="media-row">
+      <MediaFrame class="media-row__wide" ratio="16 / 9" kind={kind} label={page.mediaLabel} />
+      <MediaFrame class="media-row__tall" ratio="4 / 5" kind={kind} label={`${page.name} portfolio piece (not yet supplied)`} />
+    </div>
+  </Section>
+
+  {
+    page.id === 'events' && (
+      <Section tone="dark" id="coverage" labelledby="coverage-title" width="wide">
+        <div class="split-head">
+          <div>
+            <p class="caption">Coverage</p>
+            <h2 id="coverage-title" class="section-title">Choose what you need</h2>
+          </div>
+          <p class="split-head__intro">Book one, two or all three. We plan them together, so the crew works as one team.</p>
+        </div>
+        <ul class="coverage" role="list">
+          {coverage.map((item) => (
+            <li class="coverage__item">
+              <h3 class="coverage__title">{item.name}</h3>
+              <p class="coverage__text">{item.text}</p>
+              <a class="coverage__link" href={item.href}>
+                {item.name} details<span class="visually-hidden"> for events</span> <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  <!-- How it works -->
+  <Section tone="stone" id="process" labelledby="process-title" width="wide">
+    <div class="split-head">
+      <div>
+        <p class="caption">How it works</p>
+        <h2 id="process-title" class="section-title">From first call to final files</h2>
+      </div>
+    </div>
+    <ol class="steps" role="list">
+      {
+        process.map((step, i) => (
+          <li class="step">
+            <span class="step__n">{pad(i)}</span>
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__text">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- Good to know + other services -->
+  <Section id="details" labelledby="details-title" width="wide">
+    <div class="details">
+      <div>
+        <p class="caption">Pricing and booking</p>
+        <h2 id="details-title" class="section-title">Good to know</h2>
+      </div>
+      <div>
+        <ul class="rules" role="list">
+          {page.goodToKnow.map((rule) => <li>{rule}</li>)}
+        </ul>
+        <Button href={discoveryCallHref(page.id)}>Request a quote</Button>
+      </div>
+    </div>
+
+    <nav class="others" aria-labelledby="others-title">
+      <h2 id="others-title" class="others__title">Other services</h2>
+      <ul role="list">
+        {others.map((s) => <li><a href={s.href}>{s.name} <span aria-hidden="true">→</span></a></li>)}
+      </ul>
+    </nav>
+  </Section>
+
+  <CtaBand title="Let's bring your business to life." id={`${page.id}-cta`} service={page.id}>
+    <p>Tell us what you need, when and where. We'll confirm the details and a quote on a short discovery call.</p>
+  </CtaBand>
+</PageLayout>
+
+<style>
+  .section-title {
+    margin-bottom: 0;
+    font-size: var(--text-3xl);
+  }
+
+  .split-head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .split-head__intro {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  @media (min-width: 60rem) {
+    .split-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+  }
+
+  /* ---------- Offerings ---------- */
+  .offer {
+    display: grid;
+    gap: var(--space-xl) var(--space-2xl);
+  }
+
+  @media (min-width: 60rem) {
+    .offer {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    }
+
+    .offer__head {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-lg));
+      align-self: start;
+    }
+  }
+
+  .offerings {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  @media (min-width: 46rem) {
+    .offerings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-xl);
+    }
+  }
+
+  .offering {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .offering__n {
+    color: var(--highlight);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .offering__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight-small);
+    line-height: 1.1;
+  }
+
+  .offering__text {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .media-row {
+    display: grid;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+  }
+
+  @media (min-width: 52rem) {
+    .media-row {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+
+  /* ---------- Events coverage ---------- */
+  .coverage {
+    display: grid;
+    gap: 0 var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 52rem) {
+    .coverage {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .coverage__item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    margin: 0;
+    padding-block: var(--space-lg);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .coverage__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--display-weight-small);
+    line-height: 1.05;
+  }
+
+  .coverage__text {
+    margin: 0 0 var(--space-xs);
+    color: var(--text-muted);
+  }
+
+  .coverage__link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--highlight);
+    font-weight: var(--weight-medium);
+  }
+
+  /* ---------- Process ---------- */
+  .steps {
+    display: grid;
+    gap: 0 var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 46rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step {
+    margin: 0;
+    padding-block: var(--space-lg);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .step__n {
+    display: block;
+    margin-bottom: var(--space-xl);
+    color: var(--highlight);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__title {
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight-small);
+    line-height: 1.1;
+  }
+
+  .step__text {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* ---------- Good to know ---------- */
+  .details {
+    display: grid;
+    gap: var(--space-lg) var(--space-2xl);
+  }
+
+  @media (min-width: 60rem) {
+    .details {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    }
+  }
+
+  .rules {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .rules li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 var(--space-sm) 1.5em;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rules li::before {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0;
+    width: 0.6em;
+    height: 1px;
+    background: var(--decor);
+  }
+
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm) var(--space-xl);
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .others__title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .others ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .others li {
+    margin: 0;
+  }
+
+  .others a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    text-decoration: none;
+  }
+
+  .others a:hover {
+    text-decoration: underline;
+  }
+</style>

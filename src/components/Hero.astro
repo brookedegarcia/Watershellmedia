@@ -1,17 +1,15 @@
 ---
-import Placeholder from './Placeholder.astro';
-
 /**
  * Full-width cinematic hero.
  *
  * Layers, back to front:
  * 1. Media: full-width still image (loaded first, high priority) and an
  *    optional muted, looping background video that is only requested after
- *    the page has loaded. Without media, a labelled placeholder stands in.
- * 2. Overlay: Classic Blue (#4173b0) at varying opacity. It is fully opaque
- *    behind the headline and supporting copy, so white text stays at 4.88:1
- *    and the Soft Gold emphasis at 3.19:1 (large text) whatever the footage,
- *    and lighter toward the upper right so the footage stays visible.
+ *    the page has loaded. Without media, a soft ambient light on near-black
+ *    stands in (decorative; a 4.5 s settle, none under reduced motion).
+ * 2. Overlay: near-black, solid behind the headline and copy so white text
+ *    (19:1) and brass accents (8.27:1) pass whatever the footage, lighter
+ *    toward the upper right so the footage shows.
  * 3. Content (default slot), layered over the video, anchored bottom-left.
  * 4. Controls: scroll cue and a visible pause/play button for the video.
  *
@@ -45,15 +43,17 @@ interface Props {
   media?: HeroMedia;
   /** In-page target for the scroll cue, e.g. '#services'. */
   scrollTarget?: string;
+  /** 'full' fills the screen (homepage); 'page' is shorter (service pages). */
+  size?: 'full' | 'page';
 }
 
-const { id, labelledby, media, scrollTarget } = Astro.props;
+const { id, labelledby, media, scrollTarget, size = 'full' } = Astro.props;
 const focusStyle = media
   ? `--focus: ${media.focus ?? '50% 50%'}; --focus-mobile: ${media.focusMobile ?? media.focus ?? '50% 35%'};`
   : undefined;
 ---
 
-<section id={id} aria-labelledby={labelledby} class="hero" data-tone="blue" data-hero style={focusStyle}>
+<section id={id} aria-labelledby={labelledby} class:list={['hero', `hero--${size}`]} data-tone="dark" data-hero style={focusStyle}>
   <div class="hero__media" aria-hidden="true">
     {
       media ? (
@@ -79,9 +79,7 @@ const focusStyle = media
           )}
         </>
       ) : (
-        <p class="hero__placeholder">
-          <Placeholder label="full-width hero video behind the headline: 16:9 desktop, 9:16 phone crop, plus a still image" />
-        </p>
+        <div class="hero__ambient" />
       )
     }
   </div>
@@ -194,29 +192,26 @@ const focusStyle = media
     position: relative;
     display: grid;
     grid-template-rows: 1fr auto;
-    min-height: max(36rem, calc(100svh - var(--header-height)));
     overflow: hidden;
     isolation: isolate;
-    background: var(--color-blue);
+    background: var(--surface);
     color: var(--text);
   }
 
-  /* Bottom edge in Soft Gold */
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 2;
-    height: 3px;
-    background: var(--decor);
+  .hero--full {
+    min-height: max(34rem, calc(100svh - var(--header-height)));
   }
 
-  /* ---------- Media (full width) ---------- */
+  .hero--page {
+    min-height: clamp(26rem, 70svh, 44rem);
+  }
+
+  /* ---------- Media ---------- */
   .hero__media {
     position: absolute;
     inset: 0;
     z-index: -2;
-    background: var(--color-blue);
+    background: var(--surface);
   }
 
   .hero__poster,
@@ -238,48 +233,40 @@ const focusStyle = media
     opacity: 1;
   }
 
-  .hero__placeholder {
+  /* Ambient light until footage exists: soft warm glows that settle into place */
+  .hero__ambient {
     position: absolute;
-    top: var(--space-lg);
-    right: var(--gutter);
-    left: var(--gutter);
-    margin: 0;
-    font-size: var(--text-xs);
-    text-align: end;
+    inset: -20%;
+    background:
+      radial-gradient(40% 45% at 72% 30%, rgb(201 164 106 / 0.22), transparent 70%),
+      radial-gradient(35% 40% at 88% 75%, rgb(168 168 176 / 0.12), transparent 70%),
+      radial-gradient(60% 60% at 30% 10%, rgb(255 255 255 / 0.04), transparent 70%);
+    /* Plays once and settles within 5 s, so no pause control is needed (WCAG 2.2.2). */
+    animation: hero-drift 4.5s var(--ease-out) both;
   }
 
-  /* ---------- Classic Blue overlay ---------- */
+  @keyframes hero-drift {
+    to {
+      transform: translate3d(-6%, 4%, 0) scale(1.08);
+    }
+  }
+
+  /* ---------- Overlay ---------- */
   .hero__overlay {
     position: absolute;
     inset: 0;
     z-index: -1;
-    /* Phones/tablets: a Classic Blue tint over the whole frame; the text block adds its own solid layer */
-    background: linear-gradient(
-      0deg,
-      rgb(65 115 176 / 1) 0%,
-      rgb(65 115 176 / 0.92) 10%,
-      rgb(65 115 176 / 0.6) 35%,
-      rgb(65 115 176 / 0.42) 100%
-    );
+    background: linear-gradient(0deg, rgb(14 14 16 / 1) 0%, rgb(14 14 16 / 0.85) 30%, rgb(14 14 16 / 0.35) 100%);
   }
 
   /* ---------- Content ---------- */
-  /*
-   * Anchored to the left edge at every width. On phones and tablets the text
-   * block carries a solid Classic Blue layer behind the text (fading out in
-   * its top padding), so the text keeps full contrast however tall it wraps.
-   */
   .hero__inner {
     grid-row: 1;
     align-self: end;
     width: 100%;
-    background: linear-gradient(
-      0deg,
-      rgb(65 115 176 / 1) 0%,
-      rgb(65 115 176 / 1) calc(100% - var(--space-3xl)),
-      rgb(65 115 176 / 0) 100%
-    );
-    padding: var(--space-3xl) var(--gutter) var(--space-lg);
+    max-width: calc(var(--width-wide) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--space-3xl) var(--gutter) var(--space-xl);
   }
 
   /* ---------- Controls ---------- */
@@ -296,19 +283,23 @@ const focusStyle = media
     padding: 0 var(--gutter) var(--space-md);
   }
 
+  .hero__controls:empty {
+    display: none;
+  }
+
   .hero__toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
     min-height: 2.75rem;
     padding: 0 var(--space-sm);
-    background: var(--color-blue); /* solid, so the white label keeps 4.88:1 over footage */
-    border: 1px solid var(--line);
+    background: var(--color-black); /* solid, so the label passes over footage */
+    border: 1px solid var(--color-field-dark);
     border-radius: var(--radius-pill);
     color: var(--text);
     font-size: var(--text-xs);
-    font-weight: var(--weight-semibold);
-    letter-spacing: var(--tracking-eyebrow);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     cursor: pointer;
   }
@@ -323,16 +314,11 @@ const focusStyle = media
     }
   }
 
-  .hero__toggle:active {
-    transform: translateY(1px);
-  }
-
   .hero__toggle:focus-visible {
-    outline: 3px solid var(--text);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
 
-  /* Pause icon (two bars) / play icon (triangle) */
   .hero__toggle-icon {
     width: 0.625rem;
     height: 0.75rem;
@@ -351,48 +337,19 @@ const focusStyle = media
     display: none;
   }
 
-  /* ---------- Desktop ---------- */
   @media (min-width: 64rem) {
     .hero__poster,
     .hero__video {
       object-position: var(--focus);
     }
 
-    .hero__placeholder {
-      left: auto;
-      max-width: 26rem;
-    }
-
-    /*
-     * The headline occupies the lower-left (it ends by ~53% of the width), so
-     * the overlay is solid across the left 55% of the frame, then eases off
-     * gradually toward the upper right, where the footage shows through.
-     */
     .hero__overlay {
       background:
-        linear-gradient(
-          90deg,
-          rgb(65 115 176 / 1) 0%,
-          rgb(65 115 176 / 1) 55%,
-          rgb(65 115 176 / 0.9) 60%,
-          rgb(65 115 176 / 0.76) 66%,
-          rgb(65 115 176 / 0.62) 74%,
-          rgb(65 115 176 / 0.5) 84%,
-          rgb(65 115 176 / 0.42) 100%
-        ),
-        linear-gradient(0deg, rgb(65 115 176 / 0.6) 0%, transparent 55%);
+        linear-gradient(90deg, rgb(14 14 16 / 0.95) 0%, rgb(14 14 16 / 0.85) 45%, rgb(14 14 16 / 0.3) 100%),
+        linear-gradient(0deg, rgb(14 14 16 / 0.9) 0%, transparent 60%);
     }
 
-    .hero__inner {
-      padding: var(--space-3xl) var(--gutter) var(--space-xl);
-      background: none;
-    }
-
-    /*
-     * The controls strip spans the hero's width over the content, so it must
-     * not catch clicks meant for the CTA buttons: only the controls
-     * themselves receive pointer events.
-     */
+    /* The strip spans the hero over the content: only its controls take clicks. */
     .hero__controls {
       position: absolute;
       right: 0;
@@ -413,7 +370,7 @@ const focusStyle = media
       gap: var(--space-2xs);
       color: var(--text-muted);
       font-size: var(--text-xs);
-      font-weight: var(--weight-semibold);
+      font-weight: var(--weight-medium);
       letter-spacing: var(--tracking-eyebrow);
       text-decoration: none;
       text-transform: uppercase;
@@ -427,6 +384,12 @@ const focusStyle = media
       width: 1px;
       height: 2.5rem;
       background: var(--decor);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__ambient {
+      animation: none;
     }
   }
 </style>

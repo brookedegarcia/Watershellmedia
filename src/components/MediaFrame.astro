@@ -1,0 +1,92 @@
+---
+/**
+ * Frame for a photo or video that has not been supplied yet.
+ *
+ * Reads as a deliberate, art-directed slot (dark frame, viewfinder corners,
+ * a small label) rather than a broken image, and says plainly that the
+ * content is coming. Never put stock imagery here that could be mistaken for
+ * the owner's work. Replace each one with real media before launch:
+ *   grep -rn "MediaFrame" src/
+ */
+interface Props {
+  /** What belongs here, e.g. "Portrait of Brooke". */
+  label: string;
+  /** CSS aspect ratio, e.g. "16 / 9", "4 / 5", "9 / 16". */
+  ratio?: string;
+  /** Small kind marker shown top-left, e.g. "Photo", "Video", "Audio". */
+  kind?: string;
+  class?: string;
+}
+
+const { label, ratio = '16 / 9', kind = 'Photo', class: className } = Astro.props;
+---
+
+<figure class:list={['frame', className]} style={`aspect-ratio: ${ratio}`} data-tone="dark">
+  <span class="frame__corner frame__corner--tl" aria-hidden="true"></span>
+  <span class="frame__corner frame__corner--tr" aria-hidden="true"></span>
+  <span class="frame__corner frame__corner--bl" aria-hidden="true"></span>
+  <span class="frame__corner frame__corner--br" aria-hidden="true"></span>
+  <span class="frame__kind" aria-hidden="true">{kind}</span>
+  <figcaption class="frame__label">{label}</figcaption>
+</figure>
+
+<style>
+  .frame {
+    position: relative;
+    display: grid;
+    place-items: end start;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-md);
+    overflow: hidden;
+    background:
+      radial-gradient(70% 60% at 70% 30%, rgb(201 164 106 / 0.14), transparent 70%),
+      radial-gradient(60% 60% at 20% 90%, rgb(255 255 255 / 0.05), transparent 70%),
+      var(--color-charcoal);
+    color: var(--text);
+    border-radius: var(--radius-md);
+  }
+
+  .frame__corner {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border-color: var(--color-field-dark);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .frame__corner--tl { top: 0.75rem; left: 0.75rem; border-top-width: 1px; border-left-width: 1px; }
+  .frame__corner--tr { top: 0.75rem; right: 0.75rem; border-top-width: 1px; border-right-width: 1px; }
+  .frame__corner--bl { bottom: 0.75rem; left: 0.75rem; border-bottom-width: 1px; border-left-width: 1px; }
+  .frame__corner--br { bottom: 0.75rem; right: 0.75rem; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .frame__kind {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .frame__kind::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--decor);
+  }
+
+  .frame__label {
+    max-width: 30ch;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+</style>

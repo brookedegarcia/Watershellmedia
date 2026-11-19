@@ -21,7 +21,7 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Area | Decision | Status |
 | --- | --- | --- |
 | Framework | Astro, `output: 'static'` | Done |
-| Styling | Plain CSS with custom properties; Astro scoped `<style>` per component; tokens in `src/styles/tokens.css`, base styles in `src/styles/global.css` | Done (Step 2) |
+| Styling | Plain CSS with custom properties; Astro scoped `<style>` per component; tokens in `src/styles/tokens.css`, base styles in `src/styles/global.css` | Redesigned Nov 2026 |
 | JavaScript | None by default. Add it only where needed (e.g. the questionnaire), as a small island or inline script | — |
 | Hosting | Cloudflare Pages (free plan), builds from GitHub. Build: `npm run build`, output: `dist` | Planned; not connected |
 | Private preview | GitHub Codespaces (`.devcontainer/devcontainer.json`): Node 22 image, `npm ci`, then build and `astro preview` on port 4321 (private forwarded port; `--allowed-hosts .app.github.dev` so the forwarded address isn't blocked). `PUBLIC_INQUIRY_ENDPOINT` and `PUBLIC_TURNSTILE_SITE_KEY` come from Codespaces secrets. Never set the port to Public. Each new Codespace hostname must be added to the Turnstile widget and `ALLOWED_HOSTNAMES` | Configured |
@@ -33,136 +33,62 @@ Guidance for Claude Code (and any developer) working in this repository.
 | Booking | Google Calendar appointment schedule (owner's Google Workspace), embedded in an iframe on the questionnaire's confirmation step; URL in `src/data/booking.ts` | Done (embed supplied by the owner) |
 | SEO | `robots.txt` blocks crawlers before launch; pages can opt into `noindex` via `BaseLayout` | Switch to allow + sitemap at launch |
 
-## Brand guidelines
+## Brand guidelines (redesign, November 2026)
 
-### Colors (official brand palette, updated November 2026)
+The owner asked for a fresh, professional media-company site and left colours and fonts to us. The previous palettes (navy/cream/copper, then Warm Beige/Classic Blue/Powder/Rose/Gold) and the Black Mango and Quicksand fonts are retired.
+
+### Colours (`src/styles/tokens.css`)
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `--color-beige` | `#EFE7DE` | Warm Beige: primary neutral background |
-| `--color-blue` | `#4173B0` | Classic Blue: primary brand color, buttons, prominent sections, large headings |
-| `--color-powder` | `#C3D7EA` | Powder Blue: secondary backgrounds, supporting panels |
-| `--color-rose` | `#EABCB5` | Dusty Rose: warm accent (rules on beige, card edges, portrait frame) |
-| `--color-gold` | `#EDCE7A` | Soft Gold: highlights (CTA band, emphasised headline words, accents on blue) |
+| `--color-black` | `#0E0E10` | Dark sections: header, heroes, featured sections, CTA band, footer |
+| `--color-charcoal` | `#18181B` | Raised panels on dark (media frames) |
+| `--color-paper` | `#F6F4F0` | Main light background |
+| `--color-stone` | `#EBE7E0` | Secondary light background |
+| `--color-ink` / `--color-ink-muted` | `#121214` / `#55555B` | Text on light (17.03:1 / 6.74:1 on paper) |
+| `--color-mist` | `#A8A8B0` | Secondary text on dark (8.17:1) |
+| `--color-brass` | `#C9A46A` | The one accent: italic headline words, numbers, small dots and rules on dark (8.27:1 on black). Decorative only on light (2.12:1) |
+| `--color-brass-deep` | `#7A5C2E` | Accent text on light (5.63:1 paper, 5.01:1 stone) and the primary button hover on light |
 
-The previous navy/cream/copper palette and the metallic copper finish are retired. Do not reintroduce them.
+Plus dividers (`--color-line-light`, `--color-line-dark`) and form borders (`--color-field-light` 3.99:1, `--color-field-dark` 3.93:1). Use brass sparingly; no gradients on text, no glows.
 
-**Supporting neutrals (for readability only):** `--color-ink` #22262B (text), `--color-ink-muted` #4B4D4F (secondary text), `--color-white`, `--color-field` #747373 (form borders), `--color-line` #C2BDB7 / `--color-line-powder` #A8B7C4 / `--color-line-blue` #7A9DC8 (dividers), and `--color-blue-deep` #315684 (75% Classic Blue + 25% black): the one derived blue, used only for links and other small blue text and for the button hover state, because Classic Blue itself is too light for small text on beige or powder. Don't add other shades of blue, pink or beige without a design reason.
-
-**Usage and restraint:** sections use Warm Beige (most content), Powder Blue (secondary), Classic Blue (hero, About, footer, Services hero) and one Soft Gold call-to-action band. Not every section needs all five colors. Overlays on footage use Classic Blue at varying opacity, solid behind text.
-
-Contrast (WCAG 2.2; the five brand colors are 1.0–1.4:1 against each other, so they never carry text on one another):
-
-- Ink on beige 12.43:1, on powder 10.31:1, on gold 9.93:1. Ink muted on beige 6.94:1, powder 5.75:1, gold 5.54:1.
-- White on Classic Blue: **4.88:1**. Passes for all text (buttons, blue sections). No lighter tint passes, so secondary text on blue is also white.
-- Classic Blue on beige **3.99:1**, on powder **3.31:1**: large text (24px+), buttons, borders, focus rings and indicators only; **never small text**. Small blue text uses `--color-blue-deep` (6.14:1 beige, 5.09:1 powder, 4.91:1 gold).
-- Soft Gold on Classic Blue **3.19:1**: large display text only (the emphasised headline words).
-- Dusty Rose and Soft Gold are decorative on beige and powder (never text, never meaningful icons).
-
-### Accents
-
-- `.accent-rule`: the short rule under headings, in the tone's `--decor` color (Dusty Rose on beige, Classic Blue on powder and gold, Soft Gold on blue).
-- `.accent-text`: emphasised words in large display headlines, in the tone's `--highlight` color (Soft Gold on Classic Blue). Large text only.
-- `.accent-frame`: solid Dusty Rose frame for selected images (the About portrait).
-- Edges and thin lines (hero bottom edge and scroll cue, card and package top edges, CTA band edges, footer edge) use `--decor`; the current navigation item and progress bar use `--indicator` (3:1 or better). All accents are solid colors: no gradients, metallic effects or animated shine.
+**Tones:** `data-tone="light" | "stone" | "dark"` (the `Section` component sets it). Each tone sets `--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--highlight`, `--decor`, `--indicator`, `--line`, `--line-strong`, `--field`, `--focus-ring` and `--button-*`. Components use these, never raw colours, so they pass contrast on any surface.
 
 ### Typography
 
-- **Display (headings, section titles, hero, featured text): Black Mango.** A licensed font supplied by the owner and self-hosted: put the files in `src/assets/fonts/black-mango/` (WOFF2 preferred; names like `BlackMango-Regular.woff2`, `BlackMango-Medium.woff2`; see the README there). `src/lib/black-mango.ts` declares `@font-face` only for files that exist, preloads the Regular WOFF2 and serves them with hashed names from `/_astro/`. **Until the files are added, headings fall back to Georgia and the build warns** (`[fonts] Black Mango not found`). Never load it from an unlicensed source or swap in another display face. Headings use the source text's own case (no forced uppercase); `--display-weight` / `--display-weight-small` are 400 and can be tuned once the real font's weights are known. The wordmark stays uppercase as a logo treatment.
-- **Body, navigation, buttons, forms, captions, subheadings and footer: Quicksand** (SIL Open Font License 1.1), self-hosted via `@fontsource-variable/quicksand@5.3.0` (one variable file, weights 300–700; Latin Extended and Vietnamese subsets download only if used). Do not hotlink Google Fonts. Weights: 400 body, 500 subheadings and desktop navigation, 600 (`--weight-semibold`) for buttons, card cues, eyebrows, captions and other small uppercase labels.
-- `.caption`: the quiet, muted, letter-spaced Quicksand label used above headings.
+- **Display: Instrument Serif** (SIL OFL), regular and italic, via `@fontsource/instrument-serif@5.3.0`. Headings, large numbers, service names. The accent phrase of a headline is `<em class="accent-text">` (italic, brass).
+- **Body: Inter** (SIL OFL), variable, via `@fontsource-variable/inter@5.3.0`: text, navigation, buttons, forms, labels. Small uppercase labels (`.caption`) are letter-spaced.
+- Self-hosted only; never hotlink Google Fonts.
 
-### Tone
+### Look and interaction
 
-Modern, warm, creative, refined, approachable, professional and editorial: a boutique creative studio, not a social media agency template, and never childish, overly feminine or generic. The final voice comes from the owner's copy.
+Editorial production-company style: large serif headlines, generous space, hairline rules and numbered index rows instead of boxed cards, dark heroes and a dark closing CTA. Buttons are flat (solid ink on light, white on dark; hover moves to the brass shade). Linked rows draw a brass line on hover and keyboard focus. Hover effects sit inside `@media (hover: hover) and (pointer: fine)`; nothing moves under reduced motion. The hero's ambient light (until footage exists) settles once within 5 s.
 
-**Clarity first:** visual creativity must never make it harder to understand what Watershell Media does or how to become a client. Use one primary call to action per view. Use generous negative space, strong typography and photography rather than cards, borders and ornaments. Keep Soft Gold and Dusty Rose to the emphasised headline line, a few thin rules, edges and selected frames, and use motion only where it adds meaning.
+**Media placeholders:** `MediaFrame` (dark frame, viewfinder corners, "not yet supplied" label) marks every photo/video slot. Never use stock imagery that could pass as the owner's work. Replace each before launch (`grep -rn "MediaFrame" src/`).
 
-## Design system (Step 2)
+## Pages and tabs
 
-**Surface tones.** Set `data-tone="beige" | "powder" | "blue" | "gold"` on a wrapper (the `Section` component does this; `:root` is beige). Each tone sets context variables (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--accent` (links), `--accent-hover`, `--highlight`, `--decor`, `--indicator`, `--line`, `--field`, `--focus-ring`, `--button-*`) that every component reads. Components should use these context variables, not raw brand colors, so they pass contrast on any surface.
+Navigation (`src/data/navigation.ts`): **Home, Social Media, Photography, Videography, Audio, Events**, plus the "Book a Discovery Call" button. Desktop navigation from 75rem (1200px); below that a Menu toggle.
 
-**Tokens** (`src/styles/tokens.css`): colors, font stacks, fluid type scale (`--text-xs` to `--text-4xl`), leading and tracking, spacing (`--space-3xs` to `--space-3xl`, `--section-space`), layout widths (`--width-prose`, `--width-narrow`, `--width-content`, `--width-wide`, `--gutter`), radii, shadows, motion durations and easing (set to 0 under reduced motion), and focus ring.
-
-**Global classes** (`src/styles/global.css`): `.title-1`–`.title-3`, `.display`, `.caption`, `.accent-text`, `.accent-frame`, `.subheading`, `.eyebrow`, `.lead`, `.muted`, `.text-small`, `.container`, `.grid` (set `--grid-min` and `--grid-gap` to adjust), `.stack`, `.cluster`, `.accent-rule`, `.visually-hidden`.
-
-**Components** (`src/components/`):
-
-| Component | Purpose |
-| --- | --- |
-| `Section` | Full-width section with tone (`beige`, `powder`, `blue`, `gold`), width (`narrow`, `content`, `wide`) and spacing |
-| `SectionHeading` | Eyebrow, title, optional accent rule and intro slot. `level` sets the semantic heading and `size` sets the visual size |
-| `Button` | `primary`, `secondary` or `text` variant, `md` or `lg` size. Renders `<a>` when given `href`, otherwise `<button>`. Labels in Quicksand semibold. Primary buttons are solid Classic Blue with white text (white with Classic Blue text on blue sections), raised (light top highlight, deeper bottom edge, soft shadow): hover lifts 2px, deepens the shadow and darkens the fill to `--color-blue-deep`, press moves down 1px and compresses it, focus shows a 3px ring in the surface's text colour |
-| `Card` | Content card with `media`, default and `footer` slots. `href` makes the whole card clickable (the title is the accessible link); `surface="beige"` gives a beige card on a powder section; `edge` adds a top edge in the tone's decor color; `cue` adds a label with a directional arrow. Linked cards have a fine border and restrained shadow, rise 4px on hover and keyboard focus (Classic Blue focus ring), and press down on click or tap |
-| `SiteHeader` | Sticky header and main navigation. Mobile menu toggle below 64rem (1024px); without JS the menu stays visible. At large text sizes the desktop menu wraps rather than overflowing |
-| `SiteFooter` | Footer with navigation and placeholder contact details |
-| `Wordmark` | **Placeholder** typeset logo until logo files arrive |
-| `Hero` | Full-width cinematic hero: media (still first, deferred muted video, phone crop), Classic Blue overlay (solid behind the text), headline layered over the video bottom-left, scroll cue, pause/play control. A labelled placeholder stands in until media exists |
-| `PackageCard` | One package column for the Services comparison: Powder Blue panel (own tone; Classic Blue CTA, Classic Blue price), name, price, audience, "Book a Discovery Call", checklist with accessible "Included:" / "Not included" text, note. Rows align across columns with CSS subgrid. Not a link, so resting shadow only |
-| `CtaBand` | Closing Soft Gold call-to-action band (thin Classic Blue edges, ink text, Classic Blue button). Used on the Services page; the homepage keeps its own equivalent markup |
-| `FormField` | Labelled text input or textarea for forms: "(optional)" marker, hint and error linked with `aria-describedby`, `data-kind` drives validation |
-| `Placeholder` | Visibly marks content waiting on the owner. Every one must be replaced before launch (`grep -rn "Placeholder" src/`) |
-
-**Interaction and depth rules (owner decision):**
-
-- Clickable elements look clickable: raised primary buttons, lifting cards with an arrow cue, underlines that draw in on navigation links. Decorative and static elements stay flat (portfolio placeholder frames get only a soft resting shadow and no hover, because they are not links yet).
-- Hover effects live inside `@media (hover: hover) and (pointer: fine)` so touch devices never get stuck in a hover state; `:active` gives press feedback on mouse and touch.
-- Every interactive element has an obvious keyboard focus state.
-- Under `prefers-reduced-motion`, nothing lifts or slides; shadow and colour feedback remain.
-- Depth is restrained: small radii (2–4px), soft shadows, no glows or oversized shadows. Static text sections stay clean.
-- Overlays must never block clicks: the hero's controls strip is `pointer-events: none` with only its controls clickable.
-
-**Layouts:** `BaseLayout` (document shell and global CSS) and `PageLayout` (skip link, header, `<main id="main">`, footer). Navigation items live in `src/data/navigation.ts`; package and add-on content lives in `src/data/packages.ts`.
-
-## Homepage: "Still Water" (approved art direction)
-
-Built from the owner's reference image: editorial, generous negative space, strong typography and warm photography. Updated to the November 2026 brand identity (layout unchanged): Classic Blue draws attention to important content and actions, with Soft Gold and Dusty Rose as restrained accents.
-
-**Positioning (owner decision):** lead with done-for-you social media management (we take the work off the owner's plate), supported by the creative differentiator: strategic, compelling content that brings the business to life online. Clients choose their level of support, from planning to content creation to fully managed social media. Never position the business as full-service only, and never push every visitor toward the highest-priced package. Keep copy concise and scannable, and don't repeat the same benefit in every section.
-
-`src/pages/index.astro`, sections in order (tones alternate for an editorial rhythm):
-
-1. **Hero** (Classic Blue over full-width video). **Approved headline**, two unbroken lines: "Your business," in white and "brought to life." in Soft Gold (`.accent-text`), Black Mango, the dominant element. Source text stays "Your business, brought to life." (with a real space between the lines for screen readers). **Approved supporting copy:** "Social media management and content creation that takes work off your plate and helps your business stand out." White "Book a Discovery Call" button with Classic Blue text. Layered directly over the video, anchored bottom-left; the Classic Blue overlay is solid behind the text (white 4.88:1, gold 3.19:1 whatever the footage) and lighter toward the upper right so the footage shows. Desktop headline size 5.6vw keeps it inside the overlay's solid zone (left 55%); phones size it to the width with headroom for a wide display face (re-check once Black Mango is installed). Media via the `media` prop. Scroll cue targets `#value`.
-2. **Value proposition** (beige, `#value`). **Approved heading:** "You run the business. We'll bring it to life online." A short intro, then three points, one each for convenience, strategy and creativity, as large display terms with one short line each; Dusty Rose accent rule under the heading.
-3. **Services overview** (powder blue, `#services`). **Approved area names:** Strategy & Planning, Content Creation, Social Media Management, as three linked beige cards (`Card` with `surface="beige"`, `edge`, cue "Service details"): three across on desktop, stacked on phones. Makes clear that clients choose their level of support. The cards link to `SERVICES_DETAILS_HREF` (`/services/#packages`), the package comparison on the Services page.
-4. **Portfolio preview** (beige, `#portfolio`): one wide 16:9 featured piece and three vertical 9:16 pieces (offset right on desktop, a swipeable row on phones). Labelled placeholders only ("not yet supplied") until real work is supplied. Never add invented clients, results, testimonials or case studies, never imply placeholders are real projects, and never use stock imagery that could be mistaken for the owner's work.
-5. **About Brooke** (Classic Blue, `#about`): 4:5 portrait in a thin Dusty Rose frame, plus the founder story. No approved founder story exists in the project yet, so placeholders stay until the owner supplies the story (first-person voice) and portrait.
-6. **Final CTA** (Soft Gold band with thin Classic Blue edges, `#book-a-call`). **Approved heading:** "Let's bring your business to life." Ink text, Classic Blue "Book a Discovery Call" button with white text.
-
-**Draft copy awaiting owner approval** (marked `DRAFT` in the source): the value-proposition intro and the three points ("Time back", "A clear plan", "Content that stands out", with their lines); the services heading "Choose your level of support", its intro, the three area descriptions and the card cue "Service details"; the final CTA intro; the hero's secondary link label "Explore services". The hero caption is just "Watershell Media".
-
-**Discovery-call destination:** every "Book a Discovery Call" button uses `primaryCta`, whose href is `DISCOVERY_CALL_HREF` (`/discovery-call/`) in `src/data/navigation.ts`. Package-card buttons add `?package=<id>` so the questionnaire preselects that package. The Contact nav link also goes to the questionnaire.
-
-**Unfinished pages:** Services is built (`/services/`). Until the About, Portfolio and Contact pages exist, their navigation links point to the matching homepage sections (`/#about`, `/#portfolio`; Contact goes to the questionnaire). Never link to a route that does not exist. When a page is built, update its href in `navigation.ts`.
-
-## Services page (`/services/`)
-
-`src/pages/services.astro`, sections in order:
-
-1. **Hero** (Classic Blue): heading and supporting copy about choosing the right level of support (DRAFT), "Compare packages" link to `#packages`.
-2. **Package comparison** (beige, `#packages`): four `PackageCard` columns: four across from 75rem, two across from 46rem, and a **2 x 2 grid on phones** (owner decision: Blueprint | Studio, then Production | Full Service; never one long column, never scrolling sideways). On phones cards use compact sizing (11–13px text, 16–20px names, 40px buttons). Then "Good to know": the shared package rules and which packages are "managed".
-3. **Optional add-ons** (powder blue, `#add-ons`): monthly add-ons with known prices, and quoted add-ons without published prices.
-4. **Final CTA** (`CtaBand`, Soft Gold): approved heading "Let's bring your business to life." and "Book a Discovery Call" (DRAFT intro).
-
-No "How We Work" section (owner decision); the discovery-call questionnaire will explain the next step.
+- `/` (`index.astro`), the company: hero (approved "Your business, brought to life."), the company (approved heading "You run the business. We'll bring it to life online."), services index (one row per tab), events feature, how it works, About Brooke (placeholders), CTA (approved "Let's bring your business to life.").
+- `/social-media/` (`social-media.astro`, formerly `/services/`; `public/_redirects` sends the old URL here): packages and add-ons from `src/data/packages.ts` (owner's working scope, unchanged: prices, inclusions and rules as before; Full Service gets only a brass edge, no "recommended" label; phones keep the 2 x 2 grid).
+- `/photography/`, `/videography/`, `/audio/`, `/events/` (`[service].astro`, content in `src/data/services.ts`): hero, what we offer, media frames, (events: choose photo/video/audio coverage), how it works, good to know, other services, CTA. **No prices** for these: quoted after the discovery call.
+- `ServiceHero`, `CtaBand` and package buttons link to the questionnaire with `?service=<id>` (and `?package=<id>` for social packages) via `discoveryCallHref()`.
 
 **Package content (owner's current working scope), in `src/data/packages.ts`:** Content Blueprint $500/month; Content Studio starting at $1,000/month; Content Production starting at $1,800/month; Full Service starting at $2,500/month, with the owner's audience lines and inclusion lists verbatim. Higher tiers build on lower tiers ("Everything in …"). "Not included" rows only mark meaningful differences: publishing/scheduling and community management for Blueprint; on-site filming and community management for Studio; community management for Production. Known add-ons: TikTok and LinkedIn repurposing +$250/month, platform-specific TikTok and LinkedIn content +$400/month, five posts per week on Instagram and Facebook +$400/month. **Unpriced (never invent a price):** additional filming sessions, additional event coverage, blogging ("Quoted on request"), a single additional platform ("Quoted separately"), more than five posts per week ("Custom quote"). Starting prices are marked "Starting at"; final scope is confirmed on the discovery call. Card wording is deliberately concise (owner request): short phrases, "Everything in Content Blueprint/Studio/Production, plus:", and items already covered by that line are not repeated in higher tiers. Operational details (first-hour engagement window, guiding prospects toward booking, escalating complex sales questions) are explained on the discovery call, not listed. Keep frequencies, platforms, quantities and limitations ("per platform", "as needed", "subject to location and scheduling") when editing. Do not add services, prices or deliverables.
 
-**Emphasis:** every package has a Classic Blue top edge; Full Service alone gets a Soft Gold edge and border. No "recommended" or "most popular" labels (positioning: don't push the highest tier).
-
-**Draft copy awaiting owner approval:** the Services hero heading "Choose the right level of support" and its supporting copy; "Compare packages" and its intro; "Good to know" and the managed-packages note; "Add what you need" and its intro; the group labels "Monthly add-ons" and "Quoted add-ons"; the final CTA intro "Not sure which package fits? We'll confirm the right scope with you on a discovery call."; the meta description.
-
-**Preview:** `/design-system/` is a **temporary** review page (`noindex`). Delete it, and `src/lib/contrast.ts` if nothing else uses it, before launch.
+**Draft copy awaiting owner approval:** everything in `src/data/services.ts` (service summaries, offerings, process steps, good-to-know lines), the homepage hero line, company paragraphs, facts, services intro, events feature and CTA intro, the footer statement, the Social Media hero, and the questionnaire's "What you need" step. Do not add prices, client names, results or deliverables the owner has not confirmed.
 
 ## Discovery-call questionnaire (`/discovery-call/`)
 
 `src/pages/discovery-call.astro`; options and step list in `src/data/inquiry.ts`; server in `integrations/google-apps-script/` (`Code.gs` + setup `README.md`).
 
-- **Flow:** welcome (owner's copy, "Let's get started.") → A contact → B business and profiles → C hired someone before (Yes reveals two optional questions) → D goals (at least one; "Other" reveals a text field) + biggest challenge → E type of support (one choice; preselected from `?package=`) → F anything else → review (edit any section, which returns to review) → confirmation ("Your next step: choose a time.", the owner's supporting copy, and the Google Calendar scheduler embedded below it; the panel widens to content width on this step). No budget question (owner decision).
+- **Flow:** welcome (owner's copy, "Let's get started.") → A contact → **What you need** (DRAFT; checkboxes: social media management, photography, videography, audio recording, event coverage; preselected from `?service=`, or Social from `?package=`) → B business and profiles → C hired someone before (Yes reveals two optional questions) → D goals (at least one; "Other" reveals a text field) + biggest challenge → E type of support (one choice; preselected from `?package=`) → F anything else → review. **C, D and E are shown only when Social Media is chosen** (progress counts only the steps shown) (edit any section, which returns to review) → confirmation ("Your next step: choose a time.", the owner's supporting copy, and the Google Calendar scheduler embedded below it; the panel widens to content width on this step). No budget question (owner decision).
 - **Owner copy is verbatim:** welcome headline, body and button; confirmation headline and body; questions and options. Do not reword.
 - **Configuration:** `PUBLIC_INQUIRY_ENDPOINT` (build time, public Apps Script `/exec` URL, see `.env.example`) and `PUBLIC_TURNSTILE_SITE_KEY` (build time, public Turnstile site key; when the endpoint is set without it, the review step shows a setup notice and the build warns). When missing, the page shows "Development preview" notices saying answers are not sent, and the build prints a warning. Never claim answers were saved or emailed unless the endpoint is configured and tested. Never invent it.
 - **Booking embed:** the owner's appointment-schedule URL lives only in `src/data/booking.ts` (`BOOKING_PAGE_URL`; the iframe uses `BOOKING_EMBED_URL` = that + `?gv=true`). The iframe (title "Book your Watershell Media discovery call") gets its `src` only when the confirmation step opens. A status line says it is loading, then prompts a choice. A "Open the booking page in a new tab" fallback link is always shown, because a cross-origin frame can't report whether Google rendered. Never restyle Google's interface. The confirmation step is reached only after a successful send, or in development preview with the not-sent notice; a failed send stays on review.
 - **Behaviour:** one step visible at a time; progress "Step n of 7" with steps remaining; Back/Continue; per-step validation with an error summary and the first invalid field focused; focus moves to each step's heading; answers to hidden conditional questions are not sent; answers are kept in `sessionStorage` during the visit and cleared after a successful send. On send failure, a clear error appears, answers are kept, and the visitor can retry. Honeypot field `website_hp`.
+- **Compatibility with the deployed Apps Script** (unchanged): it has no field for services, so the page puts "Services requested: …" at the top of `additionalInfo` (textarea capped at 1800 so the total stays under 2000), and when Social Media is not chosen it sends `hiredBefore: no`, `goals: [other]` with `goalOther` "Not asked: not a social media inquiry" and `supportType: not-sure` (Undecided). A later script version could add a proper Services column.
 - **Server contract:** POST `text/plain` JSON including `turnstileToken`; reply `{ ok: true }` or `{ ok: false, error: "invalid" | "rate_limited" | "verification" | "server" }`. Allowed values in `Code.gs` must match `src/data/inquiry.ts`.
 - **Turnstile:** the widget (Managed, `appearance: interaction-only`, `action: discovery_call`, `response-field: false`) loads only on the review step and only with both variables set. The Apps Script verifies the token with Siteverify using `TURNSTILE_SECRET_KEY` (Script property only) and accepts only `success: true`, action `discovery_call`, and a Cloudflare-reported hostname in `ALLOWED_HOSTNAMES`; it fails closed. A `verification` error shows the owner-approved message "We couldn't verify this submission. Please try again." The widget resets after every send attempt (tokens are single-use). Rollout order, the point where tokens become required (deploying the new script version), Codespaces hostname updates and rollback are in `integrations/google-apps-script/README.md`.
 - **Workbook:** the script writes only to Website Inquiries, finding columns by header text and filling only its own columns (Inquiry ID `WSM-yyyyMMdd-XXXX`, Submission Date, the answers, Inquiry Status `New`); Discovery Call Date and Notes are the owner's. It never writes to Lead Pipeline or Dashboard. Keep `EMAIL_PATTERN` in `Code.gs` and `emailPattern` in the page identical.
@@ -224,6 +150,7 @@ npm test         # check + build; run before every push
 6. Cloudflare account setup, Pages project, and DNS for watershellmedia.co. Not started; needs owner approval.
 7. Privacy policy and any legal pages.
 8. Provisional labels to confirm: the footer column headings ("Explore", "Connect"). The CTA label "Book a Discovery Call" is approved.
-9. Remove the temporary `/design-system/` preview page before launch.
+9. Owner review of the redesign's draft copy (see Pages and tabs), including the service offerings on Photography, Videography, Audio and Events.
 10. Approved founder story for the About Brooke section, plus a photo of Brooke.
-11. Owner review of the homepage draft copy (see Homepage above).
+11. Photography, video and audio portfolio pieces for the service pages.
+12. The questionnaire's welcome text (owner's verbatim copy) still speaks only about social content; the owner may want to update it.

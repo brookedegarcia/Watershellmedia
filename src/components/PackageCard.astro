@@ -1,13 +1,13 @@
 ---
 import Button from './Button.astro';
-import { primaryCta } from '../data/navigation';
+import { discoveryCallHref, primaryCta } from '../data/navigation';
 import { formatPrice, type ServicePackage } from '../data/packages';
 
 /**
  * One package column in the Services comparison.
  *
- * A Powder Blue panel (its own data-tone, so the CTA is Classic Blue with
- * white text) on a Warm Beige section. Rows line up across columns via CSS subgrid
+ * A white panel (its own light tone, so the CTA is solid ink with white
+ * text) on a stone section. Rows line up across columns via CSS subgrid
  * when the parent grid provides it: name, price, audience, CTA, checklist,
  * note. The panel itself is not a link, so it has a resting shadow only;
  * the button carries the interaction.
@@ -24,7 +24,7 @@ const { pkg } = Astro.props;
 const headingId = `${pkg.id}-title`;
 ---
 
-<article class:list={['package', { 'package--emphasis': pkg.emphasis }]} data-tone="powder" aria-labelledby={headingId}>
+<article class:list={['package', { 'package--emphasis': pkg.emphasis }]} data-tone="light" aria-labelledby={headingId}>
   <h3 id={headingId} class="package__name">{pkg.name}</h3>
 
   <p class="package__price">
@@ -37,7 +37,7 @@ const headingId = `${pkg.id}-title`;
   <p class="package__audience">{pkg.audience}</p>
 
   <div class="package__cta">
-    <Button href={`${primaryCta.href}?package=${pkg.id}`} aria-label={`${primaryCta.label}: ${pkg.name}`}>{primaryCta.label}</Button>
+    <Button href={discoveryCallHref('social', pkg.id)} aria-label={`${primaryCta.label}: ${pkg.name}`}>{primaryCta.label}</Button>
   </div>
 
   <ul class="package__list" role="list" aria-label={`What ${pkg.name} includes`}>
@@ -83,13 +83,10 @@ const headingId = `${pkg.id}-title`;
     grid-template-rows: auto auto auto auto 1fr auto;
     gap: var(--space-md);
     padding: clamp(var(--space-lg), 2.5vw, var(--space-xl));
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    box-shadow:
-      0 1px 2px rgb(34 38 43 / 0.12),
-      0 22px 44px -26px rgb(34 38 43 / 0.4);
   }
 
   /* Parent grid provides shared row tracks so prices, CTAs and lists align */
@@ -100,23 +97,18 @@ const headingId = `${pkg.id}-title`;
     }
   }
 
-  /* Classic Blue top edge on every package; a Soft Gold edge and border on Full Service */
-  .package::before {
+  /* Full Service gets a brass top edge and an ink border (no "recommended" label) */
+  .package--emphasis::before {
     content: '';
     position: absolute;
-    inset: 0 0 auto;
+    inset: -1px -1px auto;
     height: 3px;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
     background: var(--decor);
   }
 
-  .package--emphasis::before {
-    height: 4px;
-    background: var(--color-gold);
-  }
-
   .package--emphasis {
-    border-color: var(--color-gold);
+    border-color: var(--line-strong);
   }
 
   /* Display face, as for card titles elsewhere */
@@ -147,7 +139,7 @@ const headingId = `${pkg.id}-title`;
   }
 
   .package__amount {
-    color: var(--highlight); /* Classic Blue on powder: 3.31:1, large text only (26px and up) */
+    color: var(--text);
     font-family: var(--font-display);
     /* Capped by the card's width (28cqi), so enlarged text never pushes the card wider */
     font-size: min(clamp(2.75rem, 2rem + 2vw, 3.5rem), 28cqi);
@@ -242,9 +234,6 @@ const headingId = `${pkg.id}-title`;
       gap: 10px;
       padding: 14px 10px 12px;
       border-radius: var(--radius-sm);
-      box-shadow:
-        0 1px 2px rgb(34 38 43 / 0.12),
-        0 12px 22px -14px rgb(34 38 43 / 0.35);
     }
 
     .package::before {
@@ -278,8 +267,8 @@ const headingId = `${pkg.id}-title`;
     .package__cta :global(.button) {
       min-height: 2.5rem; /* 40px */
       padding: 0.5em 0.4em;
-      font-size: 0.625rem;
-      letter-spacing: 0.06em;
+      font-size: 0.6875rem;
+      letter-spacing: 0;
       line-height: 1.25;
     }
 

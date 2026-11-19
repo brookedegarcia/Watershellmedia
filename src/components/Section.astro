@@ -2,11 +2,11 @@
 /**
  * Full-width page section with a centred container.
  * The tone sets background, text and accent colors for everything inside.
- * Section backgrounds use the brand tones: beige (primary neutral), powder
- * (secondary), blue (prominent brand sections) and gold (call to action).
+ * Tones: light (main background), stone (secondary) and dark (hero,
+ * featured sections, footer).
  */
 interface Props {
-  tone?: 'beige' | 'powder' | 'blue' | 'gold';
+  tone?: 'light' | 'stone' | 'dark';
   width?: 'narrow' | 'content' | 'wide';
   spacing?: 'default' | 'compact' | 'none';
   id?: string;
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const {
-  tone = 'beige',
+  tone = 'light',
   width = 'content',
   spacing = 'default',
   id,

@@ -1,206 +1,207 @@
 ---
-// Homepage.
-// Approved by the owner (keep word for word): the hero headline
-// "Your business, brought to life." (two lines), the hero supporting copy,
-// the "Book a Discovery Call" CTA label, the value-proposition heading
-// "You run the business. We'll bring it to life online.", the three service
-// area names, and the final CTA heading "Let's bring your business to life."
-// Copy marked DRAFT below was written for review and needs owner approval.
+// Homepage: the company. One tab per service links from here.
 //
-// Positioning: lead with done-for-you social media management (we take the
-// work off the owner's plate), supported by strategic, compelling content.
-// Clients choose their level of support; do not push every visitor toward
-// full service or the highest-priced package.
-//
-// Brand: Classic Blue (hero, about), Warm Beige and Powder Blue sections,
-// and one Soft Gold call-to-action band. Soft Gold also marks the emphasised
-// headline line; Dusty Rose is a warm accent (rules, portrait frame).
+// Approved copy: the hero headline "Your business, brought to life.", the
+// value heading "You run the business. We'll bring it to life online.", the
+// final CTA heading and the "Book a Discovery Call" label.
+// Everything marked DRAFT was written for the owner's review. Never add
+// invented clients, results, testimonials or biography details.
 import Button from '../components/Button.astro';
+import CtaBand from '../components/CtaBand.astro';
 import Hero from '../components/Hero.astro';
+import MediaFrame from '../components/MediaFrame.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Section from '../components/Section.astro';
-import Card from '../components/Card.astro';
-import { SERVICES_DETAILS_HREF, primaryCta } from '../data/navigation';
+import { discoveryCallHref, primaryCta } from '../data/navigation';
+import { process, serviceList } from '../data/services';
 import PageLayout from '../layouts/PageLayout.astro';
 
-const heroSupport =
-  'Social media management and content creation that takes work off your plate and helps your business stand out.';
+// DRAFT: supporting copy for the four disciplines.
+const heroSupport = 'Social media, photography, videography and audio recording for businesses and events.';
 
-// DRAFT: value points. One each for convenience, strategy and creativity.
-const values = [
-  {
-    term: 'Time back',
-    text: 'Planning, creating and posting stop competing with running your business. You stay in the loop without doing the work.',
-  },
-  {
-    term: 'A clear plan',
-    text: 'Every post has a purpose, shaped around who you want to reach and what you want them to do next.',
-  },
-  {
-    term: 'Content that stands out',
-    text: 'Photos and video that show your products, spaces and people the way you see them at their best.',
-  },
-];
-
-// Service area names approved; DRAFT descriptions (no deliverables or prices).
-const services = [
-  {
-    title: 'Strategy & Planning',
-    text: 'A clear direction for what to post, where and why, built around your audience and goals.',
-  },
-  {
-    title: 'Content Creation',
-    text: 'Photos, video and posts that capture your products, services, spaces and the people behind them.',
-  },
-  {
-    title: 'Social Media Management',
-    text: 'Your accounts handled from week to week, so your social media stays active and consistent without you.',
-  },
-];
+const pad = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<PageLayout title="Watershell Media | Social Media Management and Content Creation" description={heroSupport}>
-  <!-- 1. Hero (Classic Blue over full-width video). Approved headline, supporting copy and CTA. -->
-  <Hero labelledby="hero-title" scrollTarget="#value">
+<PageLayout title="Watershell Media | Social Media, Photography, Video and Audio" description={heroSupport}>
+  <!-- 1. Hero -->
+  <Hero labelledby="hero-title">
     <div class="hero-copy">
-      <p class="caption">Watershell Media</p>
+      <p class="caption hero-caption">Watershell Media · Florida</p>
       <h1 id="hero-title" class="hero-title">
         <span class="hero-title__line">Your business,</span>{' '}
-        <span class="hero-title__line accent-text">brought to life.</span>
+        <em class="hero-title__line accent-text">brought to life.</em>
       </h1>
-      <p class="hero-lead">{heroSupport}</p>
-      <div class="cluster hero-actions">
-        <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
-        <Button href="/#services" variant="text">Explore services</Button>
+      <div class="hero-foot">
+        <p class="hero-lead">{heroSupport}</p>
+        <div class="cluster hero-actions">
+          <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
+          <Button href="#services" variant="text">Explore services</Button>
+        </div>
       </div>
     </div>
   </Hero>
 
-  <!-- 2. Value proposition (beige). Approved heading; DRAFT intro and points. -->
-  <Section tone="beige" id="value" labelledby="value-title">
-    <div class="value-head">
-      <p class="caption">Why Watershell Media</p>
-      <h2 id="value-title" class="section-title">You run the business. We'll bring it to life online.</h2>
-      <span class="accent-rule" aria-hidden="true"></span>
-      <p class="muted value-head__intro">
-        Consistent, good-looking social media takes time most owners do not have. Hand it to a professional and get back
-        to the work only you can do.
-      </p>
+  <!-- 2. The company (approved heading; DRAFT body) -->
+  <Section id="studio" labelledby="studio-title" width="wide">
+    <div class="studio">
+      <p class="caption studio__caption">The company</p>
+      <h2 id="studio-title" class="studio__title">You run the business. We'll bring it to life online.</h2>
+      <div class="studio__body">
+        <p class="lead">
+          Watershell Media is a media company for businesses. We manage social media and create the photography, video
+          and audio that bring a brand to life, for everyday marketing and for the events that matter most.
+        </p>
+        <p class="muted">
+          Hire us for a single shoot or recording, or for ongoing support. Either way you work with one team, from the
+          first plan to the final files.
+        </p>
+      </div>
+      <dl class="facts">
+        <div><dt>Disciplines</dt><dd>Social media, photography, video, audio</dd></div>
+        <div><dt>Work with us</dt><dd>One-off projects, events or monthly support</dd></div>
+        <div><dt>Based in</dt><dd>Florida</dd></div>
+      </dl>
     </div>
-
-    <dl class="value-list">
-      {
-        values.map((item) => (
-          <div class="value-list__row">
-            <dt class="display">{item.term}</dt>
-            <dd>{item.text}</dd>
-          </div>
-        ))
-      }
-    </dl>
   </Section>
 
-  <!-- 3. Services overview (powder blue). Approved area names; DRAFT heading, intro and descriptions. -->
-  <Section tone="powder" id="services" labelledby="services-title">
+  <!-- 3. Services: one row per tab -->
+  <Section tone="stone" id="services" labelledby="services-title" width="wide">
     <div class="split-head">
       <div>
         <p class="caption">Services</p>
-        <h2 id="services-title" class="section-title">Choose your level of support</h2>
+        <h2 id="services-title" class="section-title">What we do</h2>
       </div>
       <p class="split-head__intro">
-        Hand over one area or all three. Start with a plan, add content, or let us run your social media for you.
+        Choose what you need. Each service has its own page with the details, and every project starts with a short
+        discovery call.
       </p>
     </div>
 
-    <ul class="service-cards" role="list">
+    <ul class="services" role="list">
       {
-        services.map((service, i) => (
+        serviceList.map((service, i) => (
           <li>
-            <Card
-              title={service.title}
-              eyebrow={`0${i + 1}`}
-              href={SERVICES_DETAILS_HREF}
-              surface="beige"
-              edge
-              cue="Service details"
-            >
-              <p>{service.text}</p>
-            </Card>
+            <a class="service" href={service.href}>
+              <span class="service__n" aria-hidden="true">{pad(i)}</span>
+              <span class="service__name">{service.name}</span>
+              <span class="service__text">{service.summary}</span>
+              <span class="service__go" aria-hidden="true">→</span>
+            </a>
           </li>
         ))
       }
     </ul>
   </Section>
 
-  <!-- 4. Portfolio preview (beige). Placeholders only; never invented work. -->
-  <Section tone="beige" id="portfolio" labelledby="portfolio-title" width="wide">
-    <div class="split-head">
-      <div>
-        <p class="caption">Portfolio</p>
-        <h2 id="portfolio-title" class="section-title">Selected work</h2>
+  <!-- 4. Events feature (DRAFT copy) -->
+  <Section tone="dark" id="events" labelledby="events-title" width="wide">
+    <div class="feature">
+      <MediaFrame class="feature__media" ratio="4 / 3" kind="Video" label="Event coverage still or clip (not yet supplied)" />
+      <div class="feature__text">
+        <p class="caption">Events</p>
+        <h2 id="events-title" class="section-title">Recording an event?</h2>
+        <p class="lead">
+          Photography, video and audio for conferences, launches, talks and performances, booked on their own or
+          together, with one plan and one point of contact.
+        </p>
+        <div class="cluster feature__actions">
+          <Button href="/events/" variant="secondary">Event coverage</Button>
+          <Button href={discoveryCallHref('events')} variant="text">Book a discovery call</Button>
+        </div>
       </div>
-      <p class="split-head__intro"><Placeholder label="short portfolio introduction" /></p>
-    </div>
-
-    <figure class="work-feature">
-      <Placeholder block ratio="16 / 9" label="featured piece: wide video or photograph, 16:9 (not yet supplied)" />
-      <figcaption class="work-caption">
-        <Placeholder label="featured project title and type of content" />
-      </figcaption>
-    </figure>
-
-    <div class="work-row" role="region" aria-label="More selected work" tabindex="0">
-      <ul class="work-row__list" role="list">
-        {
-          [1, 2, 3].map((n) => (
-            <li>
-              <figure class="work-item">
-                <Placeholder block ratio="9 / 16" label={`portfolio piece ${n}: vertical video, 9:16 (not yet supplied)`} />
-                <figcaption class="work-caption">
-                  <Placeholder label="project title" />
-                </figcaption>
-              </figure>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </Section>
 
-  <!-- 5. About Brooke (Classic Blue). No approved founder story in the project yet: placeholders only. -->
-  <Section tone="blue" id="about" labelledby="about-title">
-    <div class="about">
-      <div class="about__portrait accent-frame">
-        <Placeholder block ratio="4 / 5" label="portrait of Brooke, 4:5" />
+  <!-- 5. How it works (DRAFT copy, src/data/services.ts) -->
+  <Section id="process" labelledby="process-title" width="wide">
+    <div class="split-head">
+      <div>
+        <p class="caption">How it works</p>
+        <h2 id="process-title" class="section-title">From first call to final files</h2>
       </div>
+    </div>
+    <ol class="steps" role="list">
+      {
+        process.map((step, i) => (
+          <li class="step">
+            <span class="step__n">{pad(i)}</span>
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__text">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- 6. About Brooke (placeholders until the owner supplies the story and portrait) -->
+  <Section tone="stone" id="about" labelledby="about-title" width="wide">
+    <div class="about">
+      <MediaFrame class="about__portrait" ratio="4 / 5" kind="Portrait" label="Portrait of Brooke (not yet supplied)" />
       <div class="about__text">
         <p class="caption">About</p>
         <h2 id="about-title" class="section-title">Meet Brooke</h2>
-        <p><Placeholder label="approved founder story, in Brooke's first-person voice" /></p>
+        <p class="lead"><Placeholder label="approved founder story, in Brooke's first-person voice" /></p>
       </div>
     </div>
   </Section>
 
-  <!--
-    6. Final call to action (Soft Gold band). Approved heading; DRAFT intro.
-  -->
-  <Section tone="gold" id="book-a-call" labelledby="cta-title" width="narrow" class="cta-band">
-    <div class="cta">
-      <p class="caption">Discovery call</p>
-      <h2 id="cta-title" class="section-title cta__title">Let's bring your business to life.</h2>
-      <p class="cta__intro">
-        Tell us about your business and where you want help. We'll talk through the level of support that fits.
-      </p>
-      <Button href={primaryCta.href} size="lg">{primaryCta.label}</Button>
-    </div>
-  </Section>
+  <!-- 7. Final CTA (approved heading; DRAFT intro) -->
+  <CtaBand title="Let's bring your business to life.">
+    <p>Tell us about your business and what you need. We'll talk through the right support on a short discovery call.</p>
+  </CtaBand>
 </PageLayout>
 
 <style>
+  /* ---------- Hero ---------- */
+  .hero-caption {
+    color: var(--text-muted);
+  }
+
+  .hero-title {
+    margin-bottom: var(--space-xl);
+    font-size: clamp(3rem, 1.2rem + 8.4vw, 9.5rem);
+    line-height: 0.95;
+  }
+
+  .hero-title__line {
+    display: block;
+  }
+
+  .hero-foot {
+    display: grid;
+    gap: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 60rem) {
+    .hero-foot {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+
+    .hero-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  .hero-lead {
+    max-width: 34rem;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .hero-actions {
+    gap: var(--space-md) var(--space-lg);
+  }
+
   /* ---------- Shared ---------- */
   .section-title {
     margin-bottom: 0;
-    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+    font-size: var(--text-3xl);
   }
 
   .split-head {
@@ -224,260 +225,278 @@ const services = [
     }
   }
 
-  /* ---------- Hero ---------- */
-  .hero-copy {
-    max-width: none;
+  /* ---------- The company ---------- */
+  .studio {
+    display: grid;
+    gap: var(--space-lg) var(--space-2xl);
   }
 
-  /*
-   * The dominant element: two unbroken lines in Black Mango. The longer line
-   * ("brought to life.") is about 6.7em wide in a wide serif such as Georgia;
-   * the sizes below allow about 8.4em so a wider display face still fits:
-   * - phones/tablets: sized to the width between the gutters;
-   * - desktop: 5.6vw keeps both lines inside the overlay's solid zone
-   *   (the left 55% of the frame).
-   * Re-check once the Black Mango files are installed.
-   */
-  .hero-title {
-    margin-bottom: var(--space-lg);
-    font-size: calc((100vw - 2 * var(--gutter)) / 8.4);
-    font-weight: var(--display-weight);
-    line-height: 1.02;
-    letter-spacing: 0;
+  .studio__title {
+    max-width: 16ch;
+    margin: 0;
+    font-size: var(--text-3xl);
   }
 
-  .hero-title__line {
-    display: block;
-    white-space: nowrap;
-  }
+  @media (min-width: 60rem) {
+    .studio {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
 
-  @media (min-width: 64rem) {
-    .hero-title {
-      font-size: clamp(3.75rem, 5.6vw, 8rem);
+    .studio__caption,
+    .studio__title {
+      grid-column: 1 / -1;
+    }
+
+    .studio__body {
+      grid-column: 2;
+      margin-top: var(--space-xl);
+    }
+
+    .facts {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .hero-lead {
-    max-width: 34rem;
-    color: var(--text);
-    font-size: var(--text-lg);
-    line-height: var(--leading-snug);
+  .studio__body .lead {
+    margin-bottom: var(--space-md);
   }
 
-  .hero-actions {
-    gap: var(--space-md) var(--space-lg);
-    margin-top: var(--space-lg);
-  }
-
-  /* ---------- Services: three beige cards on powder blue ---------- */
-  .service-cards {
+  .facts {
     display: grid;
-    gap: var(--space-md);
+    gap: 0 var(--space-lg);
+    margin: var(--space-xl) 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .facts div {
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dt {
+    margin-bottom: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  /* ---------- Services index ---------- */
+  .services {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .services li {
+    margin: 0;
+  }
+
+  .service {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    gap: var(--space-2xs) var(--space-md);
+    align-items: baseline;
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .service__n {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service__name {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1.05;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .service__text {
+    grid-column: 2 / -1;
+    max-width: 40rem;
+    color: var(--text-muted);
+  }
+
+  .service__go {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  @media (min-width: 60rem) {
+    .service {
+      grid-template-columns: 3rem minmax(0, 6fr) minmax(0, 5fr) auto;
+      align-items: center;
+    }
+
+    .service__text {
+      grid-column: 3;
+    }
+
+    .service__go {
+      grid-column: 4;
+    }
+  }
+
+  /* A line draws along the row on hover and keyboard focus */
+  .service::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--decor);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .service:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .service:focus-visible .service__go {
+    background: var(--button-bg);
+    color: var(--button-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover::after {
+      transform: scaleX(1);
+    }
+
+    .service:hover .service__name {
+      transform: translateX(0.5rem);
+    }
+
+    .service:hover .service__go {
+      background: var(--button-bg);
+      color: var(--button-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service:hover .service__name {
+      transform: none;
+    }
+  }
+
+  /* ---------- Events feature ---------- */
+  .feature {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 60rem) {
+    .feature {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: var(--space-3xl);
+    }
+  }
+
+  .feature__text .section-title {
+    margin-bottom: var(--space-md);
+  }
+
+  .feature__text .lead {
+    color: var(--text-muted);
+    margin-bottom: var(--space-lg);
+  }
+
+  .feature__actions {
+    gap: var(--space-md) var(--space-lg);
+  }
+
+  /* ---------- Process ---------- */
+  .steps {
+    display: grid;
+    gap: 0 var(--space-lg);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .service-cards li {
-    margin: 0;
-  }
-
-  @media (min-width: 56rem) {
-    .service-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-lg);
+  @media (min-width: 46rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  /* ---------- Portfolio ---------- */
-  .work-feature,
-  .work-item {
+  @media (min-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step {
     margin: 0;
+    padding-block: var(--space-lg);
+    border-top: 1px solid var(--line-strong);
   }
 
-  /*
-   * Portfolio frames: a soft resting shadow so they read as media frames.
-   * Not interactive yet (placeholders), so no hover lift or pointer cursor.
-   * When real pieces link somewhere, use a linked Card or add the same
-   * hover/focus/press states as the service cards.
-   */
-  .work-feature :global(.placeholder--block),
-  .work-item :global(.placeholder--block) {
-    max-width: 100%;
-    border-radius: var(--radius-sm);
-    box-shadow: 0 18px 36px -24px rgb(34 38 43 / 0.35);
+  .step__n {
+    display: block;
+    margin-bottom: var(--space-xl);
+    color: var(--highlight);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
 
-  .work-caption {
-    margin-top: var(--space-xs);
+  .step__title {
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight-small);
+    line-height: 1.1;
+  }
+
+  .step__text {
+    margin: 0;
     color: var(--text-muted);
     font-size: var(--text-sm);
-  }
-
-  .work-row {
-    margin-top: var(--space-2xl);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-  }
-
-  .work-row__list {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(68vw, 17rem);
-    gap: var(--space-md);
-    margin: 0;
-    padding: 0 0 var(--space-xs);
-    list-style: none;
-  }
-
-  .work-row__list li {
-    margin: 0;
-    scroll-snap-align: start;
-  }
-
-  @media (min-width: 52rem) {
-    .work-row {
-      max-width: 60rem;
-      margin-inline-start: auto;
-      overflow: visible;
-    }
-
-    .work-row__list {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-columns: auto;
-      gap: var(--space-lg);
-    }
-  }
-
-  /* ---------- Value proposition ---------- */
-  .value-head {
-    max-width: 48rem;
-    margin-bottom: var(--space-2xl);
-  }
-
-  .value-head .section-title {
-    margin-bottom: var(--space-md);
-  }
-
-  .value-head__intro {
-    margin: 0;
-    font-size: var(--text-lg);
-    line-height: var(--leading-snug);
-  }
-
-  .value-list {
-    margin: 0;
-  }
-
-  .value-list__row {
-    display: grid;
-    gap: var(--space-2xs) var(--space-xl);
-    padding-block: var(--space-md);
-    border-top: 1px solid var(--line);
-  }
-
-  .value-list__row:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  /*
-   * Point headings sized in proportion to their supporting line: about 2x
-   * the text on desktop and 1.5x on phones, so the pair reads as one unit.
-   */
-  .value-list dt {
-    font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem);
-    font-weight: var(--display-weight-small);
-  }
-
-  .value-list dd {
-    margin: 0;
-    max-width: 30rem;
-    color: var(--text-muted);
-    font-size: var(--text-lg);
-    line-height: var(--leading-snug);
-  }
-
-  @media (min-width: 52rem) {
-    .value-list__row {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      align-items: center;
-    }
   }
 
   /* ---------- About ---------- */
   .about {
     display: grid;
     gap: var(--space-xl);
-    align-items: end;
+  }
+
+  .about__portrait {
+    max-width: 30rem;
   }
 
   @media (min-width: 52rem) {
     .about {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: var(--space-2xl);
+      gap: var(--space-3xl);
+      align-items: end;
     }
   }
 
-  /* Thin Dusty Rose frame around the portrait */
-  .about__portrait {
-    max-width: 28rem;
-    padding: 4px;
-    border-radius: var(--radius-sm);
-  }
-
-  .about__portrait :global(.placeholder--block) {
-    max-width: 100%;
-    border-radius: 1px;
-    background-color: var(--surface);
-  }
-
   .about__text .section-title {
-    margin-bottom: var(--space-lg);
-  }
-
-  /* ---------- Final CTA (Soft Gold band) ---------- */
-  :global(.cta-band) {
-    position: relative;
-  }
-
-  /* Thin Classic Blue edges frame the band */
-  :global(.cta-band)::before,
-  :global(.cta-band)::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    left: 0;
-    height: 2px;
-    background: var(--decor);
-  }
-
-  :global(.cta-band)::before {
-    top: 0;
-  }
-
-  :global(.cta-band)::after {
-    bottom: 0;
-  }
-
-  .cta {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-  }
-
-  .cta .caption {
-    color: var(--text);
-  }
-
-  .cta__title {
     margin-bottom: var(--space-md);
-  }
-
-  .cta__intro {
-    margin-bottom: var(--space-xl);
-    font-size: var(--text-lg);
-    line-height: var(--leading-snug);
   }
 </style>

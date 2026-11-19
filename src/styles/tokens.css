@@ -1,79 +1,68 @@
 /*
  * Watershell Media design tokens.
- * Single source of truth for brand values. Components use these variables
- * rather than hard-coded values. Contrast ratios are WCAG 2.2 figures.
+ * Single source of truth for colours, type, spacing and motion. Components use
+ * these variables, not hard-coded values. Contrast ratios are WCAG 2.2.
+ *
+ * Direction: a restrained, editorial production-company look. Near-black and
+ * warm off-white carry the page; one brass accent is used sparingly.
  */
 :root {
-  /* ---------- Brand colors (official) ---------- */
-  --color-beige: #efe7de; /* Warm Beige: primary neutral background */
-  --color-blue: #4173b0; /* Classic Blue: primary brand color, buttons, prominent elements */
-  --color-powder: #c3d7ea; /* Powder Blue: secondary backgrounds, supporting elements */
-  --color-rose: #eabcb5; /* Dusty Rose: warm accent */
-  --color-gold: #edce7a; /* Soft Gold: highlights and decorative accents */
-
-  /*
-   * ---------- Supporting neutrals (for readability) ----------
-   * The five brand colors are close in lightness to one another (1.0–1.4:1),
-   * so they never carry text on each other. Text uses these neutrals.
-   * Contrast ratios are WCAG 2.2.
-   */
+  /* ---------- Colours ---------- */
+  --color-black: #0e0e10; /* dark sections, header on dark, footer */
+  --color-charcoal: #18181b; /* raised panels on dark */
+  --color-paper: #f6f4f0; /* main light background */
+  --color-stone: #ebe7e0; /* secondary light background */
   --color-white: #ffffff;
-  --color-ink: #22262b; /* text: 12.43:1 on beige, 10.31:1 powder, 9.93:1 gold */
-  --color-ink-muted: #4b4d4f; /* secondary text (ink 80% + beige): 6.94:1 beige, 5.75:1 powder, 5.54:1 gold */
-  --color-line: #c2bdb7; /* dividers on beige (ink 22% + beige); decorative */
-  --color-line-powder: #a8b7c4; /* dividers on powder blue; decorative */
-  --color-field: #747373; /* form field borders: 3.86:1 on beige (UI minimum 3:1) */
-  --color-line-blue: #7a9dc8; /* dividers on Classic Blue (white 30% + blue); decorative */
+  --color-ink: #121214; /* text on light: 17.03:1 paper, 15.18:1 stone */
+  --color-ink-muted: #55555b; /* secondary text on light: 6.74:1 paper, 6.01:1 stone */
+  --color-mist: #a8a8b0; /* secondary text on dark: 8.17:1 black, 7.5:1 charcoal */
   /*
-   * Classic Blue is 3.99:1 on beige and 3.31:1 on powder: fine for large text,
-   * buttons and borders (3:1), too light for small text (4.5:1). Small blue
-   * text (links) and the button hover state use this deeper shade of the same
-   * blue (75% Classic Blue + 25% black): 6.14:1 beige, 5.09:1 powder, 4.91:1 gold.
+   * Brass: the one accent. On dark it passes for any text (8.27:1 black).
+   * On light it is decorative only (2.12:1); small accent text on light uses
+   * brass-deep (5.63:1 paper, 5.01:1 stone).
    */
-  --color-blue-deep: #315684;
-
+  --color-brass: #c9a46a;
+  --color-brass-deep: #7a5c2e;
+  --color-line-light: #d8d3ca; /* dividers on light (decorative) */
+  --color-line-dark: #2e2e33; /* dividers on dark (decorative) */
+  --color-field-light: #78787e; /* form borders on light: 3.99:1 paper, 3.56:1 stone */
+  --color-field-dark: #707078; /* form borders on dark: 3.93:1 black */
 
   /* ---------- Typography ---------- */
   /*
-   * Display: Black Mango, for headings, hero and featured text. It is a
-   * licensed font supplied by the owner and self-hosted from
-   * src/assets/fonts/black-mango/ (see src/lib/black-mango.ts). Until the files
-   * are added, browsers use the serif fallbacks below and the build warns.
+   * Display: Instrument Serif (SIL OFL 1.1), self-hosted via @fontsource.
+   * Regular and italic only; used large, for headings and featured text.
+   * Body: Inter (SIL OFL 1.1), variable weight, self-hosted via
+   * @fontsource-variable: paragraphs, navigation, buttons, forms, labels.
    */
-  --font-display: 'Black Mango', 'Georgia', 'Times New Roman', serif;
-  --display-weight: 400; /* large headlines */
-  --display-weight-small: 400; /* smaller titles */
-  --tracking-display: 0;
-  --leading-display: 1.05;
-  /*
-   * Body: Quicksand (SIL OFL 1.1), variable weight 300–700, self-hosted via
-   * @fontsource-variable/quicksand: paragraphs, navigation, buttons, forms,
-   * captions, subheadings and footer.
-   */
-  --font-body: 'Quicksand Variable', 'Quicksand', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --display-weight: 400;
+  --display-weight-small: 400;
+  --tracking-display: -0.015em;
+  --leading-display: 1;
 
   /* Fluid type scale: 320px to 1440px viewports */
   --text-xs: 0.8125rem; /* 13px */
   --text-sm: 0.9375rem; /* 15px */
-  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.125rem); /* 16–18px */
-  --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
-  --text-xl: clamp(1.375rem, 1.24rem + 0.64vw, 1.875rem);
-  --text-2xl: clamp(1.75rem, 1.5rem + 1.25vw, 2.75rem);
-  --text-3xl: clamp(2.25rem, 1.8rem + 2.25vw, 4rem);
-  --text-4xl: clamp(2.75rem, 2rem + 3.75vw, 5.75rem);
+  --text-base: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem); /* 16–17px */
+  --text-lg: clamp(1.125rem, 1.06rem + 0.32vw, 1.3125rem);
+  --text-xl: clamp(1.5rem, 1.32rem + 0.9vw, 2.125rem);
+  --text-2xl: clamp(2rem, 1.6rem + 2vw, 3.25rem);
+  --text-3xl: clamp(2.5rem, 1.8rem + 3.5vw, 4.75rem);
+  --text-4xl: clamp(3rem, 1.9rem + 5.5vw, 7rem);
 
-  /* Quicksand weights (variable font: any value 300–700 works) */
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-semibold: 600; /* buttons, card cues, small labels */
+  --weight-semibold: 600;
 
   --leading-tight: 1.1;
-  --leading-snug: 1.3;
+  --leading-snug: 1.35;
   --leading-normal: 1.65;
 
   --tracking-tight: -0.01em;
-  --tracking-wide: 0.08em;
-  --tracking-eyebrow: 0.16em;
+  --tracking-wide: 0.06em;
+  --tracking-eyebrow: 0.14em;
 
   /* ---------- Spacing ---------- */
   --space-3xs: 0.25rem;
@@ -86,33 +75,32 @@
   --space-2xl: 4.5rem;
   --space-3xl: 6.5rem;
 
-  /* Vertical rhythm for page sections */
-  --section-space: clamp(3.5rem, 2.5rem + 5vw, 7.5rem);
-  --section-space-compact: clamp(2.5rem, 2rem + 2.5vw, 4.5rem);
+  --section-space: clamp(4rem, 2.8rem + 6vw, 8.5rem);
+  --section-space-compact: clamp(2.75rem, 2rem + 3vw, 5rem);
 
   /* ---------- Layout ---------- */
   --width-prose: 65ch;
   --width-narrow: 48rem;
-  --width-content: 72rem;
+  --width-content: 76rem;
   --width-wide: 90rem;
-  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem); /* 16px minimum on phones */
+  --gutter: clamp(1rem, 0.4rem + 3vw, 3rem); /* 16px minimum on phones */
   --header-height: 4.5rem;
 
   /* ---------- Radii ---------- */
   --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
   --radius-pill: 999px;
 
-  /* ---------- Shadows (ink-tinted, subtle) ---------- */
-  --shadow-sm: 0 1px 2px rgb(34 38 43 / 0.1);
-  --shadow-md: 0 6px 20px -8px rgb(34 38 43 / 0.22);
-  --shadow-lg: 0 24px 48px -20px rgb(34 38 43 / 0.32);
+  /* ---------- Shadows ---------- */
+  --shadow-sm: 0 1px 2px rgb(14 14 16 / 0.08);
+  --shadow-md: 0 10px 30px -12px rgb(14 14 16 / 0.25);
+  --shadow-lg: 0 30px 60px -24px rgb(14 14 16 / 0.35);
 
   /* ---------- Motion ---------- */
   --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 450ms;
+  --duration-base: 280ms;
+  --duration-slow: 600ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -130,101 +118,76 @@
 }
 
 /*
- * Surface tones. Any element with data-tone sets the context colors that
- * components read; components never use raw brand colors for text.
+ * Surface tones. An element with data-tone sets the context colours that
+ * components read; components never put raw colours on text.
  * - text, text-muted, accent (links): at least 4.5:1 on the surface.
- * - highlight: large display text only (at least 3:1).
- * - indicator, focus-ring, button-bg edges: at least 3:1 (UI).
- * - decor: purely decorative rules, edges and frames (no contrast need).
+ * - highlight: accent text (italic display words, small labels on dark).
+ * - indicator, focus-ring, field: at least 3:1 (UI).
+ * - decor, line: decorative only.
  */
 :root,
-[data-tone='beige'] {
-  --surface: var(--color-beige);
+[data-tone='light'] {
+  --surface: var(--color-paper);
   --surface-raised: var(--color-white);
-  --text: var(--color-ink); /* 12.43:1 */
-  --text-muted: var(--color-ink-muted); /* 6.94:1 */
-  --accent: var(--color-blue-deep); /* links: 6.14:1 */
-  --accent-hover: var(--color-ink);
-  --highlight: var(--color-blue); /* large text: 3.99:1 */
-  --decor: var(--color-rose);
-  --indicator: var(--color-blue); /* 3.99:1 */
-  --line: var(--color-line);
-  --field: var(--color-field); /* 3.86:1 */
-  --focus-ring: var(--color-blue); /* 3.99:1 */
-  --button-bg: var(--color-blue);
-  --button-text: var(--color-white); /* 4.88:1 */
-  --button-bg-hover: var(--color-blue-deep);
-  --button-text-hover: var(--color-white); /* 7.51:1 */
-  --button-edge: var(--color-blue-deep);
-  --button-outline: var(--color-blue); /* 3.99:1 */
-  --button-outline-text: var(--color-blue-deep); /* 6.14:1 */
-}
-
-/* Secondary background. */
-[data-tone='powder'] {
-  --surface: var(--color-powder);
-  --surface-raised: var(--color-beige);
-  --text: var(--color-ink); /* 10.31:1 */
-  --text-muted: var(--color-ink-muted); /* 5.75:1 */
-  --accent: var(--color-blue-deep); /* 5.09:1 */
-  --accent-hover: var(--color-ink);
-  --highlight: var(--color-blue); /* large text: 3.31:1 */
-  --decor: var(--color-blue);
-  --indicator: var(--color-blue); /* 3.31:1 */
-  --line: var(--color-line-powder);
-  --field: var(--color-field);
-  --focus-ring: var(--color-blue); /* 3.31:1 */
-  --button-bg: var(--color-blue);
-  --button-text: var(--color-white); /* 4.88:1 */
-  --button-bg-hover: var(--color-blue-deep);
-  --button-text-hover: var(--color-white);
-  --button-edge: var(--color-blue-deep);
-  --button-outline: var(--color-blue);
-  --button-outline-text: var(--color-blue-deep); /* 5.09:1 */
-}
-
-/* Prominent brand sections (hero, about, footer). */
-[data-tone='blue'] {
-  --surface: var(--color-blue);
-  --surface-raised: var(--color-blue);
-  --text: var(--color-white); /* 4.88:1 */
-  --text-muted: var(--color-white); /* no lighter tint passes 4.5:1 on Classic Blue */
-  --accent: var(--color-white);
-  --accent-hover: var(--color-white);
-  --highlight: var(--color-gold); /* large text: 3.19:1 */
-  --decor: var(--color-gold);
-  --indicator: var(--color-gold); /* 3.19:1 */
-  --line: var(--color-line-blue);
-  --field: var(--color-white);
-  --focus-ring: var(--color-white); /* 4.88:1 */
-  --button-bg: var(--color-white);
-  --button-text: var(--color-blue); /* 4.88:1 */
-  --button-bg-hover: var(--color-beige);
-  --button-text-hover: var(--color-blue-deep); /* 6.14:1 */
-  --button-edge: var(--color-powder);
-  --button-outline: var(--color-white);
-  --button-outline-text: var(--color-white);
-}
-
-/* Soft Gold: the call-to-action band. */
-[data-tone='gold'] {
-  --surface: var(--color-gold);
-  --surface-raised: var(--color-gold);
-  --text: var(--color-ink); /* 9.93:1 */
-  --text-muted: var(--color-ink-muted); /* 5.54:1 */
-  --accent: var(--color-blue-deep); /* 4.91:1 */
-  --accent-hover: var(--color-ink);
-  --highlight: var(--color-ink);
-  --decor: var(--color-blue);
+  --text: var(--color-ink); /* 17.03:1 */
+  --text-muted: var(--color-ink-muted); /* 6.74:1 */
+  --accent: var(--color-ink);
+  --accent-hover: var(--color-brass-deep); /* 5.63:1 */
+  --highlight: var(--color-brass-deep); /* 5.63:1 */
+  --decor: var(--color-brass);
   --indicator: var(--color-ink);
-  --line: rgb(34 38 43 / 0.3);
-  --field: var(--color-ink);
-  --focus-ring: var(--color-ink); /* 9.93:1 */
-  --button-bg: var(--color-blue); /* edge 3.19:1 against gold */
-  --button-text: var(--color-white); /* 4.88:1 */
-  --button-bg-hover: var(--color-blue-deep);
-  --button-text-hover: var(--color-white);
-  --button-edge: var(--color-blue-deep);
+  --line: var(--color-line-light);
+  --line-strong: var(--color-ink);
+  --field: var(--color-field-light); /* 3.99:1 */
+  --focus-ring: var(--color-ink);
+  --button-bg: var(--color-ink);
+  --button-text: var(--color-white); /* 18.71:1 */
+  --button-bg-hover: var(--color-brass-deep);
+  --button-text-hover: var(--color-white); /* 6.27:1 */
   --button-outline: var(--color-ink);
   --button-outline-text: var(--color-ink);
+}
+
+[data-tone='stone'] {
+  --surface: var(--color-stone);
+  --surface-raised: var(--color-paper);
+  --text: var(--color-ink); /* 15.18:1 */
+  --text-muted: var(--color-ink-muted); /* 6.01:1 */
+  --accent: var(--color-ink);
+  --accent-hover: var(--color-brass-deep); /* 5.01:1 */
+  --highlight: var(--color-brass-deep); /* 5.01:1 */
+  --decor: var(--color-brass);
+  --indicator: var(--color-ink);
+  --line: var(--color-line-light);
+  --line-strong: var(--color-ink);
+  --field: var(--color-field-light); /* 3.56:1 */
+  --focus-ring: var(--color-ink);
+  --button-bg: var(--color-ink);
+  --button-text: var(--color-white);
+  --button-bg-hover: var(--color-brass-deep);
+  --button-text-hover: var(--color-white);
+  --button-outline: var(--color-ink);
+  --button-outline-text: var(--color-ink);
+}
+
+[data-tone='dark'] {
+  --surface: var(--color-black);
+  --surface-raised: var(--color-charcoal);
+  --text: var(--color-white); /* 19.28:1 */
+  --text-muted: var(--color-mist); /* 8.17:1 */
+  --accent: var(--color-white);
+  --accent-hover: var(--color-brass); /* 8.27:1 */
+  --highlight: var(--color-brass); /* 8.27:1 */
+  --decor: var(--color-brass);
+  --indicator: var(--color-brass);
+  --line: var(--color-line-dark);
+  --line-strong: var(--color-white);
+  --field: var(--color-field-dark); /* 3.93:1 */
+  --focus-ring: var(--color-white);
+  --button-bg: var(--color-white);
+  --button-text: var(--color-ink); /* 18.71:1 */
+  --button-bg-hover: var(--color-brass);
+  --button-text-hover: var(--color-black); /* 8.27:1 */
+  --button-outline: var(--color-white);
+  --button-outline-text: var(--color-white);
 }

@@ -4,13 +4,14 @@
  */
 
 /*
- * Quicksand (SIL OFL 1.1), body font, self-hosted via @fontsource-variable:
- * one variable file, weights 300–700. Latin Extended and Vietnamese subsets
- * only download if those characters appear (unicode-range).
- * Black Mango (display) is declared in src/layouts/BaseLayout.astro, only
- * for the font files that exist in src/assets/fonts/black-mango/.
+ * Fonts (SIL OFL 1.1), self-hosted via Fontsource, never hotlinked:
+ * - Instrument Serif (display): regular and italic.
+ * - Inter (body): one variable file. Extra subsets (Latin Extended, Greek,
+ *   Cyrillic, Vietnamese) only download if those characters appear.
  */
-@import '@fontsource-variable/quicksand/index.css';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource-variable/inter/index.css';
 @import './tokens.css';
 
 /* ---------- Reset ---------- */
@@ -84,7 +85,7 @@ h4 {
   text-wrap: balance;
 }
 
-/* Titles: Black Mango, in the source text's own case. */
+/* Titles: Instrument Serif, in the source text's own case. */
 h1,
 h2,
 .title-1,
@@ -115,14 +116,24 @@ h2,
   font-size: var(--text-2xl);
 }
 
-/* Subheadings: Quicksand */
+/* Display italics: the accent words in headlines. */
+h1 em,
+h2 em,
+.display em,
+.title-1 em,
+.title-2 em,
+.title-3 em {
+  font-style: italic;
+}
+
+/* Subheadings: Inter */
 h3,
 .subheading {
   font-family: var(--font-body);
   font-weight: var(--weight-medium);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   line-height: var(--leading-snug);
-  letter-spacing: 0;
+  letter-spacing: -0.005em;
 }
 
 h4 {
@@ -148,7 +159,7 @@ p {
   letter-spacing: var(--tracking-eyebrow);
   line-height: var(--leading-snug);
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--highlight);
 }
 
 .lead {
@@ -212,8 +223,8 @@ a:hover {
 
 /* ---------- Selection ---------- */
 ::selection {
-  background: var(--color-gold);
-  color: var(--color-ink); /* 9.93:1 */
+  background: var(--color-brass);
+  color: var(--color-black); /* 8.27:1 */
 }
 
 /* ---------- Utilities ---------- */
@@ -254,29 +265,20 @@ a:hover {
   align-items: center;
 }
 
-/* Short accent rule under headings. Decorative; color follows the tone. */
+/* Short accent rule. Decorative; colour follows the tone. */
 .accent-rule {
   display: block;
-  width: 4.5rem;
-  height: 3px;
+  width: 3rem;
+  height: 1px;
   border: 0;
-  border-radius: var(--radius-pill);
   margin: 0 0 var(--space-md);
   background: var(--decor);
 }
 
 /*
- * Solid accent frame for selected images (e.g. the portrait frame), in
- * Dusty Rose. Decorative; never place text on it.
- */
-.accent-frame {
-  background: var(--color-rose);
-}
-
-/*
- * Emphasised words in large display headlines (e.g. "brought to life."):
- * the tone's highlight color, Soft Gold on Classic Blue (3.19:1, large text
- * only). Forced-colours mode keeps the system text colour.
+ * Emphasised words in display headlines: the tone's highlight colour
+ * (brass on dark 8.27:1, deep brass on light 5.63:1). Forced-colours mode
+ * keeps the system text colour.
  */
 .accent-text {
   color: var(--highlight);
@@ -288,7 +290,7 @@ a:hover {
   }
 }
 
-/* Quiet caption label, e.g. "Services:" — Quicksand, muted, spaced. */
+/* Quiet caption label above headings: Inter, muted, spaced. */
 .caption {
   display: block;
   margin: 0 0 var(--space-xs);
