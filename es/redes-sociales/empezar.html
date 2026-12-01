@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de redes sociales · Watershell Media</title>
+<meta name="description" content="Cuéntanos sobre tu negocio en unos pasos rápidos y luego agenda una llamada gratuita de 30 minutos sobre el manejo de tus redes sociales.">
+<link rel="alternate" hreflang="en" href="https://watershellmedia.co/social-media/start.html">
+<link rel="alternate" hreflang="es" href="https://watershellmedia.co/es/redes-sociales/empezar.html">
+<link rel="alternate" hreflang="x-default" href="https://watershellmedia.co/social-media/start.html">
+<link rel="canonical" href="https://watershellmedia.co/es/redes-sociales/empezar.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_US">
+<meta property="og:site_name" content="Watershell Media">
+<meta property="og:title" content="Consulta de redes sociales · Watershell Media">
+<meta property="og:description" content="Cuéntanos sobre tu negocio en unos pasos rápidos y luego agenda una llamada gratuita de 30 minutos sobre el manejo de tus redes sociales.">
+<meta property="og:url" content="https://watershellmedia.co/es/redes-sociales/empezar.html">
+<meta property="og:image" content="https://watershellmedia.co/assets/brand/share-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css?v=20261201h">
+<link rel="icon" href="../../assets/brand/watershell-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+</head>
+<body data-alt="social-media/start.html" data-page="social" data-bg="water" data-root="../../">
+<main class="f-wrap">
+  <div class="f-intro">
+    <div class="eyebrow">Redes sociales · Comenzar</div>
+    <h1>Empecemos por <em>lo básico.</em></h1>
+    <p class="lead">Cuéntanos un poco sobre ti y tu negocio para ver cómo Watershell Media puede ayudarte. Toma unos 3 minutos y, justo después, agendarás tu llamada.</p>
+  </div>
+  <div class="f-panel" id="social-form"></div>
+</main>
+<script src="../../assets/js/config.js?v=20261201h"></script>
+<script src="../../assets/js/site.js?v=20261201h"></script>
+<script src="../../assets/js/form.js?v=20261201h"></script>
+<script>
+const PACKAGES=[
+  ['content-blueprint','Content Blueprint','Estrategia y planificación. Tú creas y publicas.'],
+  ['content-studio','Content Studio','Editamos y publicamos lo que grabas.'],
+  ['content-production','Content Production','Filmamos, editamos y publicamos por ti.'],
+  ['full-service','Full Service','Contenido más manejo diario de tu comunidad.'],
+  ['not-sure',"Todavía no estoy seguro","Me gustaría que me orientaran."]
+];
+WSForm.mount(document.getElementById('social-form'),{
+  endpoint: ()=>WS_CONFIG.endpoints.social,
+  successTitle: '¡Gracias! Busquemos un horario.',
+  steps: [
+    { title:'Sobre ti', heading:'Primero, un poco <em>sobre ti.</em>', fields:[
+      {name:'fullName', label:'¿Cuál es tu nombre completo?', required:true, max:120, auto:'name'},
+      {name:'email', label:'¿Cuál es tu correo electrónico?', type:'email', required:true, max:254},
+      {name:'phone', label:'¿Cuál es tu número de teléfono?', type:'tel', max:40}
+    ]},
+    { title:'Tu negocio', heading:'Cuéntanos sobre <em>tu negocio.</em>', fields:[
+      {name:'businessName', label:'¿Cómo se llama tu negocio?', max:160, auto:'organization'},
+      {name:'businessDescription', label:'¿Qué ofreces y a quién atiendes?', type:'textarea', required:true, max:1000, rows:4, placeholder:'Con unas cuantas oraciones es perfecto.'},
+      {name:'website', label:'Enlace de tu sitio web', type:'url', max:320, placeholder:'tunegocio.com', hint:'Déjalo en blanco si todavía no tienes uno.'},
+      {name:'instagram', label:'Enlace de Instagram', type:'url', max:320, placeholder:'instagram.com/tunegocio'},
+      {name:'facebook', label:'Enlace de Facebook', type:'url', max:320, placeholder:'facebook.com/tunegocio'},
+      {name:'otherProfiles', label:'¿Tienes otras redes sociales?', max:1000, placeholder:'Enlaces de TikTok, LinkedIn, YouTube…'}
+    ]},
+    { title:'Tus metas', heading:'¿Qué <em>esperas lograr?</em>', fields:[
+      {name:'goals', label:'¿Qué esperas lograr con tus redes sociales?', type:'checks', required:true, hint:'Elige todas las que apliquen.', options:[
+        ['awareness','Dar a conocer mi marca y llegar a más personas'],['leads','Conseguir más prospectos y clientes'],['credibility','Generar credibilidad y confianza'],
+        ['consistency','Tener una presencia más constante y profesional'],['showcase','Mostrar mi trabajo, productos o servicios'],['time','Ahorrar tiempo en el manejo de redes sociales'],['unsure',"Todavía no estoy seguro"]]},
+      {name:'challenge', label:'¿Cuál es tu mayor reto con las redes sociales en este momento?', type:'textarea', max:1000, rows:3}
+    ]},
+    { title:'Cómo podemos ayudarte', heading:'¿Cómo podemos <em>ayudarte?</em>', fields:[
+      {name:'supportType', label:'¿Qué paquete te interesa más?', type:'radio', required:true, options:PACKAGES, hint:'Cada paquete se adapta a ti. Esto solo nos ayuda a prepararnos.'},
+      {name:'platforms', label:'¿Con qué plataformas te gustaría recibir ayuda?', type:'checks', options:[
+        ['instagram','Instagram'],['facebook','Facebook'],['tiktok','TikTok'],['linkedin','LinkedIn'],['youtube','YouTube'],['blog','Blog'],['unsure','Todavía no lo sé']]},
+      {name:'hiredBefore', label:'¿Has trabajado antes con un community manager o una agencia?', type:'yesno', required:true},
+      {name:'workedWell', label:'¿Qué te gustó de esa experiencia?', type:'textarea', max:1000, rows:3, showIf:s=>s.hiredBefore==='yes'},
+      {name:'differentThisTime', label:'¿Qué te gustaría que fuera diferente esta vez?', type:'textarea', max:1000, rows:3, showIf:s=>s.hiredBefore==='yes'},
+      {name:'additionalInfo', label:'¿Algo más que debamos saber? ¿Lanzamientos, proyectos o prioridades próximas?', type:'textarea', max:2000, rows:3},
+      {name:'heardFrom', label:'¿Cómo supiste de nosotros?', type:'select', options:[
+        ['instagram','Instagram'],['facebook','Facebook'],['google','Búsqueda en Google'],['referral','Recomendación o de boca en boca'],['other','Otro']]}
+    ]}
+  ],
+  preselect(s,p){
+    const pk=p.get('package');
+    if(PACKAGES.some(x=>x[0]===pk)){s.supportType=pk;s.__source=pk}
+  },
+  toPayload(s,visible,idx){
+    const out={};
+    Object.keys(idx).forEach(k=>{out[k]=visible(idx[k].f)?s[k]:(Array.isArray(s[k])?[]:'')});
+    out.source=s.__source||'';
+    return out;
+  }
+});
+</script>
+</body>
+</html>

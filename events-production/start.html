@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start an Event &amp; Production Inquiry · Watershell Media</title>
+<meta name="description" content="Tell us about your wedding, event or project in a few quick steps, then book a free 30-minute discovery call.">
+<link rel="alternate" hreflang="en" href="https://watershellmedia.co/events-production/start.html">
+<link rel="alternate" hreflang="es" href="https://watershellmedia.co/es/eventos-y-produccion/empezar.html">
+<link rel="alternate" hreflang="x-default" href="https://watershellmedia.co/events-production/start.html">
+<link rel="canonical" href="https://watershellmedia.co/events-production/start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Watershell Media">
+<meta property="og:title" content="Start an Event &amp; Production Inquiry · Watershell Media">
+<meta property="og:description" content="Tell us about your wedding, event or project in a few quick steps, then book a free 30-minute discovery call.">
+<meta property="og:url" content="https://watershellmedia.co/events-production/start.html">
+<meta property="og:image" content="https://watershellmedia.co/assets/brand/share-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261201h">
+<link rel="icon" href="../assets/brand/watershell-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+</head>
+<body data-alt="es/eventos-y-produccion/empezar.html" data-page="events" data-bg="wave" data-root="../">
+<main class="f-wrap">
+  <div class="f-intro">
+    <div class="eyebrow gold">Events &amp; production · Get started</div>
+    <h1>Let's plan <em>your project.</em></h1>
+    <p class="lead">Pick what you need, share a few details, and book your free discovery call right after. It takes about 2 minutes.</p>
+  </div>
+  <div class="f-panel" id="events-form"></div>
+</main>
+<script src="../assets/js/config.js?v=20261201h"></script>
+<script src="../assets/js/site.js?v=20261201h"></script>
+<script src="../assets/js/form.js?v=20261201h"></script>
+<script>
+const has=(s,c)=>!!(s.services&&s.services[c]);
+WSForm.mount(document.getElementById('events-form'),{
+  endpoint: ()=>WS_CONFIG.endpoints.events,
+  successTitle: 'Thank you! Let’s find a time.',
+  steps: [
+    { title:'What you need', heading:'What can we <em>capture for you?</em>', intro:'Select what you need to see more options, then choose the ones that fit. You can pick more than one.', fields:[
+      {name:'services', label:'Choose your service', type:'tree', required:true}
+    ]},
+    { title:'The details', heading:'A few <em>details.</em>', fields:[
+      {name:'eventDate', label:'When is it?', max:120, placeholder:'e.g. March 14, 2027, or "flexible"', hint:'A date, a month, or "not set yet" is fine.', showIf:s=>has(s,'wedding')||has(s,'live')||has(s,'brand')||has(s,'photo')},
+      {name:'location', label:'Where will it take place?', max:200, placeholder:'Venue name and city', showIf:s=>has(s,'wedding')||has(s,'live')||has(s,'brand')||has(s,'photo')},
+      {name:'eventLength', label:'About how long is the event?', type:'select', showIf:s=>has(s,'live')||has(s,'wedding'), options:[
+        ['under2','Under 2 hours'],['2to4','2 to 4 hours'],['4to8','4 to 8 hours'],['fullday','Full day or multi-day'],['unsure','Not sure yet']]},
+      {name:'guestCount', label:'About how many guests?', type:'select', showIf:s=>has(s,'live')||has(s,'wedding'), options:[
+        ['under50','Under 50'],['50to150','50 to 150'],['150to500','150 to 500'],['500plus','500+'],['unsure','Not sure yet']]},
+      {name:'musicDetails', label:'Tell us about the music', type:'textarea', max:1000, rows:3, placeholder:'Number of songs, genre, and links to demos or past releases.', showIf:s=>has(s,'music')},
+      {name:'vision', label:'Tell us about your event or project. What are you picturing?', type:'textarea', required:true, max:1500, rows:4},
+      {name:'references', label:'Any links to examples you love?', max:1000, placeholder:'Videos, photos or songs that inspire you'}
+    ]},
+    { title:'Your contact info', heading:'Where can we <em>reach you?</em>', fields:[
+      {name:'fullName', label:'What is your full name?', required:true, max:120, auto:'name'},
+      {name:'email', label:'What is your email address?', type:'email', required:true, max:254},
+      {name:'phone', label:'What is your phone number?', type:'tel', max:40},
+      {name:'organization', label:'Business, organization or artist name', max:160, auto:'organization'},
+      {name:'heardFrom', label:'How did you hear about us?', type:'select', options:[
+        ['instagram','Instagram'],['facebook','Facebook'],['google','Google search'],['referral','Referral or word of mouth'],['other','Other']]}
+    ]}
+  ],
+  preselect(s,p){
+    const cat=WS_SERVICE_TREE.find(c=>c.key===p.get('service'));
+    if(!cat)return;
+    s.services[cat.key]={};s.__source=cat.key;
+    const t=p.get('type'),g=cat.groups[0];
+    if(t&&g.options.some(o=>o[0]===t))s.services[cat.key][g.key]=[t];
+  },
+  toPayload(s,visible,idx){
+    const out={};
+    Object.keys(idx).forEach(k=>{if(k!=='services')out[k]=visible(idx[k].f)?s[k]:''});
+    out.services=[];
+    Object.entries(s.services).forEach(([c,groups])=>Object.entries(groups).forEach(([g,vals])=>vals.forEach(v=>out.services.push(`${c}.${g}/${v}`))));
+    out.source=s.__source||'';
+    return out;
+  }
+});
+</script>
+</body>
+</html>

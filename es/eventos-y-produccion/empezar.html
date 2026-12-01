@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de eventos y producción · Watershell Media</title>
+<meta name="description" content="Cuéntanos sobre tu boda, evento o proyecto en unos pasos rápidos y luego agenda una llamada gratuita de 30 minutos.">
+<link rel="alternate" hreflang="en" href="https://watershellmedia.co/events-production/start.html">
+<link rel="alternate" hreflang="es" href="https://watershellmedia.co/es/eventos-y-produccion/empezar.html">
+<link rel="alternate" hreflang="x-default" href="https://watershellmedia.co/events-production/start.html">
+<link rel="canonical" href="https://watershellmedia.co/es/eventos-y-produccion/empezar.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_US">
+<meta property="og:site_name" content="Watershell Media">
+<meta property="og:title" content="Consulta de eventos y producción · Watershell Media">
+<meta property="og:description" content="Cuéntanos sobre tu boda, evento o proyecto en unos pasos rápidos y luego agenda una llamada gratuita de 30 minutos.">
+<meta property="og:url" content="https://watershellmedia.co/es/eventos-y-produccion/empezar.html">
+<meta property="og:image" content="https://watershellmedia.co/assets/brand/share-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css?v=20261201h">
+<link rel="icon" href="../../assets/brand/watershell-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+</head>
+<body data-alt="events-production/start.html" data-page="events" data-bg="wave" data-root="../../">
+<main class="f-wrap">
+  <div class="f-intro">
+    <div class="eyebrow gold">Eventos y producción · Comenzar</div>
+    <h1>Planeemos <em>tu proyecto.</em></h1>
+    <p class="lead">Elige lo que necesitas, comparte algunos detalles y agenda tu llamada gratuita justo después. Toma unos 2 minutos.</p>
+  </div>
+  <div class="f-panel" id="events-form"></div>
+</main>
+<script src="../../assets/js/config.js?v=20261201h"></script>
+<script src="../../assets/js/site.js?v=20261201h"></script>
+<script src="../../assets/js/form.js?v=20261201h"></script>
+<script>
+const has=(s,c)=>!!(s.services&&s.services[c]);
+WSForm.mount(document.getElementById('events-form'),{
+  endpoint: ()=>WS_CONFIG.endpoints.events,
+  successTitle: '¡Gracias! Busquemos un horario.',
+  steps: [
+    { title:'Lo que necesitas', heading:'¿Qué podemos <em>capturar para ti?</em>', intro:'Selecciona lo que necesitas para ver más opciones y elige las que correspondan. Puedes elegir más de una.', fields:[
+      {name:'services', label:'Elige tu servicio', type:'tree', required:true}
+    ]},
+    { title:'Los detalles', heading:'Algunos <em>detalles.</em>', fields:[
+      {name:'eventDate', label:'¿Cuándo es?', max:120, placeholder:'p. ej. 14 de marzo de 2027, o "flexible"', hint:'Una fecha, un mes o "aún sin definir" está bien.', showIf:s=>has(s,'wedding')||has(s,'live')||has(s,'brand')||has(s,'photo')},
+      {name:'location', label:'¿Dónde será?', max:200, placeholder:'Nombre del lugar y ciudad', showIf:s=>has(s,'wedding')||has(s,'live')||has(s,'brand')||has(s,'photo')},
+      {name:'eventLength', label:'¿Cuánto dura el evento, aproximadamente?', type:'select', showIf:s=>has(s,'live')||has(s,'wedding'), options:[
+        ['under2','Menos de 2 horas'],['2to4','De 2 a 4 horas'],['4to8','De 4 a 8 horas'],['fullday','Todo el día o varios días'],['unsure','Todavía no lo sé']]},
+      {name:'guestCount', label:'¿Cuántos invitados, aproximadamente?', type:'select', showIf:s=>has(s,'live')||has(s,'wedding'), options:[
+        ['under50','Menos de 50'],['50to150','De 50 a 150'],['150to500','De 150 a 500'],['500plus','500+'],['unsure','Todavía no lo sé']]},
+      {name:'musicDetails', label:'Cuéntanos sobre la música', type:'textarea', max:1000, rows:3, placeholder:'Cantidad de canciones, género y enlaces a demos o lanzamientos anteriores.', showIf:s=>has(s,'music')},
+      {name:'vision', label:'Cuéntanos sobre tu evento o proyecto. ¿Qué tienes en mente?', type:'textarea', required:true, max:1500, rows:4},
+      {name:'references', label:'¿Tienes enlaces a ejemplos que te encanten?', max:1000, placeholder:'Videos, fotos o canciones que te inspiren'}
+    ]},
+    { title:'Tus datos de contacto', heading:'¿Cómo podemos <em>contactarte?</em>', fields:[
+      {name:'fullName', label:'¿Cuál es tu nombre completo?', required:true, max:120, auto:'name'},
+      {name:'email', label:'¿Cuál es tu correo electrónico?', type:'email', required:true, max:254},
+      {name:'phone', label:'¿Cuál es tu número de teléfono?', type:'tel', max:40},
+      {name:'organization', label:'Nombre del negocio, organización o artista', max:160, auto:'organization'},
+      {name:'heardFrom', label:'¿Cómo supiste de nosotros?', type:'select', options:[
+        ['instagram','Instagram'],['facebook','Facebook'],['google','Búsqueda en Google'],['referral','Recomendación o de boca en boca'],['other','Otro']]}
+    ]}
+  ],
+  preselect(s,p){
+    const cat=WS_SERVICE_TREE.find(c=>c.key===p.get('service'));
+    if(!cat)return;
+    s.services[cat.key]={};s.__source=cat.key;
+    const t=p.get('type'),g=cat.groups[0];
+    if(t&&g.options.some(o=>o[0]===t))s.services[cat.key][g.key]=[t];
+  },
+  toPayload(s,visible,idx){
+    const out={};
+    Object.keys(idx).forEach(k=>{if(k!=='services')out[k]=visible(idx[k].f)?s[k]:''});
+    out.services=[];
+    Object.entries(s.services).forEach(([c,groups])=>Object.entries(groups).forEach(([g,vals])=>vals.forEach(v=>out.services.push(`${c}.${g}/${v}`))));
+    out.source=s.__source||'';
+    return out;
+  }
+});
+</script>
+</body>
+</html>

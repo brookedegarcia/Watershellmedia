@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /design-directions/
+
+Sitemap: https://watershellmedia.co/sitemap.xml
