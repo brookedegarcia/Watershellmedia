@@ -119,7 +119,7 @@
         <li><a href="mailto:info@watershellmedia.com">info@watershellmedia.com</a></li>
         <li><a href="tel:+14072889235">(407) 288-9235</a></li>
         <li><a href="https://www.instagram.com/watershellmedia" target="_blank" rel="noopener">Instagram</a></li>
-        <li><a href="https://www.facebook.com/share/1EM4cn42iT/" target="_blank" rel="noopener">Facebook</a></li></ul></div>
+        <li><a href="https://www.facebook.com/profile.php?id=61597032063157" target="_blank" rel="noopener">Facebook</a></li></ul></div>
     </div>
     <div class="foot-bottom"><span>© ${new Date().getFullYear()} Watershell Media LLC</span><span>Orlando · <a href="${P('boca')}">Boca Raton</a> · ${T.travel} · <a href="${P('accessibility')}">${T.a11y}</a></span></div>`;
   document.body.append(foot);
