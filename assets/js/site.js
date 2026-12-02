@@ -23,7 +23,8 @@
     boca:['boca-raton/index.html','es/boca-raton/index.html'],
     work:['work/index.html','es/portafolio/index.html'],
     about:['about/index.html','es/nosotros/index.html'],
-    accessibility:['accessibility/index.html','es/accesibilidad/index.html']
+    accessibility:['accessibility/index.html','es/accesibilidad/index.html'],
+    privacy:['privacy/index.html','es/privacidad/index.html']
   };
   const P=k=>root+PAGES[k][ES?1:0];
   const T=ES?{
@@ -34,7 +35,7 @@
     fSocial:'Redes sociales', packages:'Paquetes', socialInq:'Iniciar consulta de redes sociales',
     fEvents:'Eventos y producción', services:'Servicios', weddings:'Bodas', corporate:'Eventos corporativos', studio:'Estudio de grabación',
     mixing:'Mezcla y masterización', brand:'Videos de marca', eventsInq:'Iniciar consulta de eventos', ourWork:'Nuestro trabajo',
-    contact:'Contacto', travel:'Disponibles para viajar', a11y:'Accesibilidad'
+    contact:'Contacto', travel:'Disponibles para viajar', a11y:'Accesibilidad', privacy:'Privacidad'
   }:{
     home:'Watershell Media home', social:'Social Media', events:'Events &amp; Production', work:'Work', about:'About',
     start:'Get started', s1:'Social media management', s1d:'Strategy, content and community', s2:'Events &amp; production', s2d:'Video, photo, audio and music',
@@ -43,7 +44,7 @@
     fSocial:'Social media', packages:'Packages', socialInq:'Start a social inquiry',
     fEvents:'Events &amp; production', services:'Services', weddings:'Weddings', corporate:'Corporate events', studio:'Recording studio',
     mixing:'Mixing &amp; mastering', brand:'Brand videos', eventsInq:'Start an event inquiry', ourWork:'Our work',
-    contact:'Contact', travel:'Travel available', a11y:'Accessibility'
+    contact:'Contact', travel:'Travel available', a11y:'Accessibility', privacy:'Privacy'
   };
   window.WS_T=T;
 
@@ -121,7 +122,7 @@
         <li><a href="https://www.instagram.com/watershellmedia" target="_blank" rel="noopener">Instagram</a></li>
         <li><a href="https://www.facebook.com/profile.php?id=61597032063157" target="_blank" rel="noopener">Facebook</a></li></ul></div>
     </div>
-    <div class="foot-bottom"><span>© ${new Date().getFullYear()} Watershell Media LLC</span><span>Orlando · <a href="${P('boca')}">Boca Raton</a> · ${T.travel} · <a href="${P('accessibility')}">${T.a11y}</a></span></div>`;
+    <div class="foot-bottom"><span>© ${new Date().getFullYear()} Watershell Media LLC</span><span>Orlando · <a href="${P('boca')}">Boca Raton</a> · ${T.travel} · <a href="${P('accessibility')}">${T.a11y}</a> · <a href="${P('privacy')}">${T.privacy}</a></span></div>`;
   document.body.append(foot);
 
   // Background effect: data-bg="water" | "wave" | "both"
@@ -333,4 +334,23 @@
     const f=b.dataset.f;
     document.querySelectorAll('.work').forEach(wk=>wk.hidden=!(f==='all'||wk.dataset.cat.split(' ').includes(f)));
   }));
+})();
+
+/* Analytics events. Quietly does nothing if Analytics is blocked or not loaded. */
+(function(){
+  const track=(name,params)=>{try{if(window.gtag)gtag('event',name,Object.assign({page_language:window.WS_LANG||document.documentElement.lang||'en'},params||{}))}catch(e){}};
+  window.wsTrack=track;
+  document.addEventListener('click',e=>{
+    const snd=e.target.closest('.snd');if(snd){track('video_sound_on');return}
+    const a=e.target.closest('a[href]');if(!a)return;
+    const h=a.getAttribute('href')||'';
+    if(h.startsWith('tel:'))track('click_phone');
+    else if(h.startsWith('mailto:'))track('click_email');
+    else if(/calendar\.app\.google|calendar\.google\.com/.test(a.href))track('book_call_click');
+    else if(/instagram\.com|facebook\.com/.test(a.href))track('social_profile_click',{network:/instagram/.test(a.href)?'instagram':'facebook'});
+    else if(/(start|empezar)\.html/.test(h))track('questionnaire_open',{form:/social|redes/.test(h)?'social':'events'});
+  },true);
+  // Spotify player: the page cannot see inside it, so count the first time focus moves into it
+  window.addEventListener('blur',()=>{setTimeout(()=>{const f=document.activeElement;
+    if(f&&f.tagName==='IFRAME'&&/spotify/.test(f.src)&&!f.dataset.tracked){f.dataset.tracked='1';track('spotify_play',{track_name:'Night and Day'})}},0)});
 })();

@@ -206,10 +206,15 @@
     });
 
     function done(){
+      window.wsTrack&&wsTrack('generate_lead',{form:formName});
       root.querySelector('.f-head').hidden=true;form.hidden=true;$('f-done').hidden=false;
       root.scrollIntoView({behavior:'smooth',block:'start'});
       setTimeout(()=>{location.href=window.WS_CONFIG.booking},6000);
     }
+
+    // analytics: which questionnaire this is, and the first answer given
+    const formName=/social/.test(root.id)?'social':'events';
+    form.addEventListener('input',()=>{window.wsTrack&&wsTrack('questionnaire_start',{form:formName})},{once:true});
 
     // open preselected tree categories
     root.querySelectorAll('.tree-cat').forEach(c=>{if(s.services&&s.services[c.dataset.cat])c.classList.add('open')});
